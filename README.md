@@ -1,2 +1,2 @@
 # littlerahbit.com
-Amandas Website
+Amandas Website.

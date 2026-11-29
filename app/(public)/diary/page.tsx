@@ -22,10 +22,17 @@ export default async function DiaryPage() {
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-4 pb-12">
       <header className="rise">
-        <h1 className="text-[44px] leading-tight font-bold min-[720px]:text-6xl">
+        <h1 className="text-[44px] leading-tight font-bold wrap-anywhere min-[720px]:text-6xl">
           {diary?.title ?? "dear diary"}
         </h1>
-        {diary?.subtitle ? <p>{diary.subtitle}</p> : null}
+        {diary?.subtitle ? (
+          <p className="wrap-anywhere">{diary.subtitle}</p>
+        ) : null}
+        {diary?.description ? (
+          <p className="wrap-anywhere whitespace-pre-wrap">
+            {diary.description}
+          </p>
+        ) : null}
       </header>
 
       {list.length === 0 ? (

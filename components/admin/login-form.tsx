@@ -34,8 +34,12 @@ export function LoginForm() {
       const res = await signIn("credentials", {
         password,
         redirect: false,
-      });
-      if (res?.error) {
+      }).catch(() => null);
+      if (!res) {
+        setError("that did not work. check your connection and try again.");
+        return;
+      }
+      if (res.error) {
         setError("wrong password. after many tries, wait 15 minutes.");
         return;
       }

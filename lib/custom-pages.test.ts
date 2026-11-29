@@ -19,7 +19,7 @@ import {
   savePageEntry,
 } from "./custom-pages";
 import { openDatabase } from "./db/open";
-import { entries, media, sections } from "./db/schema";
+import { entries, entryMedia, media, sections } from "./db/schema";
 import { ensureDiary, saveDiaryEntry } from "./diary";
 import { PAGE_FOLDER } from "./photo-types";
 import { addPhoto, listGallery, photoUses } from "./photos";
@@ -71,6 +71,13 @@ test("her own pages: saving, showing, hiding and deleting", async () => {
     const found = await publicCustomPage(db, "my-hobbies");
     assert.equal(found!.title, "Things I Like");
     assert.equal(found!.kind, "custom");
+    // An emptied place box leaves the page where it was.
+    const emptied = { ...page, title: found!.title, sortOrder: "" };
+    assert.deepEqual(await savePage(db, emptied), []);
+    assert.equal(
+      (await publicCustomPage(db, "my-hobbies"))!.sortOrder,
+      found!.sortOrder,
+    );
     assert.equal((await publicCustomPage(db, "my-hobbies-2"))!.id, "twin");
 
     for (const title of ["Pets", "Admin", "about me", "API", "Diary"]) {
@@ -139,6 +146,13 @@ test("her own pages: saving, showing, hiding and deleting", async () => {
       assert.equal(refused.length, 1, JSON.stringify(bad));
     }
     assert.equal(await deletePageEntry(db, "secret"), undefined);
+
+    // A picture an older part already holds does not block editing it.
+    const older = await addPhoto(store, jpeg, { caption: "from the gallery" });
+    assert.ok("id" in older);
+    await db.insert(entryMedia).values({ entryId: "part", mediaId: older.id });
+    const kept = { ...part, mediaIds: [picture, older.id] };
+    assert.deepEqual(await savePageEntry(db, kept), []);
 
     await savePage(db, { id: "mine", title: "hidden", published: false });
     assert.equal(await publicCustomPage(db, "my-hobbies"), null);

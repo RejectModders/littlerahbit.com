@@ -31,8 +31,14 @@ export default async function GalleryPage() {
         <h1 className="text-[44px] leading-tight font-bold wrap-anywhere min-[720px]:text-6xl">
           {section.title}
         </h1>
-        {section.subtitle ? <p>{section.subtitle}</p> : null}
-        {section.description ? <p>{section.description}</p> : null}
+        {section.subtitle ? (
+          <p className="wrap-anywhere">{section.subtitle}</p>
+        ) : null}
+        {section.description ? (
+          <p className="wrap-anywhere whitespace-pre-wrap">
+            {section.description}
+          </p>
+        ) : null}
       </header>
 
       {photos.length === 0 ? (

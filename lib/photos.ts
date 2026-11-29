@@ -2,9 +2,15 @@ import { and, asc, count, desc, eq } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { z } from "zod";
 
-import { entries, entryMedia, media, sections } from "./db/schema";
-import { diaryId, notDiaryPhoto } from "./diary";
-import { PHOTO_TYPES, REFUSED_PHOTO } from "./photo-types";
+import {
+  entries,
+  entryMedia,
+  media,
+  profileMedia,
+  sections,
+} from "./db/schema";
+import { diaryId, galleryPhoto } from "./diary";
+import { ownFolder, PHOTO_TYPES, REFUSED_PHOTO } from "./photo-types";
 import {
   deleteMedia,
   saveMedia,
@@ -61,8 +67,11 @@ const photoEdit = z.object({
 
 const photoRemoval = z.object({
   id: diaryId,
-  // The number of diary entries named in the warning she confirmed.
-  uses: z.number().int().min(0),
+  // The numbers named in the warning she confirmed.
+  uses: z.object({
+    diary: z.number().int().min(0),
+    profiles: z.number().int().min(0),
+  }),
 });
 
 const messages = (error: z.ZodError) => error.issues.map((i) => i.message);
@@ -72,7 +81,7 @@ export async function listAlbums(db: Db) {
   const rows = await db
     .selectDistinct({ name: media.folder })
     .from(media)
-    .where(notDiaryPhoto);
+    .where(galleryPhoto);
   return rows
     .flatMap((row) => (row.name ? [row.name] : []))
     .sort((a, b) => a.localeCompare(b));
@@ -89,7 +98,7 @@ async function matchAlbum(db: Db, name: string) {
 
 const newestFirst = [desc(media.createdAt), desc(media.id)];
 
-/** Every picture in the library, diary pictures included. */
+/** Every picture in the library, diary and profile pictures included. */
 export const listPhotos = (db: Db) =>
   db
     .select()
@@ -118,24 +127,30 @@ export async function listGallery(db: Db) {
       variants: media.variants,
     })
     .from(media)
-    .where(notDiaryPhoto)
+    .where(galleryPhoto)
     .orderBy(...newestFirst);
   return { section, photos };
 }
 
-export async function diaryUses(db: Db, mediaId: string) {
+/** How many diary entries and profiles show a picture. */
+export async function photoUses(db: Db, mediaId: string) {
   const [row] = await db
     .select({ uses: count() })
     .from(entryMedia)
     .innerJoin(entries, eq(entryMedia.entryId, entries.id))
     .innerJoin(sections, eq(entries.sectionId, sections.id))
     .where(and(eq(entryMedia.mediaId, mediaId), eq(sections.kind, "diary")));
-  return row!.uses;
+  const profiles = await db.$count(
+    profileMedia,
+    eq(profileMedia.mediaId, mediaId),
+  );
+  return { diary: row!.uses, profiles };
 }
 
 /**
  * Checks and stores one uploaded file. `fields` come from the upload form: a
- * diary picture sends `folder: "diary"`, a gallery picture sends its details.
+ * diary or profile picture names its folder, a gallery picture sends its
+ * details.
  */
 export async function addPhoto(
   store: PhotoStore,
@@ -151,8 +166,10 @@ export async function addPhoto(
   const file = { buffer, mime: detected.mime, uploadedById };
   let details: SaveMediaInput;
 
-  if (fields.folder === "diary") {
-    details = { ...file, folder: "diary" };
+  if (ownFolder(fields.folder)) {
+    const id = diaryId.optional().safeParse(fields.id);
+    if (!id.success) return { error: "That upload could not be read." };
+    details = { ...file, id: id.data, folder: fields.folder };
   } else {
     const parsed = newPhoto.safeParse(fields);
     if (!parsed.success) return { error: messages(parsed.error).join(" ") };
@@ -176,16 +193,16 @@ export async function updatePhoto(db: Db, input: unknown): Promise<string[]> {
 
   const photo = await getPhoto(db, id);
   if (!photo) return ["That picture is no longer in your library."];
-  // Diary pictures never move into an album, so they stay out of the gallery.
-  const isDiary = photo.folder === "diary";
-  if (!isDiary && !caption) return [NEEDS_CAPTION];
+  // These never move into an album, so they stay out of the gallery.
+  const kept = ownFolder(photo.folder) ? photo.folder : null;
+  if (!kept && !caption) return [NEEDS_CAPTION];
 
   await db
     .update(media)
     .set({
       caption: caption || null,
       description: description || null,
-      folder: isDiary ? "diary" : await matchAlbum(db, album),
+      folder: kept ?? (await matchAlbum(db, album)),
     })
     .where(eq(media.id, id));
   return [];
@@ -193,7 +210,7 @@ export async function updatePhoto(db: Db, input: unknown): Promise<string[]> {
 
 /**
  * Deletes only when the warning she saw is still right, so a picture a diary
- * entry uses never goes without her being told.
+ * entry or a profile uses never goes without her being told.
  */
 export async function deletePhoto(
   store: PhotoStore,
@@ -203,9 +220,10 @@ export async function deletePhoto(
   if (!parsed.success) return ["That picture could not be found."];
   const { id, uses } = parsed.data;
 
-  if ((await diaryUses(store.db, id)) !== uses) {
+  const now = await photoUses(store.db, id);
+  if (now.diary !== uses.diary || now.profiles !== uses.profiles) {
     return [
-      "Your diary changed since this page was opened. Read the warning again before deleting.",
+      "Your diary or profiles changed since this page was opened. Read the warning again before deleting.",
     ];
   }
   await deleteMedia(store, id);

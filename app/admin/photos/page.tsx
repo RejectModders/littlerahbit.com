@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { db } from "@/lib/db/client";
+import { ownFolder, PROFILE_FOLDER } from "@/lib/photo-types";
 import { listPhotos } from "@/lib/photos";
 import { requireAdmin } from "@/lib/session";
 import { chip, cn } from "@/lib/utils";
@@ -24,16 +25,20 @@ export default async function AdminPhotosPage({ searchParams }: Props) {
 
   const folders = new Set(all.flatMap((p) => (p.folder ? [p.folder] : [])));
   const hasDiary = folders.delete("diary");
+  const hasProfiles = folders.delete(PROFILE_FOLDER);
   const filters = [
     { value: undefined, label: "All" },
     ...[...folders]
       .sort((a, b) => a.localeCompare(b))
       .map((name) => ({ value: name, label: name })),
     ...(hasDiary ? [{ value: "diary", label: "Diary pictures" }] : []),
+    ...(hasProfiles
+      ? [{ value: PROFILE_FOLDER, label: "Profile pictures" }]
+      : []),
   ];
-  // "All" means the gallery. Diary pictures have their own button.
+  // "All" means the gallery. Diary and profile pictures have their own buttons.
   const shown = all.filter((p) =>
-    album ? p.folder === album : p.folder !== "diary",
+    album ? p.folder === album : !ownFolder(p.folder),
   );
   const addedCount = Number(added) || 0;
   const message = addedCount

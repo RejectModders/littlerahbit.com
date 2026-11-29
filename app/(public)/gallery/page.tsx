@@ -1,7 +1,7 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 
-import { Sparkle } from "@/components/site/decorations";
+import { EmptyNote } from "@/components/site/empty-note";
 import { PhotoGallery } from "@/components/site/photo-gallery";
 import { db } from "@/lib/db/client";
 import { entries } from "@/lib/db/schema";
@@ -36,13 +36,9 @@ export default async function GalleryPage() {
       </header>
 
       {photos.length === 0 ? (
-        <div className="border-orchid bg-secondary flex flex-col items-center gap-2 rounded-[28px] border-2 border-dashed px-6 py-12 text-center">
-          <Sparkle />
-          <h2 className="text-[34px] leading-tight font-bold">
-            nothing here just yet
-          </h2>
-          <p>New pictures will show up here soon. Come back and have a peek.</p>
-        </div>
+        <EmptyNote title="nothing here just yet">
+          New pictures will show up here soon. Come back and have a peek.
+        </EmptyNote>
       ) : (
         <PhotoGallery photos={photos} />
       )}

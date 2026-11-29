@@ -118,7 +118,8 @@ export default async function HomePage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photo.variants.sm}
-                    alt={photo.altText ?? photo.caption ?? "A new photo"}
+                    // The caption below is read out, so it is not repeated here.
+                    alt={photo.altText ?? (photo.caption ? "" : "A new photo")}
                     loading="lazy"
                     className="h-[200px] w-full rounded-[10px] object-cover"
                   />

@@ -23,10 +23,10 @@
 - [Next.js 16](https://nextjs.org) (App Router, Turbopack, Server Actions)
 - [TypeScript 5](https://www.typescriptlang.org) (strict)
 - [Tailwind CSS 4](https://tailwindcss.com) (CSS-first config)
-- [shadcn/ui](https://ui.shadcn.com) (base-nova preset) + [Radix](https://www.radix-ui.com) via [Base UI](https://base-ui.com)
+- [shadcn/ui](https://ui.shadcn.com) (base-nova preset) on [Base UI](https://base-ui.com)
 - [Auth.js v5](https://authjs.dev) (Credentials provider, JWT sessions)
 - [Drizzle ORM](https://orm.drizzle.team) + [SQLite](https://sqlite.org) via [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)
-- [Framer Motion](https://www.framer.com/motion/) + native CSS `animation-timeline: view()`
+- Native CSS animations, including `animation-timeline: view()`
 - [next-themes](https://github.com/pacocoursey/next-themes), [sonner](https://sonner.emilkowal.ski), [lucide-react](https://lucide.dev)
 - [sharp](https://sharp.pixelplumbing.com/) for the upload pipeline
 

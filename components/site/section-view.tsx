@@ -58,6 +58,7 @@ export async function SectionView({ slug }: Props) {
             bytes: media.bytes,
             altText: media.altText,
             caption: media.caption,
+            description: media.description,
             folder: media.folder,
             variants: media.variants,
             uploadedById: media.uploadedById,

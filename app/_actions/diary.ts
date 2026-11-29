@@ -5,12 +5,7 @@ import { redirect } from "next/navigation";
 
 import { db } from "@/lib/db/client";
 import { deleteDiaryEntry, diaryId, saveDiaryEntry } from "@/lib/diary";
-import { getAdmin } from "@/lib/session";
-
-// Returned instead of redirecting, so the form keeps what was typed.
-const SIGNED_OUT = [
-  "You have been signed out. Sign in again in a new tab, then try again.",
-];
+import { getAdmin, SIGNED_OUT } from "@/lib/session";
 
 export async function saveDiaryAction(input: unknown) {
   if (!(await getAdmin())) return SIGNED_OUT;

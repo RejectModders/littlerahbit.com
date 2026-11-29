@@ -8,12 +8,12 @@
 
 ## Features
 
-- 🖼️ **Gallery** — masonry layout, lightbox, captions.
+- 🖼️ **Game photos**: albums, a grid that keeps proportions, captions and descriptions.
 - ✍️ **Poems & journal entries** — Markdown-friendly, drag-to-reorder.
 - 🐴 **Hand-coded SVG flowers & horses** — recolor via CSS variables, no asset licensing.
 - 🌸 **Lavender → baby pink** gradient theme with full light/dark mode.
 - 📱 **Mobile-first** — 60fps scroll-reveals, accessible nav, sheet menu.
-- 🔐 **Single-admin panel** — drag-and-drop image uploads, content editor.
+- 🔐 **Single-admin panel**: phone-first photo and diary forms, content editor.
 - 📡 **RSS feed** for poems at `/poems/rss.xml`.
 - ♿ **WCAG 2.2 AA** defaults, `prefers-reduced-motion` respected.
 - 🚀 **MIT licensed**, self-host anywhere with Node 22+.
@@ -99,15 +99,22 @@ not a network share.
 
 ### Backups
 
-Back up both of these regularly. Neither is in git.
+Back up all of these regularly. None of them is in git.
 
 - The database: the `data/` folder (or the file at `DATABASE_PATH`)
-- The uploaded images: `public/uploads/`
+- The original pictures: the `originals/` folder next to the database file
+  (`data/originals/` by default). If you set `DATABASE_PATH`, back it up too.
+- The resized pictures shown on the site: `public/uploads/`
+
+Originals are kept exactly as uploaded, including any location data in them, so
+never put that folder under `public/` or share it. Deleting a picture in the
+admin area deletes its original and its resized copies. Pictures uploaded before
+originals were kept have resized copies only.
 
 Stop the app before copying the database. While it runs, recent writes can still
 be in the `-wal` file next to the database, so copying only the `.db` file can
 lose them. If a `-wal` file is still there after stopping, copy it too. To
-restore, stop the app, replace both folders, remove any leftover `-wal` and
+restore, stop the app, replace those folders, remove any leftover `-wal` and
 `-shm` files that are not part of the backup, and start again.
 
 Pterodactyl's Backups button copies files while the server runs, so stop the
@@ -134,11 +141,10 @@ littlerahbit.com {
 littlerahbit.com/
 ├── app/
 │   ├── (public)/         # visitor pages (Home, About, Poems, …)
-│   ├── admin/            # authenticated admin (Dashboard, Sections, Media, Settings)
+│   ├── admin/            # authenticated admin (Start, Photos, Diary, Pages, Settings)
 │   ├── api/
 │   │   ├── auth/         # Auth.js + password change
-│   │   ├── upload/       # image upload (magic-byte validated)
-│   │   └── media/        # media delete
+│   │   └── upload/       # image upload (magic-byte validated)
 │   ├── poems/rss.xml/    # RSS for poems
 │   ├── sitemap.ts, robots.ts
 │   └── globals.css       # design tokens (light + dark)
@@ -149,9 +155,10 @@ littlerahbit.com/
 │   └── admin/            # sidebar, section editor, uploader
 ├── lib/
 │   ├── db/               # Drizzle schema, client, migrations, seed
-│   └── uploads.ts        # sharp pipeline → WebP + 4 sizes
+│   ├── photos.ts         # albums, gallery list, editing and deleting
+│   └── uploads.ts        # keeps the original, writes WebP in 4 sizes
 ├── drizzle/              # generated SQL migrations
-├── data/                 # SQLite database (gitignored)
+├── data/                 # SQLite database and original pictures (gitignored)
 ├── public/uploads/       # user-uploaded images (gitignored)
 ├── LICENSE (MIT)
 └── README.md (you are here)

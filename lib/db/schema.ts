@@ -112,6 +112,7 @@ export const media = sqliteTable(
     bytes: integer("bytes").notNull(),
     altText: text("alt_text"),
     caption: text("caption"),
+    description: text("description"),
     folder: text("folder"),
     variants: text("variants", { mode: "json" })
       .$type<{ thumb: string; sm: string; md: string; lg: string }>()

@@ -4,17 +4,10 @@ import path from "node:path";
 import sharp from "sharp";
 import { eq } from "drizzle-orm";
 
-import { db } from "@/lib/db/client";
-import { media } from "@/lib/db/schema";
+import { databasePath, type openDatabase } from "./db/open";
+import { media, type Media } from "./db/schema";
+import { PHOTO_TYPES } from "./photo-types";
 
-const UPLOAD_ROOT = path.join(process.cwd(), "public", "uploads");
-const ALLOWED_MIMES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  "image/avif",
-]);
 const VARIANT_SIZES = {
   thumb: 320,
   sm: 640,
@@ -24,152 +17,155 @@ const VARIANT_SIZES = {
 
 type Variants = Record<keyof typeof VARIANT_SIZES, string>;
 
+export type PhotoStore = {
+  db: ReturnType<typeof openDatabase>;
+  publicDir: string;
+  originalsDir: string;
+};
+
+export const photoStore = (db: PhotoStore["db"]): PhotoStore => ({
+  db,
+  publicDir: path.join(process.cwd(), "public"),
+  // Beside the database and never under public/: originals carry location data.
+  originalsDir: path.join(path.dirname(databasePath()), "originals"),
+});
+
+const originalPath = (store: PhotoStore, filename: string) =>
+  path.join(store.originalsDir, path.basename(filename));
+
 export type SaveMediaInput = {
+  /** Saving the same id again returns the first copy. */
+  id?: string;
   buffer: Buffer;
   mime: string;
-  originalName: string;
-  altText?: string | null;
   caption?: string | null;
+  description?: string | null;
   folder?: string | null;
   uploadedById?: string | null;
 };
-
-export type SaveMediaResult = {
-  id: string;
-  filename: string;
-  mime: string;
-  width: number;
-  height: number;
-  bytes: number;
-  altText: string | null;
-  caption: string | null;
-  folder: string | null;
-  variants: Variants;
-};
-
-function safeBaseName(original: string): string {
-  const ext = path
-    .extname(original)
-    .toLowerCase()
-    .replace(/[^.a-z0-9]/g, "");
-  return ext;
-}
 
 function randomId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
+const removeFiles = (files: string[]) =>
+  Promise.all(files.map((file) => fs.rm(file, { force: true })));
+
 /**
- * Validates, re-encodes, and writes an image to /public/uploads/YYYY/MM/<id>-<variant>.webp.
- * Inserts a media row and returns the persisted record.
+ * Keeps the uploaded file unchanged in the originals folder, writes resized
+ * WebP copies (without metadata) to public/uploads/YYYY/MM and inserts a media
+ * row.
  *
  * The caller must have already verified the upload is authenticated.
  */
-export async function saveMedia({
-  buffer,
-  mime,
-  originalName,
-  altText = null,
-  caption = null,
-  folder = null,
-  uploadedById = null,
-}: SaveMediaInput): Promise<SaveMediaResult> {
-  if (!ALLOWED_MIMES.has(mime)) {
-    throw new Error(`Unsupported file type: ${mime}`);
-  }
+export async function saveMedia(
+  store: PhotoStore,
+  {
+    id = crypto.randomUUID(),
+    buffer,
+    mime,
+    caption = null,
+    description = null,
+    folder = null,
+    uploadedById = null,
+  }: SaveMediaInput,
+): Promise<Media> {
+  const find = () =>
+    store.db.query.media.findFirst({ where: eq(media.id, id) });
+  const existing = await find();
+  if (existing) return existing;
 
-  const ext = safeBaseName(originalName) || ".webp";
+  const ext = PHOTO_TYPES[mime];
+  if (!ext) throw new Error(`Unsupported file type: ${mime}`);
+
   const baseId = randomId();
+  const filename = `${baseId}${ext}`;
   const now = new Date();
   const year = String(now.getFullYear());
   const month = String(now.getMonth() + 1).padStart(2, "0");
-  const dir = path.join(UPLOAD_ROOT, year, month);
-  await fs.mkdir(dir, { recursive: true });
+  const dir = path.join(store.publicDir, "uploads", year, month);
 
-  const baseFilename = `${baseId}`;
-  const variants: Variants = {
-    thumb: "",
-    sm: "",
-    md: "",
-    lg: "",
-  };
+  const variants: Variants = { thumb: "", sm: "", md: "", lg: "" };
+  const written: string[] = [];
 
-  let primaryWidth = 0;
-  let primaryHeight = 0;
-  let totalBytes = 0;
+  try {
+    await fs.mkdir(dir, { recursive: true });
+    await fs.mkdir(store.originalsDir, { recursive: true });
+    const original = originalPath(store, filename);
+    written.push(original);
+    await fs.writeFile(original, buffer);
 
-  for (const [key, width] of Object.entries(VARIANT_SIZES) as [
-    keyof typeof VARIANT_SIZES,
-    number,
-  ][]) {
-    const targetPath = path.join(dir, `${baseFilename}-${key}.webp`);
-    // The pixel cap fits a 64 MP phone photo and stops huge images filling memory.
-    const pipeline = sharp(buffer, {
-      failOn: "error",
-      limitInputPixels: 70_000_000,
-    })
-      .rotate()
-      .resize({
-        width,
-        withoutEnlargement: true,
-        fit: "inside",
+    let primaryWidth = 0;
+    let primaryHeight = 0;
+    let totalBytes = 0;
+
+    for (const [key, width] of Object.entries(VARIANT_SIZES) as [
+      keyof typeof VARIANT_SIZES,
+      number,
+    ][]) {
+      const targetPath = path.join(dir, `${baseId}-${key}.webp`);
+      written.push(targetPath);
+      // The pixel cap fits a 64 MP phone photo and stops huge images filling memory.
+      const info = await sharp(buffer, {
+        failOn: "error",
+        limitInputPixels: 70_000_000,
       })
-      .webp({ quality: 82, effort: 4 });
-
-    const info = await pipeline.toFile(targetPath);
-    const stat = await fs.stat(targetPath);
-    totalBytes += stat.size;
-    if (key === "lg" || (key === "md" && !primaryWidth)) {
-      primaryWidth = info.width;
-      primaryHeight = info.height;
+        .rotate()
+        .resize({ width, withoutEnlargement: true, fit: "inside" })
+        .webp({ quality: 82, effort: 4 })
+        .toFile(targetPath);
+      totalBytes += info.size;
+      if (key === "lg" || (key === "md" && !primaryWidth)) {
+        primaryWidth = info.width;
+        primaryHeight = info.height;
+      }
+      variants[key] = `/uploads/${year}/${month}/${baseId}-${key}.webp`;
     }
-    variants[key] = `/uploads/${year}/${month}/${baseFilename}-${key}.webp`;
+
+    const [row] = await store.db
+      .insert(media)
+      .values({
+        id,
+        filename,
+        mime: "image/webp",
+        width: primaryWidth,
+        height: primaryHeight,
+        bytes: totalBytes,
+        caption,
+        description,
+        folder,
+        variants,
+        uploadedById,
+      })
+      .onConflictDoNothing()
+      .returning();
+    if (row) return row;
+
+    // Another request with the same id finished first.
+    await removeFiles(written);
+    return (await find())!;
+  } catch (err) {
+    await removeFiles(written);
+    throw err;
   }
-
-  const finalFilename = `${baseFilename}${ext}`;
-
-  const [row] = await db
-    .insert(media)
-    .values({
-      filename: finalFilename,
-      mime: "image/webp",
-      width: primaryWidth,
-      height: primaryHeight,
-      bytes: totalBytes,
-      altText,
-      caption,
-      folder,
-      variants,
-      uploadedById,
-    })
-    .returning();
-
-  return {
-    id: row!.id,
-    filename: row!.filename,
-    mime: row!.mime,
-    width: row!.width,
-    height: row!.height,
-    bytes: row!.bytes,
-    altText: row!.altText,
-    caption: row!.caption,
-    folder: row!.folder,
-    variants: row!.variants as Variants,
-  };
 }
 
-/** Best-effort delete of variants from disk and the DB. */
-export async function deleteMedia(mediaId: string): Promise<void> {
-  const row = await db.query.media.findFirst({
-    where: (m, { eq }) => eq(m.id, mediaId),
+/** Removes the original, the resized copies and the row. */
+export async function deleteMedia(
+  store: PhotoStore,
+  mediaId: string,
+): Promise<void> {
+  const row = await store.db.query.media.findFirst({
+    where: eq(media.id, mediaId),
   });
   if (!row) return;
 
-  const variants = row.variants as Variants;
-  for (const url of Object.values(variants)) {
-    if (!url) continue;
-    const local = path.join(process.cwd(), "public", url.replace(/^\//, ""));
-    await fs.rm(local, { force: true });
-  }
-  await db.delete(media).where(eq(media.id, mediaId));
+  // Files first: if one cannot be removed, the row stays and she can retry.
+  await removeFiles([
+    originalPath(store, row.filename),
+    ...Object.values(row.variants)
+      .filter(Boolean)
+      .map((url) => path.join(store.publicDir, url)),
+  ]);
+  await store.db.delete(media).where(eq(media.id, mediaId));
 }

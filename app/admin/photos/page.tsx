@@ -1,7 +1,17 @@
 import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
+import {
+  AddLink,
+  AdminPage,
+  CARD,
+  LIFT,
+  PageSettingsLink,
+  PageStatus,
+} from "@/components/admin/page-parts";
+import { Blossom, Posy } from "@/components/site/decorations";
+import { EmptyNote } from "@/components/site/empty-note";
 import { db } from "@/lib/db/client";
+import { findPage } from "@/lib/pages";
 import { OWN_FOLDERS, ownFolder } from "@/lib/photo-types";
 import { listPhotos } from "@/lib/photos";
 import { requireAdmin } from "@/lib/session";
@@ -21,54 +31,45 @@ type Props = {
 export default async function AdminPhotosPage({ searchParams }: Props) {
   await requireAdmin();
   const { album, added, saved, deleted } = await searchParams;
-  const all = await listPhotos(db);
+  const [all, section] = await Promise.all([
+    listPhotos(db),
+    findPage(db, "gallery"),
+  ]);
 
   const folders = new Set(all.flatMap((p) => (p.folder ? [p.folder] : [])));
   const own = Object.entries(OWN_FOLDERS).flatMap(([value, name]) =>
     folders.delete(value) ? [{ value, label: `${name} pictures` }] : [],
   );
   const filters = [
-    { value: undefined, label: "All" },
+    { value: undefined, label: "all" },
     ...[...folders]
       .sort((a, b) => a.localeCompare(b))
       .map((name) => ({ value: name, label: name })),
     ...own,
   ];
-  // "All" means the gallery. Pictures for one page have their own buttons.
+  // "all" means the gallery. Pictures for one page have their own buttons.
   const shown = all.filter((p) =>
     album ? p.folder === album : !ownFolder(p.folder),
   );
   const addedCount = Number(added) || 0;
   const message = addedCount
-    ? `Added ${addedCount} ${addedCount === 1 ? "picture" : "pictures"}.`
+    ? `added ${addedCount} ${addedCount === 1 ? "picture" : "pictures"}.`
     : saved
-      ? "Changes saved."
+      ? "changes saved."
       : deleted
-        ? "Picture deleted."
-        : null;
+        ? "picture deleted."
+        : undefined;
+  // Flower tiles fill the last row: two across on phones, four on wide screens.
+  const spare = (columns: number) =>
+    (columns - (shown.length % columns)) % columns;
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-      <h1 className="text-[42px] leading-tight font-bold">my photos</h1>
-
-      {message ? (
-        <p role="status" className="bg-secondary rounded-2xl p-4 font-bold">
-          {message}
-        </p>
-      ) : null}
-
-      <Link
-        href="/admin/photos/new"
-        className={cn(
-          buttonVariants(),
-          "min-h-[76px] rounded-3xl text-[19px] font-bold",
-        )}
-      >
-        Add photos
-      </Link>
+    <AdminPage title="my photos">
+      <PageStatus message={message} section={section} />
+      <AddLink href="/admin/photos/new">add photos</AddLink>
 
       {filters.length > 1 ? (
-        <nav aria-label="Albums">
+        <nav aria-label="albums">
           <ul className="flex flex-wrap gap-2">
             {filters.map((filter) => {
               const active = filter.value === album;
@@ -93,33 +94,56 @@ export default async function AdminPhotosPage({ searchParams }: Props) {
       ) : null}
 
       {shown.length === 0 ? (
-        <p>No pictures here yet. The ones you add will show up here.</p>
+        <EmptyNote title="no pictures here yet">
+          the ones you add will show up here.
+        </EmptyNote>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 min-[480px]:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 min-[1000px]:grid-cols-4">
           {shown.map((photo) => (
             <li key={photo.id} className="min-w-0">
               <Link
                 href={`/admin/photos/${photo.id}`}
-                className="bg-card border-border flex h-full flex-col gap-1 rounded-[20px] border p-2 text-center hover:shadow-lg"
+                className={cn(
+                  CARD,
+                  LIFT,
+                  "flex h-full flex-col gap-2 p-2 text-center md:p-2",
+                )}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={photo.variants.thumb}
+                  src={photo.variants.sm}
                   alt=""
                   loading="lazy"
-                  className="bg-secondary aspect-square w-full rounded-xl object-contain"
+                  className="bg-secondary h-40 w-full rounded-2xl object-contain"
                 />
-                <span className="line-clamp-2 text-sm font-bold wrap-anywhere">
-                  {photo.caption || photo.altText || "No caption yet"}
-                </span>
-                <span className="text-primary mt-auto text-sm font-bold underline underline-offset-4">
-                  Edit or delete
+                <span className="font-script text-heading line-clamp-2 text-2xl leading-tight font-bold wrap-anywhere">
+                  {photo.caption || photo.altText || "no caption yet"}
                 </span>
               </Link>
             </li>
           ))}
+          {Array.from({ length: spare(4) }, (_, i) => (
+            <li
+              key={`spare-${i}`}
+              aria-hidden="true"
+              className={cn(
+                "border-orchid bg-secondary min-h-40 place-items-center rounded-[24px] border-2 border-dashed",
+                i < spare(2) ? "grid" : "hidden min-[1000px]:grid",
+              )}
+            >
+              {i % 2 === 0 ? (
+                <Blossom className="size-16" />
+              ) : (
+                <Posy className="size-14" />
+              )}
+            </li>
+          ))}
         </ul>
       )}
-    </div>
+
+      <PageSettingsLink section={section}>
+        change the page title, write notes or hide the page
+      </PageSettingsLink>
+    </AdminPage>
   );
 }

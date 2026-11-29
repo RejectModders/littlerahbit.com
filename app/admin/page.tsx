@@ -1,9 +1,17 @@
-import { LogOut } from "lucide-react";
-import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
+import { Eye, ImagePlus, NotebookPen } from "lucide-react";
+import Link from "next/link";
 
-import { signOutAction } from "@/app/_actions/auth";
-import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  AdminPage,
+  CARD,
+  LIFT,
+  ShownPill,
+  TEXT_LINK,
+} from "@/components/admin/page-parts";
+import { ADMIN_SECTIONS } from "@/components/admin/sections";
+import { buttonVariants } from "@/components/ui/button";
+import { listCustomPages } from "@/lib/custom-pages";
 import { db } from "@/lib/db/client";
 import { entries, sections } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/session";
@@ -11,25 +19,30 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-// Pages with their own tile and editor, so their page records get no second tile.
-const BUILT_IN = ["pets", "about-me", "socials", "wishlist"];
+// Six tiles: three rows of two on phones, two rows of three on wide screens.
+// The diary has its own big button above them.
+const TILES = [
+  ADMIN_SECTIONS.people,
+  ADMIN_SECTIONS.pets,
+  { ...ADMIN_SECTIONS.photos, label: "game photos" },
+  ADMIN_SECTIONS.wishlist,
+  ADMIN_SECTIONS.about,
+  ADMIN_SECTIONS.socials,
+];
 
-const BIG = "min-h-[76px] rounded-3xl text-[19px] font-bold";
-const TILE =
-  "flex min-h-[84px] items-center justify-center rounded-[20px] p-3 text-center font-bold wrap-anywhere hover:shadow-lg";
-// A checkerboard in two columns.
+const BIG =
+  "shadow-primary/25 min-h-24 gap-3 rounded-[28px] text-xl font-bold whitespace-normal shadow-lg [&_svg:not([class*='size-'])]:size-7";
 const tone = (i: number) =>
-  i % 4 === 0 || i % 4 === 3
-    ? "bg-lilac text-heading"
-    : "bg-accent text-accent-foreground";
+  // A checkerboard in two columns and in three.
+  i % 2 === 0 ? "bg-lilac text-heading" : "bg-accent text-accent-foreground";
+const ROW =
+  "flex min-h-12 items-center justify-between gap-3 py-1 wrap-anywhere underline-offset-4 hover:underline";
+const HEADING = "text-[30px] leading-tight font-bold";
 
 export default async function AdminHomePage() {
   await requireAdmin();
   const [pages, recent] = await Promise.all([
-    db.query.sections.findMany({
-      where: (s, { ne }) => ne(s.kind, "diary"),
-      orderBy: (s, { asc }) => asc(s.sortOrder),
-    }),
+    listCustomPages(db),
     db
       .select({
         id: entries.id,
@@ -41,117 +54,101 @@ export default async function AdminHomePage() {
       .from(entries)
       .innerJoin(sections, eq(entries.sectionId, sections.id))
       .orderBy(desc(entries.updatedAt))
-      .limit(3),
+      .limit(4),
   ]);
 
-  const tiles = [
-    { href: "/admin/profiles/people", label: "Friends & Boyfriend" },
-    { href: "/admin/profiles/pets", label: "Pets" },
-    { href: "/admin/wishlist", label: "Wishlist" },
-    { href: "/admin/about", label: "About Me" },
-    { href: "/admin/socials", label: "Socials" },
-    ...pages
-      .filter((page) => !BUILT_IN.includes(page.slug))
-      .map((page) => ({
-        href: `/admin/sections/${page.id}`,
-        label: page.title,
-      })),
-  ];
-  // Keeps the two-column grid even.
-  if (tiles.length % 2 === 1) {
-    tiles.push({ href: "/admin/sections/new", label: "New page" });
-  }
-
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-[42px] leading-tight font-bold">hi, lovely</h1>
-        <Link href="/" className="inline-flex min-h-11 items-center font-bold">
-          View site
+    <AdminPage title="hi, lovely" intro="what would you like to add?">
+      <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2">
+        <Link href="/admin/photos/new" className={cn(buttonVariants(), BIG)}>
+          <ImagePlus aria-hidden="true" />
+          add photos
         </Link>
-      </header>
-      <p>What would you like to add?</p>
-      <Link href="/admin/photos/new" className={cn(buttonVariants(), BIG)}>
-        Add photos
-      </Link>
-      <Link
-        href="/admin/diary/new"
-        className={cn(
-          buttonVariants(),
-          BIG,
-          "bg-heading text-background hover:bg-heading/90",
-        )}
-      >
-        Write in my diary
-      </Link>
+        <Link
+          href="/admin/diary/new"
+          className={cn(
+            buttonVariants(),
+            BIG,
+            "bg-heading text-background hover:bg-heading/90",
+          )}
+        >
+          <NotebookPen aria-hidden="true" />
+          write in my diary
+        </Link>
+      </div>
 
-      <nav aria-label="Edit a page">
-        <ul className="grid grid-cols-2 gap-3">
-          {tiles.map((tile, i) => (
-            <li key={tile.href}>
-              <Link href={tile.href} className={cn(TILE, "h-full", tone(i))}>
-                {tile.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <section className="bg-card border-border rounded-[20px] border p-4">
-        <h2 className="font-sans text-base font-bold">Recently changed</h2>
-        {recent.length === 0 ? (
-          <p className="pt-2">Nothing yet.</p>
-        ) : (
-          <ul>
-            {recent.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={
-                    item.kind === "diary"
-                      ? `/admin/diary/${item.id}`
-                      : `/admin/sections/${item.sectionId}#entry-${item.id}`
-                  }
-                  className="flex min-h-11 items-center wrap-anywhere underline-offset-4 hover:underline"
-                >
-                  {item.title || "Untitled"}, {item.section}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <nav aria-label="More">
-        <ul className="grid grid-cols-2 gap-3">
-          {[
-            { href: "/admin/photos", label: "My photos" },
-            { href: "/admin/diary", label: "My diary entries" },
-            { href: "/admin/sections", label: "All pages" },
-            { href: "/admin/settings", label: "Settings" },
-          ].map((link) => (
-            <li key={link.href}>
+      <nav aria-label="edit a page">
+        <ul className="grid grid-cols-2 gap-3 min-[900px]:grid-cols-3">
+          {TILES.map(({ href, label, icon: Icon }, i) => (
+            <li key={href}>
               <Link
-                href={link.href}
-                className={cn(TILE, "bg-card border-border h-full border")}
+                href={href}
+                className={cn(
+                  LIFT,
+                  "flex h-full min-h-28 flex-col items-center justify-center gap-2 rounded-[24px] p-3 text-center font-bold",
+                  tone(i),
+                )}
               >
-                {link.label}
+                <Icon className="size-8" aria-hidden="true" />
+                {label}
               </Link>
             </li>
           ))}
         </ul>
       </nav>
+
+      <div className="grid grid-cols-1 gap-4 min-[1100px]:grid-cols-2">
+        <section className={CARD}>
+          <h2 className={HEADING}>pages you made</h2>
+          {pages.length === 0 ? (
+            <p className="py-2">none yet.</p>
+          ) : (
+            <ul className="divide-border divide-y">
+              {pages.map((page) => (
+                <li key={page.id}>
+                  <Link href={`/admin/sections/${page.id}`} className={ROW}>
+                    {page.title}
+                    <ShownPill shown={page.published} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href="/admin/sections/new" className={TEXT_LINK}>
+            make a new page
+          </Link>
+        </section>
+
+        <section className={CARD}>
+          <h2 className={HEADING}>recently changed</h2>
+          {recent.length === 0 ? (
+            <p className="py-2">nothing yet.</p>
+          ) : (
+            <ul className="divide-border divide-y">
+              {recent.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={
+                      item.kind === "diary"
+                        ? `/admin/diary/${item.id}`
+                        : `/admin/sections/${item.sectionId}/${item.id}`
+                    }
+                    className={ROW}
+                  >
+                    {item.title || "no heading"}, {item.section}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
       {/* The sidebar has this on wider screens. */}
-      <form action={signOutAction} className="md:hidden">
-        <Button
-          type="submit"
-          variant="ghost"
-          className="h-11 w-full rounded-full font-bold"
-        >
-          <LogOut aria-hidden="true" />
-          Sign out
-        </Button>
-      </form>
-    </div>
+      <Link href="/" className={cn(TEXT_LINK, "self-center md:hidden")}>
+        <Eye className="size-5" aria-hidden="true" />
+        view my site
+      </Link>
+    </AdminPage>
   );
 }

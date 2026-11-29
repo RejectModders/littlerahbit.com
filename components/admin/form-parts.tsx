@@ -126,7 +126,7 @@ export function AdminForm({
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
         <div
           className={cn(
-            "grid grid-cols-1 items-start gap-4",
+            "grid grid-cols-1 gap-4",
             side && "min-[1100px]:grid-cols-2",
           )}
         >
@@ -154,14 +154,11 @@ export function ConfirmDelete({
   label,
   question,
   pending,
-  errors = [],
   onConfirm,
 }: {
   label: string;
   question: React.ReactNode;
   pending: boolean;
-  /** Why the last try failed, shown beside the buttons that made it. */
-  errors?: string[];
   onConfirm: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -183,7 +180,6 @@ export function ConfirmDelete({
   return (
     <div className="border-destructive bg-card flex w-full max-w-md flex-col gap-3 self-center rounded-3xl border-2 p-4">
       <p className="font-bold">{question}</p>
-      <FormErrors errors={errors} />
       <Button
         type="button"
         variant="destructive"

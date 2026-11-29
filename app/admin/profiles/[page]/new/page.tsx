@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AdminPage } from "@/components/admin/page-parts";
 import { ProfileForm } from "@/components/admin/profile-form";
 import { isProfilePage, PROFILE_PAGES } from "@/lib/profile-types";
 import { requireAdmin } from "@/lib/session";
@@ -16,15 +16,11 @@ export default async function NewProfilePage({ params }: Props) {
   const { kind, heading } = PROFILE_PAGES[page];
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-      <Link
-        href={`/admin/profiles/${page}`}
-        className="inline-flex min-h-11 items-center self-start font-bold"
-      >
-        Back to {heading}
-      </Link>
-      <h1 className="text-[42px] leading-tight font-bold">add a {kind}</h1>
+    <AdminPage
+      title={`add a ${kind}`}
+      back={{ href: `/admin/profiles/${page}`, label: heading }}
+    >
       <ProfileForm key={kind} kind={kind} />
-    </div>
+    </AdminPage>
   );
 }

@@ -1,11 +1,19 @@
 import Link from "next/link";
 
-import { PageSettingsLink, PageStatus } from "@/components/admin/page-parts";
-import { buttonVariants } from "@/components/ui/button";
+import {
+  AddLink,
+  AdminPage,
+  CardList,
+  CardRow,
+  PageSettingsLink,
+  PageStatus,
+  Pill,
+  TEXT_LINK,
+} from "@/components/admin/page-parts";
+import { EmptyNote } from "@/components/site/empty-note";
 import { db } from "@/lib/db/client";
 import { findPage } from "@/lib/pages";
 import { requireAdmin } from "@/lib/session";
-import { cn } from "@/lib/utils";
 import { listWishes } from "@/lib/wishlist";
 
 export const dynamic = "force-dynamic";
@@ -23,66 +31,38 @@ export default async function AdminWishlistPage({ searchParams }: Props) {
   ]);
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-      <h1 className="text-[42px] leading-tight font-bold">wishlist</h1>
+    <AdminPage title="wishlist">
       <PageStatus
-        message={saved ? "Wish saved." : deleted ? "Wish deleted." : undefined}
+        message={saved ? "wish saved." : deleted ? "wish deleted." : undefined}
         section={section}
       />
-
-      <Link
-        href="/admin/wishlist/new"
-        className={cn(
-          buttonVariants(),
-          "min-h-[76px] rounded-3xl text-[19px] font-bold",
-        )}
-      >
-        Add a wish
-      </Link>
+      <AddLink href="/admin/wishlist/new">add a wish</AddLink>
 
       {wishes.length === 0 ? (
-        <p>No wishes yet. The ones you add will show up here.</p>
+        <EmptyNote title="no wishes yet">
+          the ones you add will show up here.
+        </EmptyNote>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <CardList>
           {wishes.map((wish) => (
-            <li key={wish.id}>
-              <Link
-                href={`/admin/wishlist/${wish.id}`}
-                className="bg-card border-border flex min-h-11 items-center gap-3 rounded-[20px] border p-3 hover:shadow-lg"
-              >
-                {wish.media ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={wish.media.variants.thumb}
-                    alt=""
-                    loading="lazy"
-                    className="bg-secondary size-20 shrink-0 rounded-xl object-contain"
-                  />
-                ) : null}
-                <span className="min-w-0 wrap-anywhere">
-                  <strong className="font-script text-heading block text-[28px] leading-tight">
-                    {wish.title}
-                  </strong>
-                  <span className="block text-sm">
-                    {wish.purchased ? "Purchased" : "Still wanted"}
-                  </span>
-                  <span className="text-primary text-sm font-bold underline underline-offset-4">
-                    Edit or delete
-                  </span>
-                </span>
-              </Link>
-            </li>
+            <CardRow
+              key={wish.id}
+              href={`/admin/wishlist/${wish.id}`}
+              image={wish.media?.variants.thumb}
+              title={wish.title}
+            >
+              <Pill tone={wish.purchased ? "mist" : "petal"}>
+                {wish.purchased ? "purchased" : "still wanted"}
+              </Pill>
+            </CardRow>
           ))}
-        </ul>
+        </CardList>
       )}
 
-      <Link
-        href="/wishlist"
-        className="inline-flex min-h-11 items-center self-start font-bold underline underline-offset-4"
-      >
-        See the page
+      <Link href="/wishlist" className={TEXT_LINK}>
+        see the page
       </Link>
       <PageSettingsLink section={section} />
-    </div>
+    </AdminPage>
   );
 }

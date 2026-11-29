@@ -1,13 +1,19 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { PageSettingsLink, PageStatus } from "@/components/admin/page-parts";
-import { buttonVariants } from "@/components/ui/button";
+import {
+  AddLink,
+  AdminPage,
+  CardList,
+  CardRow,
+  PageSettingsLink,
+  PageStatus,
+  Pill,
+} from "@/components/admin/page-parts";
+import { EmptyNote } from "@/components/site/empty-note";
 import { db } from "@/lib/db/client";
 import { isProfilePage, PROFILE_PAGES } from "@/lib/profile-types";
 import { findProfileSection, listProfiles } from "@/lib/profiles";
 import { requireAdmin } from "@/lib/session";
-import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -31,63 +37,35 @@ export default async function AdminProfilesPage({
   ]);
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-      <h1 className="text-[42px] leading-tight font-bold">{heading}</h1>
-
+    <AdminPage title={heading}>
       <PageStatus
         message={
-          saved ? "Profile saved." : deleted ? "Profile deleted." : undefined
+          saved ? "profile saved." : deleted ? "profile deleted." : undefined
         }
         section={section}
       />
-
-      <Link
-        href={`/admin/profiles/${page}/new`}
-        className={cn(
-          buttonVariants(),
-          "min-h-[76px] rounded-3xl text-[19px] font-bold",
-        )}
-      >
-        Add a {kind}
-      </Link>
+      <AddLink href={`/admin/profiles/${page}/new`}>add a {kind}</AddLink>
 
       {list.length === 0 ? (
-        <p>No profiles yet. The ones you add will show up here.</p>
+        <EmptyNote title="no one here yet">
+          the ones you add will show up here.
+        </EmptyNote>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {list.map((profile) => {
-            const main = profile.media[0]?.media;
-            return (
-              <li key={profile.id}>
-                <Link
-                  href={`/admin/profiles/${page}/${profile.id}`}
-                  className="bg-card border-border flex min-h-11 items-center gap-3 rounded-[20px] border p-3 hover:shadow-lg"
-                >
-                  {main ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={main.variants.thumb}
-                      alt=""
-                      loading="lazy"
-                      className="bg-secondary size-20 shrink-0 rounded-xl object-contain"
-                    />
-                  ) : null}
-                  <span className="min-w-0 wrap-anywhere">
-                    <strong className="font-script text-heading block text-[28px] leading-tight">
-                      {profile.name}
-                    </strong>
-                    <span className="text-primary text-sm font-bold underline underline-offset-4">
-                      Edit or delete
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <CardList>
+          {list.map((profile) => (
+            <CardRow
+              key={profile.id}
+              href={`/admin/profiles/${page}/${profile.id}`}
+              image={profile.media[0]?.media.variants.thumb}
+              title={profile.name}
+            >
+              {profile.relation ? <Pill>{profile.relation}</Pill> : null}
+            </CardRow>
+          ))}
+        </CardList>
       )}
 
       <PageSettingsLink section={section} />
-    </div>
+    </AdminPage>
   );
 }

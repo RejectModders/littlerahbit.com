@@ -1,6 +1,11 @@
 import Link from "next/link";
 
-import { PageSettingsLink, PageStatus } from "@/components/admin/page-parts";
+import {
+  AdminPage,
+  PageSettingsLink,
+  PageStatus,
+  TEXT_LINK,
+} from "@/components/admin/page-parts";
 import { SocialsForm } from "@/components/admin/socials-form";
 import { db } from "@/lib/db/client";
 import { findPage } from "@/lib/pages";
@@ -20,21 +25,17 @@ export default async function AdminSocialsPage({ searchParams }: Props) {
   ]);
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
-      <h1 className="text-[42px] leading-tight font-bold">socials</h1>
+    <AdminPage title="socials">
       <PageStatus
-        message={saved ? "Accounts saved." : undefined}
+        message={saved ? "accounts saved." : undefined}
         section={section}
       />
-      <Link
-        href="/socials"
-        className="inline-flex min-h-11 items-center self-start font-bold underline underline-offset-4"
-      >
-        See the page
+      <Link href="/socials" className={TEXT_LINK}>
+        see the page
       </Link>
       {/* Starts over from what was stored, so dropped blank rows disappear. */}
       <SocialsForm key={JSON.stringify(accounts)} accounts={accounts} />
       <PageSettingsLink section={section} />
-    </div>
+    </AdminPage>
   );
 }

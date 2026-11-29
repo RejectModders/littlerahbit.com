@@ -1,8 +1,7 @@
 "use client";
 
-import { FIELD } from "@/components/admin/form-parts";
+import { Field, FIELD } from "@/components/admin/form-parts";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -36,10 +35,7 @@ export function PhotoFields({
   return (
     <>
       {noAlbum ? null : (
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="album" className="text-base font-bold">
-            Album
-          </Label>
+        <Field id="album" label="album">
           <select
             id="album"
             value={value.newAlbum === null ? value.album : NEW_ALBUM}
@@ -52,21 +48,18 @@ export function PhotoFields({
             }
             className={cn(FIELD, "h-12 w-full border")}
           >
-            <option value="">No album</option>
+            <option value="">no album</option>
             {albums.map((album) => (
               <option key={album} value={album}>
                 {album}
               </option>
             ))}
-            <option value={NEW_ALBUM}>New album</option>
+            <option value={NEW_ALBUM}>new album</option>
           </select>
-        </div>
+        </Field>
       )}
       {noAlbum || value.newAlbum === null ? null : (
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="new-album" className="text-base font-bold">
-            New album name
-          </Label>
+        <Field id="new-album" label="new album name">
           <Input
             id="new-album"
             required
@@ -75,26 +68,23 @@ export function PhotoFields({
             onChange={(e) => set({ newAlbum: e.target.value })}
             className={`${FIELD} h-12`}
           />
-        </div>
+        </Field>
       )}
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="caption" className="text-base font-bold">
-          {noAlbum ? "Caption (optional)" : "Caption (required)"}
-        </Label>
+      <Field
+        id="caption"
+        label={noAlbum ? "caption (optional)" : "caption (needed)"}
+      >
         <Input
           id="caption"
           required={!noAlbum}
           maxLength={200}
-          placeholder="Say something about it"
+          placeholder="say something about it"
           value={value.caption}
           onChange={(e) => set({ caption: e.target.value })}
           className={`${FIELD} h-12`}
         />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="description" className="text-base font-bold">
-          Description (optional)
-        </Label>
+      </Field>
+      <Field id="description" label="description (optional)">
         <Textarea
           id="description"
           rows={3}
@@ -103,7 +93,7 @@ export function PhotoFields({
           onChange={(e) => set({ description: e.target.value })}
           className={`${FIELD} py-3`}
         />
-      </div>
+      </Field>
     </>
   );
 }

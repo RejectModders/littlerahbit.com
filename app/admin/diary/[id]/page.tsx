@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DiaryForm } from "@/components/admin/diary-form";
+import { AdminPage } from "@/components/admin/page-parts";
 import { db } from "@/lib/db/client";
 import { diaryId, getDiaryEntry } from "@/lib/diary";
 import { requireAdmin } from "@/lib/session";
@@ -17,14 +17,10 @@ export default async function EditDiaryEntryPage({ params }: Props) {
   if (!entry) notFound();
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-      <Link
-        href="/admin/diary"
-        className="inline-flex min-h-11 items-center self-start font-bold"
-      >
-        Back to my diary
-      </Link>
-      <h1 className="text-[42px] leading-tight font-bold">edit entry</h1>
+    <AdminPage
+      title="edit entry"
+      back={{ href: "/admin/diary", label: "my diary" }}
+    >
       <DiaryForm
         key={entry.id}
         entry={{
@@ -38,6 +34,6 @@ export default async function EditDiaryEntryPage({ params }: Props) {
           })),
         }}
       />
-    </div>
+    </AdminPage>
   );
 }

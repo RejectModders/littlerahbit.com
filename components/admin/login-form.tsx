@@ -6,10 +6,12 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { Loader2 } from "lucide-react";
 
+import { BUTTON, Field, FIELD } from "@/components/admin/form-parts";
+import { TEXT_LINK } from "@/components/admin/page-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { safeRedirectPath } from "@/lib/safe-redirect";
+import { cn } from "@/lib/utils";
 
 export function LoginForm() {
   const router = useRouter();
@@ -23,13 +25,18 @@ export function LoginForm() {
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    // An empty try would still count against the sign-in limit.
+    if (!password) {
+      setError("type your password first.");
+      return;
+    }
     startTransition(async () => {
       const res = await signIn("credentials", {
         password,
         redirect: false,
       });
       if (res?.error) {
-        setError("Wrong password. After many tries, wait 15 minutes.");
+        setError("wrong password. after many tries, wait 15 minutes.");
         return;
       }
       router.push(callbackUrl);
@@ -38,16 +45,13 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
       {params.has("changed") && !error ? (
-        <p className="bg-accent/40 rounded-lg px-3 py-2 text-sm" role="status">
-          Password changed. Sign in with your new password.
+        <p className="bg-accent rounded-2xl p-4" role="status">
+          password changed. sign in with your new password.
         </p>
       ) : null}
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="password" className="text-sm font-medium">
-          password
-        </Label>
+      <Field id="password" label="password">
         <Input
           id="password"
           name="password"
@@ -56,40 +60,30 @@ export function LoginForm() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="bg-background/60"
+          className={`${FIELD} h-14`}
         />
-      </div>
+      </Field>
       {error ? (
         <p
-          className="bg-destructive/10 text-destructive rounded-lg px-3 py-2 text-sm"
+          className="border-destructive text-destructive rounded-2xl border-2 p-3 font-bold"
           role="alert"
         >
           {error}
         </p>
       ) : null}
-      <Button
-        type="submit"
-        disabled={isPending}
-        size="lg"
-        className="bg-gradient-brand text-primary-foreground mt-2 border-0 shadow-md"
-      >
+      <Button type="submit" disabled={isPending} className={BUTTON}>
         {isPending ? (
           <>
-            <Loader2 className="size-4 animate-spin" />
-            signing in…
+            <Loader2 className="size-5 motion-safe:animate-spin" />
+            signing in...
           </>
         ) : (
           "sign in"
         )}
       </Button>
-      <p className="text-muted-foreground text-center text-xs">
-        <Link
-          href="/"
-          className="hover:text-foreground underline-offset-4 hover:underline"
-        >
-          ← back to the site
-        </Link>
-      </p>
+      <Link href="/" className={cn(TEXT_LINK, "self-center")}>
+        back to the site
+      </Link>
     </form>
   );
 }

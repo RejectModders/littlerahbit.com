@@ -5,16 +5,14 @@ import { useState, useSyncExternalStore } from "react";
 
 import { deleteDiaryAction, saveDiaryAction } from "@/app/_actions/diary";
 import {
-  BUTTON,
+  AdminForm,
   ConfirmDelete,
+  Field,
   FIELD,
-  FormErrors,
   useTask,
 } from "@/components/admin/form-parts";
 import { PhotoPicker, usePhotos } from "@/components/admin/photo-picker";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 type Props = {
@@ -47,8 +45,7 @@ export function DiaryForm({ entry }: Props) {
   const { photos, setPhotos, upload } = usePhotos(entry?.photos);
   const { errors, pending, run } = useTask();
 
-  function save(event: React.FormEvent) {
-    event.preventDefault();
+  function save() {
     run(async () => {
       // The folder matches `galleryPhoto`, which keeps it out of the gallery.
       const mediaIds = await upload("diary");
@@ -57,71 +54,59 @@ export function DiaryForm({ entry }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <form onSubmit={save}>
-        {/* Locked while saving, so nothing typed meanwhile is dropped. */}
-        <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3.5">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="date" className="text-base font-bold">
-              Date
-            </Label>
-            <Input
-              id="date"
-              type="date"
-              required
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className={`${FIELD} h-12`}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="title" className="text-base font-bold">
-              Title
-            </Label>
-            <Input
-              id="title"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className={`${FIELD} h-12`}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="body" className="text-base font-bold">
-              Your words
-            </Label>
-            <Textarea
-              id="body"
-              required
-              rows={10}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              className={`${FIELD} min-h-64 py-3 leading-relaxed`}
-            />
-          </div>
-
+    <>
+      <AdminForm
+        onSubmit={save}
+        pending={pending}
+        errors={errors}
+        saveLabel="save to my diary"
+        side={
           <PhotoPicker
-            label="Add pictures from camera roll (optional)"
+            label="add pictures from camera roll (optional)"
             photos={photos}
             onChange={setPhotos}
           />
-
-          <FormErrors errors={errors} />
-
-          <Button type="submit" className={BUTTON}>
-            {pending ? "One moment..." : "Save to my diary"}
-          </Button>
-        </fieldset>
-      </form>
+        }
+      >
+        <Field id="date" label="date">
+          <Input
+            id="date"
+            type="date"
+            required
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className={`${FIELD} h-12`}
+          />
+        </Field>
+        <Field id="title" label="title">
+          <Input
+            id="title"
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className={`${FIELD} h-12`}
+          />
+        </Field>
+        <Field id="body" label="your words">
+          <Textarea
+            id="body"
+            required
+            rows={10}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            className={`${FIELD} min-h-64 py-3 leading-relaxed`}
+          />
+        </Field>
+      </AdminForm>
 
       {entry ? (
         <ConfirmDelete
-          label="Delete this entry"
-          question="Delete this entry for good? Its pictures stay in your photo library."
+          label="delete this entry"
+          question="delete this entry for good? its pictures stay in your photo library."
           pending={pending}
           onConfirm={() => run(() => deleteDiaryAction(id))}
         />
       ) : null}
-    </div>
+    </>
   );
 }

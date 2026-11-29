@@ -55,6 +55,7 @@ export const sections = sqliteTable(
         "interests",
         "pets",
         "gallery",
+        "diary",
         "custom",
       ],
     })

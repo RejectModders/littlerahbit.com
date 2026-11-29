@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { db } from "@/lib/db/client";
 import { entries, media, sections } from "@/lib/db/schema";
+import { notDiaryPhoto } from "@/lib/diary";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +60,7 @@ export default async function GalleryPage() {
         variants: media.variants,
       })
       .from(media)
+      .where(notDiaryPhoto)
       .orderBy(desc(media.createdAt))
   ).map((row) => ({
     ...row,

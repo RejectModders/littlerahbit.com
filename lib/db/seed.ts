@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 
 import { db } from "./client";
 import { sections, siteConfig, users } from "./schema";
+import { ensureDiary } from "../diary";
 
 async function main() {
   console.log("Seeding…");
@@ -122,6 +123,9 @@ async function main() {
     });
     console.log(`  ✔ section created: ${s.slug}`);
   }
+
+  await ensureDiary(db);
+  console.log("  ✔ diary section ready");
 
   console.log("Done.");
   process.exit(0);

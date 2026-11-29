@@ -23,8 +23,8 @@ export type HomeData = {
 /**
  * Returns the data needed for the home page in two parallel queries.
  *
- * Returns empty arrays if the database is not yet migrated or seeded —
- * the home page should still render with a friendly empty state.
+ * Returns empty arrays if the database is not yet migrated or seeded,
+ * so the home page should still render with a friendly empty state.
  */
 export async function getHomeData(): Promise<HomeData> {
   try {

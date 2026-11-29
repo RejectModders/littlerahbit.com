@@ -1,81 +1,43 @@
 import {
-  pgTable,
+  sqliteTable,
   text,
-  timestamp,
   integer,
-  boolean,
-  jsonb,
   primaryKey,
   index,
   uniqueIndex,
-} from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
+} from "drizzle-orm/sqlite-core";
+import { relations, sql } from "drizzle-orm";
+
+// Millisecond timestamps, filled in by the database when a row omits them.
+const createdNow = (name: string) =>
+  integer(name, { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(cast(unixepoch('subsec') * 1000 as integer))`);
 
 // ============================================================
-//  Auth.js v5 standard tables
+//  Sign-in
 // ============================================================
 
-export const users = pgTable("users", {
+export const users = sqliteTable("users", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
   name: text("name"),
   email: text("email").unique().notNull(),
-  emailVerified: timestamp("email_verified", { mode: "date" }),
+  emailVerified: integer("email_verified", { mode: "timestamp_ms" }),
   image: text("image"),
   passwordHash: text("password_hash"),
   role: text("role", { enum: ["admin", "editor"] })
     .notNull()
     .default("admin"),
-  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  createdAt: createdNow("created_at"),
 });
-
-export const accounts = pgTable(
-  "accounts",
-  {
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    type: text("type").notNull(),
-    provider: text("provider").notNull(),
-    providerAccountId: text("provider_account_id").notNull(),
-    refresh_token: text("refresh_token"),
-    access_token: text("access_token"),
-    expires_at: integer("expires_at"),
-    token_type: text("token_type"),
-    scope: text("scope"),
-    id_token: text("id_token"),
-    session_state: text("session_state"),
-  },
-  (a) => [
-    primaryKey({ columns: [a.provider, a.providerAccountId] }),
-    index("accounts_user_id_idx").on(a.userId),
-  ],
-);
-
-export const sessions = pgTable("sessions", {
-  sessionToken: text("session_token").primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  expires: timestamp("expires", { mode: "date" }).notNull(),
-});
-
-export const verificationTokens = pgTable(
-  "verification_tokens",
-  {
-    identifier: text("identifier").notNull(),
-    token: text("token").notNull(),
-    expires: timestamp("expires", { mode: "date" }).notNull(),
-  },
-  (vt) => [primaryKey({ columns: [vt.identifier, vt.token] })],
-);
 
 // ============================================================
 //  Site content
 // ============================================================
 
-export const sections = pgTable(
+export const sections = sqliteTable(
   "sections",
   {
     id: text("id")
@@ -99,10 +61,12 @@ export const sections = pgTable(
       .notNull()
       .default("custom"),
     sortOrder: integer("sort_order").notNull().default(0),
-    published: boolean("published").notNull().default(true),
+    published: integer("published", { mode: "boolean" })
+      .notNull()
+      .default(true),
     headerImageId: text("header_image_id"),
-    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
+    createdAt: createdNow("created_at"),
+    updatedAt: createdNow("updated_at"),
   },
   (t) => [
     uniqueIndex("sections_slug_idx").on(t.slug),
@@ -110,7 +74,7 @@ export const sections = pgTable(
   ],
 );
 
-export const entries = pgTable(
+export const entries = sqliteTable(
   "entries",
   {
     id: text("id")
@@ -127,14 +91,14 @@ export const entries = pgTable(
     title: text("title"),
     body: text("body").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
-    publishedAt: timestamp("published_at", { mode: "date" }),
-    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    createdAt: createdNow("created_at"),
+    updatedAt: createdNow("updated_at"),
   },
   (t) => [index("entries_section_idx").on(t.sectionId, t.sortOrder)],
 );
 
-export const media = pgTable(
+export const media = sqliteTable(
   "media",
   {
     id: text("id")
@@ -148,13 +112,13 @@ export const media = pgTable(
     altText: text("alt_text"),
     caption: text("caption"),
     folder: text("folder"),
-    variants: jsonb("variants")
+    variants: text("variants", { mode: "json" })
       .$type<{ thumb: string; sm: string; md: string; lg: string }>()
       .notNull(),
     uploadedById: text("uploaded_by_id").references(() => users.id, {
       onDelete: "set null",
     }),
-    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+    createdAt: createdNow("created_at"),
   },
   (t) => [
     index("media_created_idx").on(t.createdAt),
@@ -162,7 +126,7 @@ export const media = pgTable(
   ],
 );
 
-export const entryMedia = pgTable(
+export const entryMedia = sqliteTable(
   "entry_media",
   {
     entryId: text("entry_id")
@@ -179,10 +143,10 @@ export const entryMedia = pgTable(
   ],
 );
 
-export const siteConfig = pgTable("site_config", {
+export const siteConfig = sqliteTable("site_config", {
   key: text("key").primaryKey(),
-  value: jsonb("value").notNull(),
-  updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
+  value: text("value", { mode: "json" }).notNull(),
+  updatedAt: createdNow("updated_at"),
 });
 
 // ============================================================

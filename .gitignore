@@ -17,6 +17,11 @@ yarn-error.log*
 .env.*.local
 !.env.example
 
+# ---- Database (NEVER commit) ----
+/data/
+*.db
+*.db-*
+
 # ---- User uploads (NEVER commit) ----
 public/uploads/
 

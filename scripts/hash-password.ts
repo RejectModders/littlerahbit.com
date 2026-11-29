@@ -3,7 +3,7 @@ import { hash } from "bcryptjs";
 import { z } from "zod";
 
 const schema = z.object({
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: z.string().min(12, "Password must be at least 12 characters"),
 });
 
 const parsed = schema.safeParse({

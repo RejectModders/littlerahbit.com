@@ -29,6 +29,8 @@ export const users = sqliteTable("users", {
   emailVerified: integer("email_verified", { mode: "timestamp_ms" }),
   image: text("image"),
   passwordHash: text("password_hash"),
+  // Raised on every password change. Sessions carrying an older number are refused.
+  passwordVersion: integer("password_version").notNull().default(0),
   role: text("role", { enum: ["admin", "editor"] })
     .notNull()
     .default("admin"),

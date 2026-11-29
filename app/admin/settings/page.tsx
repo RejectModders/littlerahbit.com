@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Lock, Moon, Sun, Check } from "lucide-react";
+import { Lock, Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,6 @@ export default function SettingsPage() {
   const [confirm, setConfirm] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [ok, setOk] = useState(false);
   const [theme, setTheme] = useState<ThemeChoice>(() => {
     if (typeof document === "undefined") return "light";
     return document.documentElement.classList.contains("dark")
@@ -41,13 +40,12 @@ export default function SettingsPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setOk(false);
     if (next !== confirm) {
       setError("the new passwords don't match.");
       return;
     }
-    if (next.length < 8) {
-      setError("use at least 8 characters.");
+    if (next.length < 12) {
+      setError("use at least 12 characters.");
       return;
     }
     setPending(true);
@@ -59,6 +57,10 @@ export default function SettingsPage() {
       });
       const data = (await res.json().catch(() => null)) as
         { ok: true } | { error?: string } | null;
+      if (res.status === 401) {
+        setError("you have been signed out. sign in again, then try again.");
+        return;
+      }
       if (!res.ok || !data || !("ok" in data)) {
         setError(
           (data && "error" in data && data.error) ||
@@ -66,10 +68,8 @@ export default function SettingsPage() {
         );
         return;
       }
-      setCurrent("");
-      setNext("");
-      setConfirm("");
-      setOk(true);
+      router.replace("/admin/login?changed=1");
+      // Drops the cached admin screens of the ended session.
       router.refresh();
     } finally {
       setPending(false);
@@ -109,7 +109,7 @@ export default function SettingsPage() {
               type="password"
               value={next}
               onChange={(e) => setNext(e.target.value)}
-              minLength={8}
+              minLength={12}
               required
             />
           </div>
@@ -120,7 +120,7 @@ export default function SettingsPage() {
               type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              minLength={8}
+              minLength={12}
               required
             />
           </div>
@@ -128,11 +128,6 @@ export default function SettingsPage() {
           {error ? (
             <p className="text-destructive text-sm" role="alert">
               {error}
-            </p>
-          ) : null}
-          {ok ? (
-            <p className="text-primary flex items-center gap-1.5 text-sm">
-              <Check className="size-4" /> password updated
             </p>
           ) : null}
 

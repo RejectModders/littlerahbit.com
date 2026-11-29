@@ -1,19 +1,24 @@
-import { hash } from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { auth } from "@/lib/auth";
+import { signOut } from "@/lib/auth";
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
+import { changePassword } from "@/lib/password";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { getAdmin } from "@/lib/session";
 
 const schema = z.object({
   currentPassword: z.string().min(1),
-  newPassword: z.string().min(8),
+  newPassword: z.string().min(12),
 });
 
+// Bounds guessing the current password from a signed-in device.
+const allowAttempt = createRateLimiter(10, 15 * 60_000);
+
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const admin = await getAdmin();
+  if (!admin) {
     return new Response("Unauthorized", { status: 401 });
   }
 
@@ -25,9 +30,15 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return Response.json({ error: "Invalid input" }, { status: 400 });
   }
+  if (!allowAttempt(clientIp(req.headers))) {
+    return Response.json(
+      { error: "Too many tries. Wait 15 minutes." },
+      { status: 429 },
+    );
+  }
 
   const user = await db.query.users.findFirst({
-    where: eq(users.id, session.user.id),
+    where: eq(users.id, admin.id),
   });
   if (!user?.passwordHash) {
     return Response.json({ error: "Account not found" }, { status: 404 });
@@ -45,11 +56,9 @@ export async function POST(req: Request) {
     );
   }
 
-  const newHash = await hash(parsed.data.newPassword, 12);
-  await db
-    .update(users)
-    .set({ passwordHash: newHash })
-    .where(eq(users.id, user.id));
+  await changePassword(db, user.id, parsed.data.newPassword);
+  // Every session is now stale, this one too: clear its cookie.
+  await signOut({ redirect: false });
 
   return Response.json({ ok: true });
 }

@@ -5,33 +5,22 @@ import { eq } from "drizzle-orm";
 import { db } from "./client";
 import { sections, siteConfig, users } from "./schema";
 import { ensureDiary } from "../diary";
+import { findAdmin } from "../password";
 
 async function main() {
+  const admin = await findAdmin(db);
+  // The panel runs this on every start, so it must leave a live site alone.
+  if (process.argv.includes("--first-run") && admin) {
+    console.log("Already set up, nothing to seed.");
+    process.exit(0);
+  }
+
   console.log("Seeding…");
 
   // ---- Admin user ----
-  const email = process.env.ADMIN_EMAIL?.toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
-  if (!email || !password || password.length < 12) {
-    throw new Error(
-      "Set ADMIN_EMAIL and ADMIN_PASSWORD (12 characters or more) first.",
-    );
-  }
-
-  const existing = await db.query.users.findFirst({
-    where: eq(users.email, email),
-  });
-  if (!existing) {
-    const passwordHash = await hash(password, 12);
-    await db.insert(users).values({
-      email,
-      name: "Amanda",
-      passwordHash,
-      role: "admin",
-    });
-    console.log(`  ✔ admin user created: ${email}`);
-  } else {
-    console.log(`  • admin user already exists: ${email}`);
+  if (!admin && (!password || password.length < 12)) {
+    throw new Error("Set ADMIN_PASSWORD (12 characters or more) first.");
   }
 
   // ---- Site config ----
@@ -147,6 +136,20 @@ async function main() {
 
   await ensureDiary(db);
   console.log("  ✔ diary section ready");
+
+  // Last, so a seed that stops halfway runs again with --first-run.
+  if (!admin) {
+    await db.insert(users).values({
+      // Never shown or used: the column only has to be filled.
+      email: "admin@localhost",
+      name: "Amanda",
+      passwordHash: await hash(password!, 12),
+      role: "admin",
+    });
+    console.log("  ✔ admin account created");
+  } else {
+    console.log("  • admin account already exists");
+  }
 
   console.log("Done.");
   process.exit(0);

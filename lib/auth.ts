@@ -1,19 +1,15 @@
 import NextAuth, { type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/lib/db/client";
-import { users } from "@/lib/db/schema";
+import { checkAdminPassword, sessionIsCurrent } from "@/lib/password";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
 const SIGN_IN_WINDOW_MS = 15 * 60_000;
 const allowAddress = createRateLimiter(10, SIGN_IN_WINDOW_MS);
-const allowEmail = createRateLimiter(30, SIGN_IN_WINDOW_MS);
-
-// Compared against when the email is unknown, so both cases take the same time.
-let decoyHash: Promise<string> | undefined;
+// Bounds guessing spread over many addresses, high enough to be hard to use up.
+const allowOverall = createRateLimiter(100, SIGN_IN_WINDOW_MS);
 
 declare module "next-auth" {
   interface Session extends DefaultSession {
@@ -25,17 +21,18 @@ declare module "next-auth" {
 
   interface User {
     role?: "admin" | "editor";
+    passwordVersion?: number;
   }
 }
 
 declare module "@auth/core/jwt" {
   interface JWT {
     role?: "admin" | "editor";
+    passwordVersion?: number;
   }
 }
 
 const credentialsSchema = z.object({
-  email: z.string().email(),
   password: z.string().min(1),
 });
 
@@ -48,7 +45,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       credentials: {
-        email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
       authorize: async (raw, request) => {
@@ -57,24 +53,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = credentialsSchema.safeParse(raw);
         if (!parsed.success) return null;
 
-        const email = parsed.data.email.toLowerCase();
-        if (!allowEmail(email)) return null;
+        if (!allowOverall("all")) return null;
 
-        const found = await db.query.users.findFirst({
-          where: eq(users.email, email),
-        });
-        const ok = await bcrypt.compare(
-          parsed.data.password,
-          found?.passwordHash ??
-            (await (decoyHash ??= bcrypt.hash(crypto.randomUUID(), 12))),
-        );
-        if (!ok || !found?.passwordHash) return null;
+        const admin = await checkAdminPassword(db, parsed.data.password);
+        if (!admin) return null;
 
         return {
-          id: found.id,
-          email: found.email,
-          name: found.name,
-          role: found.role,
+          id: admin.id,
+          name: admin.name,
+          role: admin.role,
+          passwordVersion: admin.passwordVersion,
         };
       },
     }),
@@ -84,8 +72,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id;
         token.role = (user as { role?: "admin" | "editor" }).role ?? "admin";
+        token.passwordVersion = user.passwordVersion;
+        return token;
       }
-      return token;
+      // Runs on every auth() call, so no caller can skip it. Null signs out.
+      const current = await sessionIsCurrent(
+        db,
+        token.id,
+        token.passwordVersion,
+      );
+      return current ? token : null;
     },
     session: async ({ session, token }) => {
       if (token?.id && session.user) {

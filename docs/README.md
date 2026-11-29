@@ -115,17 +115,20 @@ database unchanged. To force a new install and build, for example if
 Startup variables are defined by the egg, so ask the panel admin to add these. Do
 not put a `.env` file with secrets on the server.
 
-| Variable                          | When        | Value                                                                 |
-| --------------------------------- | ----------- | --------------------------------------------------------------------- |
-| `AUTH_SECRET`                     | always      | Secret. From `openssl rand -base64 32`. A new one signs everyone out. |
-| `NEXT_PUBLIC_SITE_URL`            | always      | The public address, such as `https://littlerahbit.com`                |
-| `COREPACK_ENABLE_DOWNLOAD_PROMPT` | always      | `0`, so pnpm downloads without asking                                 |
-| `ADMIN_PASSWORD`                  | first start | Secret. 12 characters or more.                                        |
-| `NEXT_PUBLIC_SITE_NAME`           | optional    | Default `littlerahbit.com`                                            |
-| `DATABASE_PATH`                   | optional    | Default `data/littlerahbit.db`                                        |
-| `MAX_UPLOAD_BYTES`                | optional    | Default `15728640` (15 MB)                                            |
+| Variable                          | When        | Value                                                          |
+| --------------------------------- | ----------- | -------------------------------------------------------------- |
+| `AUTH_SECRET`                     | always      | Secret, 32 characters or more. From `openssl rand -base64 32`. |
+| `NEXT_PUBLIC_SITE_URL`            | always      | The public address, such as `https://littlerahbit.com`         |
+| `COREPACK_ENABLE_DOWNLOAD_PROMPT` | always      | `0`, so pnpm downloads without asking                          |
+| `ADMIN_PASSWORD`                  | first start | Secret. 12 characters or more.                                 |
+| `NEXT_PUBLIC_SITE_NAME`           | optional    | Default `littlerahbit.com`                                     |
+| `DATABASE_PATH`                   | optional    | Default `data/littlerahbit.db`                                 |
+| `MAX_UPLOAD_BYTES`                | optional    | Default `15728640` (15 MB)                                     |
 
 The panel sets `SERVER_PORT`. A changed variable applies at the next start.
+
+The site does not start while `AUTH_SECRET` is missing, shorter than 32
+characters or still the example value. Changing it signs everyone out.
 
 ### First run
 

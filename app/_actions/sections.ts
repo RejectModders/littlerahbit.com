@@ -5,9 +5,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db/client";
 import { entries, sections } from "@/lib/db/schema";
+import { requireAdmin } from "@/lib/session";
 
 const sectionSchema = z.object({
   id: z.string().min(1),
@@ -21,6 +21,7 @@ const sectionSchema = z.object({
     "interests",
     "pets",
     "gallery",
+    "diary",
     "custom",
   ]),
   sortOrder: z.coerce.number().int().default(0),
@@ -38,8 +39,7 @@ const sectionSchema = z.object({
 });
 
 export async function saveSection(formData: FormData) {
-  const session = await auth();
-  if (!session?.user) throw new Error("Not authenticated");
+  await requireAdmin();
 
   const parsed = sectionSchema.parse({
     id: formData.get("id"),
@@ -51,13 +51,19 @@ export async function saveSection(formData: FormData) {
     published: formData.get("published") ?? "false",
   });
 
+  const current = await db.query.sections.findFirst({
+    where: eq(sections.id, parsed.id),
+  });
+  // The diary is found by its kind, so a page never moves into or out of it.
+  const locked = current?.kind === "diary" || parsed.kind === "diary";
+
   await db
     .update(sections)
     .set({
       title: parsed.title,
       subtitle: parsed.subtitle,
       description: parsed.description,
-      kind: parsed.kind,
+      kind: locked ? current?.kind : parsed.kind,
       sortOrder: parsed.sortOrder,
       published: parsed.published,
       updatedAt: new Date(),
@@ -91,8 +97,7 @@ const createSchema = z.object({
 });
 
 export async function createSection(formData: FormData) {
-  const session = await auth();
-  if (!session?.user) throw new Error("Not authenticated");
+  await requireAdmin();
 
   const parsed = createSchema.parse({
     title: formData.get("title"),
@@ -146,8 +151,7 @@ const entrySchema = z.object({
 });
 
 export async function saveEntry(formData: FormData) {
-  const session = await auth();
-  if (!session?.user) throw new Error("Not authenticated");
+  await requireAdmin();
 
   const parsed = entrySchema.parse({
     id: formData.get("id"),
@@ -185,14 +189,18 @@ export async function saveEntry(formData: FormData) {
 }
 
 export async function createEntry(formData: FormData) {
-  const session = await auth();
-  if (!session?.user) throw new Error("Not authenticated");
+  await requireAdmin();
 
-  const sectionId = formData.get("sectionId") as string;
-  const kind = (formData.get("kind") as string) || "paragraph";
-  const title = (formData.get("title") as string) || null;
-  const body = (formData.get("body") as string) || "";
-  const publishedAt = dateOrNull.parse(formData.get("publishedAt") || null);
+  const { sectionId, kind, title, body, publishedAt } = entrySchema
+    .omit({ id: true, sortOrder: true })
+    .extend({ sectionId: z.string().min(1) })
+    .parse({
+      sectionId: formData.get("sectionId"),
+      kind: formData.get("kind") || "paragraph",
+      title: formData.get("title") || null,
+      body: formData.get("body") || "",
+      publishedAt: formData.get("publishedAt") || null,
+    });
 
   const max = await db.query.entries.findFirst({
     where: eq(entries.sectionId, sectionId),
@@ -203,7 +211,7 @@ export async function createEntry(formData: FormData) {
     .insert(entries)
     .values({
       sectionId,
-      kind: kind as "paragraph",
+      kind,
       title,
       body,
       publishedAt,
@@ -221,11 +229,11 @@ export async function createEntry(formData: FormData) {
 }
 
 export async function deleteEntry(formData: FormData) {
-  const session = await auth();
-  if (!session?.user) throw new Error("Not authenticated");
+  await requireAdmin();
 
-  const id = formData.get("id") as string;
-  const sectionId = formData.get("sectionId") as string;
+  const { id, sectionId } = z
+    .object({ id: z.string().min(1), sectionId: z.string().min(1) })
+    .parse(Object.fromEntries(formData));
 
   const entry = await db.query.entries.findFirst({
     where: eq(entries.id, id),

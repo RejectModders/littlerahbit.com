@@ -1,96 +1,107 @@
+import { LogOut } from "lucide-react";
 import Link from "next/link";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { desc, eq } from "drizzle-orm";
 
+import { signOutAction } from "@/app/_actions/auth";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { db } from "@/lib/db/client";
+import { entries, sections } from "@/lib/db/schema";
+import { requireAdmin } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-function timeAgo(d: Date | null) {
-  if (!d) return "—";
-  const ms = Date.now() - new Date(d).getTime();
-  const min = Math.floor(ms / 60_000);
-  if (min < 1) return "just now";
-  if (min < 60) return `${min}m ago`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h ago`;
-  const d_ = Math.floor(hr / 24);
-  if (d_ < 7) return `${d_}d ago`;
-  return new Date(d).toLocaleDateString();
-}
+const BIG = "min-h-[76px] rounded-3xl text-[19px] font-bold";
+const TILE =
+  "flex min-h-[84px] items-center justify-center rounded-[20px] p-3 text-center font-bold wrap-anywhere hover:shadow-lg";
+// A checkerboard in two columns.
+const tone = (i: number) =>
+  i % 4 === 0 || i % 4 === 3
+    ? "bg-lilac text-heading"
+    : "bg-accent text-accent-foreground";
 
-export default async function AdminDashboard() {
-  const [recent, recentMedia] = await Promise.all([
+export default async function AdminHomePage() {
+  await requireAdmin();
+  const [pages, recent] = await Promise.all([
     db.query.sections.findMany({
-      orderBy: (s, { desc }) => desc(s.updatedAt),
-      limit: 6,
+      where: (s, { ne }) => ne(s.kind, "diary"),
+      orderBy: (s, { asc }) => asc(s.sortOrder),
     }),
-    db.query.media.findMany({
-      orderBy: (m, { desc }) => desc(m.createdAt),
-      limit: 4,
-    }),
+    db
+      .select({
+        id: entries.id,
+        title: entries.title,
+        sectionId: sections.id,
+        section: sections.title,
+        kind: sections.kind,
+      })
+      .from(entries)
+      .innerJoin(sections, eq(entries.sectionId, sections.id))
+      .orderBy(desc(entries.updatedAt))
+      .limit(3),
   ]);
 
-  const firstName = "amanda";
+  const tiles = pages.map((page) => ({
+    href: `/admin/sections/${page.id}`,
+    label: page.title,
+  }));
+  // Keeps the two-column grid even.
+  if (tiles.length % 2 === 1) {
+    tiles.push({ href: "/admin/sections/new", label: "New page" });
+  }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-12 pt-2">
-      {/* ─── Greeting ─── */}
-      <header className="space-y-2">
-        <p className="text-primary font-script text-2xl">hi {firstName} ♡</p>
-        <h1 className="font-heading text-4xl font-semibold tracking-tight">
-          your little space
-        </h1>
-        <p className="text-foreground/65 text-sm">
-          the things you&apos;re keeping here.
-        </p>
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-[42px] leading-tight font-bold">hi, lovely</h1>
+        <Link href="/" className="inline-flex min-h-11 items-center font-bold">
+          View site
+        </Link>
       </header>
+      <p>What would you like to add?</p>
+      <Link href="/admin/media" className={cn(buttonVariants(), BIG)}>
+        Add photos
+      </Link>
+      <Link
+        href="/admin/diary/new"
+        className={cn(
+          buttonVariants(),
+          BIG,
+          "bg-heading text-background hover:bg-heading/90",
+        )}
+      >
+        Write in my diary
+      </Link>
 
-      {/* ─── What you've been working on ─── */}
-      <section className="space-y-4">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-foreground/85 text-sm font-medium tracking-wide uppercase">
-            recent
-          </h2>
-          <Link
-            href="/admin/sections"
-            className="text-muted-foreground hover:text-foreground text-xs"
-          >
-            all pages →
-          </Link>
-        </div>
+      <nav aria-label="Edit a page">
+        <ul className="grid grid-cols-2 gap-3">
+          {tiles.map((tile, i) => (
+            <li key={tile.href}>
+              <Link href={tile.href} className={cn(TILE, "h-full", tone(i))}>
+                {tile.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
+      <section className="bg-card border-border rounded-[20px] border p-4">
+        <h2 className="font-sans text-base font-bold">Recently changed</h2>
         {recent.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            nothing here yet.{" "}
-            <Link
-              href="/admin/sections/new"
-              className="text-primary hover:underline"
-            >
-              add your first page
-            </Link>
-            .
-          </p>
+          <p className="pt-2">Nothing yet.</p>
         ) : (
-          <ul className="divide-border/40 divide-y">
-            {recent.map((s) => (
-              <li key={s.id}>
+          <ul>
+            {recent.map((item) => (
+              <li key={item.id}>
                 <Link
-                  href={`/admin/sections/${s.id}`}
-                  className="group flex items-baseline justify-between gap-3 py-3 transition-opacity hover:opacity-70"
+                  href={
+                    item.kind === "diary"
+                      ? `/admin/diary/${item.id}`
+                      : `/admin/sections/${item.sectionId}#entry-${item.id}`
+                  }
+                  className="flex min-h-11 items-center wrap-anywhere underline-offset-4 hover:underline"
                 >
-                  <div className="min-w-0 flex-1">
-                    <p className="font-heading truncate text-base font-medium">
-                      {s.title}
-                    </p>
-                    <p className="text-muted-foreground text-xs">
-                      <span className="lowercase">{s.kind}</span>
-                      <span className="mx-1.5 opacity-50">·</span>
-                      <span>/{s.slug}</span>
-                    </p>
-                  </div>
-                  <span className="text-muted-foreground shrink-0 text-xs">
-                    {timeAgo(s.updatedAt)}
-                  </span>
+                  {item.title || "Untitled"}, {item.section}
                 </Link>
               </li>
             ))}
@@ -98,100 +109,35 @@ export default async function AdminDashboard() {
         )}
       </section>
 
-      {/* ─── What would you like to do? ─── */}
-      <section className="space-y-4">
-        <h2 className="text-foreground/85 text-sm font-medium tracking-wide uppercase">
-          add something
-        </h2>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <ActionLink
-            href="/admin/sections/new"
-            label="a new page"
-            sub="another little corner of your site"
-          />
-          <ActionLink
-            href="/admin/media"
-            label="a photo"
-            sub="drop one in the library"
-          />
-          <ActionLink
-            href="/admin/settings"
-            label="tweak settings"
-            sub="password, theme, things like that"
-          />
-          <ActionLink
-            href="/"
-            label="peek the public site"
-            sub="opens in a new tab"
-            external
-          />
-        </div>
-      </section>
-
-      {/* ─── Last few photos (only if any) ─── */}
-      {recentMedia.length > 0 ? (
-        <section className="space-y-4">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-foreground/85 text-sm font-medium tracking-wide uppercase">
-              fresh photos
-            </h2>
-            <Link
-              href="/admin/media"
-              className="text-muted-foreground hover:text-foreground text-xs"
-            >
-              full library →
-            </Link>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {recentMedia.map((m) => (
+      <nav aria-label="More">
+        <ul className="grid grid-cols-2 gap-3">
+          {[
+            { href: "/admin/diary", label: "My diary entries" },
+            { href: "/admin/settings", label: "Settings" },
+          ].map((link) => (
+            <li key={link.href}>
               <Link
-                key={m.id}
-                href="/admin/media"
-                className="bg-muted aspect-square overflow-hidden rounded-lg"
+                href={link.href}
+                className={cn(TILE, "bg-card border-border h-full border")}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={m.variants.thumb}
-                  alt={m.altText ?? ""}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
+                {link.label}
               </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
-    </div>
-  );
-}
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-function ActionLink({
-  href,
-  label,
-  sub,
-  external,
-}: {
-  href: string;
-  label: string;
-  sub: string;
-  external?: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      className="border-border/40 hover:border-primary/30 hover:bg-accent/30 group block rounded-lg border px-4 py-3 transition-colors"
-    >
-      <p className="font-heading text-base font-medium">
-        {label}
-        {external ? (
-          <ArrowUpRight className="text-muted-foreground group-hover:text-foreground ml-1 inline size-3.5" />
-        ) : (
-          <Plus className="text-muted-foreground group-hover:text-foreground ml-1 inline size-3.5" />
-        )}
-      </p>
-      <p className="text-muted-foreground text-xs">{sub}</p>
-    </Link>
+      {/* The sidebar has this on wider screens. */}
+      <form action={signOutAction} className="md:hidden">
+        <Button
+          type="submit"
+          variant="ghost"
+          className="h-11 w-full rounded-full font-bold"
+        >
+          <LogOut aria-hidden="true" />
+          Sign out
+        </Button>
+      </form>
+    </div>
   );
 }

@@ -9,7 +9,8 @@ export const runtime = "nodejs";
 
 const MAX_BYTES = Number(process.env.MAX_UPLOAD_BYTES ?? 15 * 1024 * 1024);
 
-const allowUpload = createRateLimiter(10, 60_000);
+// At least as many as one diary entry can hold, so a single save never hits it.
+const allowUpload = createRateLimiter(30, 60_000);
 
 export async function POST(req: Request) {
   const session = await auth();

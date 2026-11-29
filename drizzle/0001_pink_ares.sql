@@ -1,1 +1,0 @@
-ALTER TABLE "entries" ADD COLUMN "published_at" timestamp;

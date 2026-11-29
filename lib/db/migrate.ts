@@ -1,23 +1,15 @@
 import "@/lib/env";
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import postgres from "postgres";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is not set — see .env.example");
-}
+import { databasePath, openDatabase } from "./open";
 
-async function main() {
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
-  const db = drizzle(sql);
+const db = openDatabase(databasePath());
 
-  console.log("Running migrations…");
-  await migrate(db, { migrationsFolder: "./drizzle" });
-  console.log("Migrations complete.");
-  await sql.end();
-}
+// Drizzle migrates inside one transaction, where a migration cannot switch this
+// off itself, and rebuilding a table would then cascade-delete its child rows.
+db.$client.pragma("foreign_keys = OFF");
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+console.log("Running migrations…");
+migrate(db, { migrationsFolder: "./drizzle" });
+console.log("Migrations complete.");
+db.$client.close();

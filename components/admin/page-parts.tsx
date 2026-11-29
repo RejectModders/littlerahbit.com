@@ -118,7 +118,7 @@ export function CardRow({
           </span>
         )}
         <span className="flex min-w-0 flex-1 flex-col items-start gap-1 wrap-anywhere">
-          <strong className="font-script text-heading line-clamp-2 text-[28px] leading-tight">
+          <strong className="font-script text-heading script-room line-clamp-2 text-[28px] leading-tight">
             {title}
           </strong>
           {children}

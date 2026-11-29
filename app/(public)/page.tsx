@@ -123,7 +123,7 @@ export default async function HomePage() {
                     className="h-[200px] w-full rounded-[10px] object-cover"
                   />
                   {photo.caption ? (
-                    <figcaption className="font-script line-clamp-2 pt-2 text-center text-[26px] leading-tight break-words">
+                    <figcaption className="font-script script-room line-clamp-2 pt-2 text-center text-[26px] leading-tight break-words">
                       {photo.caption}
                     </figcaption>
                   ) : null}

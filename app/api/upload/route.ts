@@ -30,7 +30,8 @@ export async function POST(req: Request) {
   if (!session?.user) {
     return new Response("Unauthorized", { status: 401 });
   }
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   if (!rateOk(ip)) {
     return new Response("Too many uploads. Try again in a minute.", {
       status: 429,
@@ -57,9 +58,7 @@ export async function POST(req: Request) {
   if (file.size > MAX_BYTES) {
     return Response.json(
       {
-        error: `File too large. Max ${Math.round(
-          MAX_BYTES / 1024 / 1024,
-        )} MB.`,
+        error: `File too large. Max ${Math.round(MAX_BYTES / 1024 / 1024)} MB.`,
       },
       { status: 413 },
     );
@@ -81,12 +80,13 @@ export async function POST(req: Request) {
   const caption = (formData.get("caption") as string | null) ?? null;
   const rawFolder = (formData.get("folder") as string | null) ?? "";
   // Normalize: trim, lowercase, replace spaces with dashes, drop unsafe chars.
-  const folder = rawFolder
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9._-]/g, "")
-    .slice(0, 48) || null;
+  const folder =
+    rawFolder
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^a-z0-9._-]/g, "")
+      .slice(0, 48) || null;
 
   try {
     const result = await saveMedia({

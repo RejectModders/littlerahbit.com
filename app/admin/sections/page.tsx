@@ -91,9 +91,7 @@ export default async function AdminSectionsPage() {
                 className="group block py-4 transition-opacity hover:opacity-70"
               >
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-heading text-xl font-medium">
-                    {s.title}
-                  </p>
+                  <p className="font-heading text-xl font-medium">{s.title}</p>
                   <span className="text-muted-foreground shrink-0 text-xs">
                     {timeAgo(s.updatedAt)}
                   </span>
@@ -104,14 +102,17 @@ export default async function AdminSectionsPage() {
                   </p>
                 ) : null}
                 <p className="text-muted-foreground mt-1 text-xs">
-                  <span className="lowercase">{KIND_LABEL[s.kind] ?? s.kind}</span>
+                  <span className="lowercase">
+                    {KIND_LABEL[s.kind] ?? s.kind}
+                  </span>
                   <span className="mx-1.5 opacity-50">·</span>
                   <span>/{s.slug}</span>
                   {s.entryCount > 0 ? (
                     <>
                       <span className="mx-1.5 opacity-50">·</span>
                       <span>
-                        {s.entryCount} {s.entryCount === 1 ? "entry" : "entries"}
+                        {s.entryCount}{" "}
+                        {s.entryCount === 1 ? "entry" : "entries"}
                       </span>
                     </>
                   ) : null}

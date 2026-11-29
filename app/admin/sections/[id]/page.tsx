@@ -35,7 +35,10 @@ type Props = {
 const fieldClass =
   "border-input bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-md border px-3 py-2 text-sm";
 
-export default async function SectionEditorPage({ params, searchParams }: Props) {
+export default async function SectionEditorPage({
+  params,
+  searchParams,
+}: Props) {
   const { id } = await params;
   const sp = await searchParams;
   const section = await db.query.sections.findFirst({
@@ -62,15 +65,11 @@ export default async function SectionEditorPage({ params, searchParams }: Props)
         <h1 className="font-heading mt-2 text-4xl font-semibold tracking-tight">
           {section.title}
         </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          /{section.slug}
-        </p>
+        <p className="text-muted-foreground mt-1 text-sm">/{section.slug}</p>
       </div>
 
       {/* ─── Toast banners ─── */}
-      {sp.saved ? (
-        <p className="text-primary text-sm">saved ✓</p>
-      ) : null}
+      {sp.saved ? <p className="text-primary text-sm">saved ✓</p> : null}
       {sp.deleted ? (
         <p className="text-muted-foreground text-sm">entry deleted.</p>
       ) : null}

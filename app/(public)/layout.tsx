@@ -8,7 +8,8 @@ export default async function PublicLayout({
   children: React.ReactNode;
 }) {
   const session = await auth();
-  const isAdmin = session?.user?.role === "admin" || session?.user?.role === "editor";
+  const isAdmin =
+    session?.user?.role === "admin" || session?.user?.role === "editor";
 
   return (
     <div className="flex min-h-full flex-col">

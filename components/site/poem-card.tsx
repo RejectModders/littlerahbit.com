@@ -7,7 +7,11 @@ type Props = {
     body: string;
     publishedAt?: Date | string | null;
   };
-  media: { id: string; variants: { md: string; lg: string }; altText: string | null }[];
+  media: {
+    id: string;
+    variants: { md: string; lg: string };
+    altText: string | null;
+  }[];
   index: number;
 };
 
@@ -26,10 +30,7 @@ export function PoemCard({ entry, media, index }: Props) {
   const cover = media[0];
   const date = formatDate(entry.publishedAt);
   return (
-    <article
-      className="reveal"
-      style={{ animationDelay: `${index * 60}ms` }}
-    >
+    <article className="reveal" style={{ animationDelay: `${index * 60}ms` }}>
       <Card className="bg-card/70 border-border/60 overflow-hidden">
         {cover ? (
           <div className="bg-muted">
@@ -48,7 +49,9 @@ export function PoemCard({ entry, media, index }: Props) {
               <h2 className="font-heading text-3xl font-semibold tracking-tight">
                 {entry.title}
               </h2>
-            ) : <span />}
+            ) : (
+              <span />
+            )}
             {date ? (
               <time
                 dateTime={new Date(entry.publishedAt!).toISOString()}
@@ -58,7 +61,7 @@ export function PoemCard({ entry, media, index }: Props) {
               </time>
             ) : null}
           </div>
-          <p className="text-foreground/85 mt-4 whitespace-pre-wrap text-lg leading-relaxed">
+          <p className="text-foreground/85 mt-4 text-lg leading-relaxed whitespace-pre-wrap">
             {entry.body}
           </p>
         </CardContent>

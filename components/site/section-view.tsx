@@ -38,9 +38,7 @@ export async function SectionView({ slug }: Props) {
     .select()
     .from(entries)
     .where(eq(entries.sectionId, section.id))
-    .orderBy(
-      sql`coalesce(${entries.publishedAt}, ${entries.createdAt}) desc`,
-    );
+    .orderBy(sql`coalesce(${entries.publishedAt}, ${entries.createdAt}) desc`);
 
   const entryIds = sectionEntries.map((e) => e.id);
 
@@ -79,7 +77,7 @@ export async function SectionView({ slug }: Props) {
   return (
     <>
       {/* ─── HERO ─── */}
-      <section className="relative overflow-hidden border-b border-border/40">
+      <section className="border-border/40 relative overflow-hidden border-b">
         <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center gap-5 px-4 pt-20 pb-16 text-center sm:px-6">
           <Badge
             variant="secondary"
@@ -153,10 +151,14 @@ export async function SectionView({ slug }: Props) {
                             <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
                               {entry.title}
                             </h2>
-                          ) : <span />}
+                          ) : (
+                            <span />
+                          )}
                           {date ? (
                             <time
-                              dateTime={new Date(entry.publishedAt!).toISOString()}
+                              dateTime={new Date(
+                                entry.publishedAt!,
+                              ).toISOString()}
                               className="text-muted-foreground text-sm"
                             >
                               {date}
@@ -165,7 +167,7 @@ export async function SectionView({ slug }: Props) {
                         </div>
                       ) : null;
                     })()}
-                    <p className="text-foreground/85 mt-3 whitespace-pre-wrap text-lg leading-relaxed">
+                    <p className="text-foreground/85 mt-3 text-lg leading-relaxed whitespace-pre-wrap">
                       {entry.body}
                     </p>
                     {itemMedia.length > 0 ? (
@@ -205,7 +207,9 @@ function GalleryEntry({
               <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
                 {entry.title}
               </h2>
-            ) : <span />}
+            ) : (
+              <span />
+            )}
             {(() => {
               const date = formatEntryDate(entry.publishedAt);
               return date ? (
@@ -219,7 +223,7 @@ function GalleryEntry({
             })()}
           </div>
           {entry.body ? (
-            <p className="text-foreground/85 mt-2 whitespace-pre-wrap text-lg leading-relaxed">
+            <p className="text-foreground/85 mt-2 text-lg leading-relaxed whitespace-pre-wrap">
               {entry.body}
             </p>
           ) : null}

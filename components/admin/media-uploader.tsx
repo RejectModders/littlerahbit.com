@@ -36,10 +36,7 @@ type Props = {
   onUploaded?: (m: UploadedMedia) => void;
 };
 
-export function UploadDropzone({
-  folders = [],
-  onUploaded,
-}: Props) {
+export function UploadDropzone({ folders = [], onUploaded }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [dragging, setDragging] = useState(false);
@@ -181,7 +178,9 @@ export function UploadDropzone({
           <Upload className="text-primary size-7" />
         )}
         <div>
-          <p className="font-heading text-lg">drop an image, or click to pick</p>
+          <p className="font-heading text-lg">
+            drop an image, or click to pick
+          </p>
           <p className="text-muted-foreground mt-1 text-xs">
             jpeg · png · webp · gif · avif — up to 15 mb
           </p>
@@ -191,7 +190,9 @@ export function UploadDropzone({
             </p>
           ) : null}
           {filename ? (
-            <p className="text-foreground/85 mt-2 text-sm">uploading {filename}…</p>
+            <p className="text-foreground/85 mt-2 text-sm">
+              uploading {filename}…
+            </p>
           ) : null}
         </div>
       </label>
@@ -257,9 +258,7 @@ export function MediaGrid({
   });
 
   const visibleItems =
-    filter === null
-      ? items
-      : items.filter((m) => (m.folder ?? "—") === filter);
+    filter === null ? items : items.filter((m) => (m.folder ?? "—") === filter);
 
   const totalPages = Math.max(1, Math.ceil(visibleItems.length / pageSize));
   const safePage = Math.min(page, totalPages - 1);
@@ -324,7 +323,10 @@ export function MediaGrid({
               setPage(0);
             }}
           >
-            all <span className="text-muted-foreground ml-1 text-xs">{items.length}</span>
+            all{" "}
+            <span className="text-muted-foreground ml-1 text-xs">
+              {items.length}
+            </span>
           </FilterPill>
           {folderList.map((f) => {
             const count = items.filter((m) => m.folder === f).length;
@@ -338,7 +340,10 @@ export function MediaGrid({
                 }}
               >
                 <Folder className="size-3" />
-                {f} <span className="text-muted-foreground ml-1 text-xs">{count}</span>
+                {f}{" "}
+                <span className="text-muted-foreground ml-1 text-xs">
+                  {count}
+                </span>
               </FilterPill>
             );
           })}
@@ -404,7 +409,9 @@ export function MediaGrid({
       {totalPages > 1 ? (
         <div className="flex items-center justify-between text-sm">
           <p className="text-muted-foreground">
-            showing {safePage * pageSize + 1}–{Math.min(visibleItems.length, (safePage + 1) * pageSize)} of {visibleItems.length}
+            showing {safePage * pageSize + 1}–
+            {Math.min(visibleItems.length, (safePage + 1) * pageSize)} of{" "}
+            {visibleItems.length}
             {filter ? ` in ${filter}` : ""}
           </p>
           <div className="flex items-center gap-2">

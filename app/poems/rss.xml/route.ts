@@ -7,14 +7,12 @@ import { entries, sections } from "@/lib/db/schema";
 export const dynamic = "force-dynamic";
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "http://localhost:3000";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
+  "http://localhost:3000";
 
 export async function GET() {
   const poemsSection = await db.query.sections.findFirst({
-    where: and(
-      eq(sections.kind, "poems"),
-      eq(sections.published, true),
-    ),
+    where: and(eq(sections.kind, "poems"), eq(sections.published, true)),
   });
 
   const recent = poemsSection

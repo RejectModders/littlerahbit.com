@@ -43,25 +43,18 @@ export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean } = {}) {
       className={cn(
         "sticky top-0 z-40 w-full transition-all duration-300",
         scrolled
-          ? "bg-background/80 border-b border-border/60 backdrop-blur-lg shadow-sm"
+          ? "bg-background/80 border-border/60 border-b shadow-sm backdrop-blur-lg"
           : "bg-background/0 border-b border-transparent",
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link
-          href="/"
-          className="group"
-          aria-label="littlerahbit — home"
-        >
-          <span className="text-primary font-heading whitespace-nowrap text-2xl font-bold tracking-tight">
+        <Link href="/" className="group" aria-label="littlerahbit — home">
+          <span className="text-primary font-heading text-2xl font-bold tracking-tight whitespace-nowrap">
             littlerahbit
           </span>
         </Link>
 
-        <nav
-          aria-label="Primary"
-          className="hidden items-center gap-1 md:flex"
-        >
+        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           {NAV.slice(1).map((item) => {
             const active = pathname === item.href;
             return (
@@ -85,7 +78,7 @@ export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean } = {}) {
           {isAdmin ? (
             <Link
               href="/admin"
-              className="text-muted-foreground hover:text-foreground hidden items-center gap-1.5 rounded-full bg-accent/40 px-3 py-1.5 text-xs font-medium transition-colors md:inline-flex"
+              className="text-muted-foreground hover:text-foreground bg-accent/40 hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors md:inline-flex"
             >
               <span className="bg-primary size-1.5 rounded-full" aria-hidden />
               admin
@@ -107,7 +100,7 @@ export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean } = {}) {
             </SheetTrigger>
             <SheetContent side="right" className="w-72">
               <SheetHeader>
-                <SheetTitle className="font-heading text-2xl text-gradient-brand">
+                <SheetTitle className="font-heading text-gradient-brand text-2xl">
                   littlerahbit
                 </SheetTitle>
               </SheetHeader>
@@ -133,9 +126,12 @@ export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean } = {}) {
                 {isAdmin ? (
                   <Link
                     href="/admin"
-                    className="text-primary mt-2 flex items-center gap-1.5 rounded-lg bg-accent/40 px-3 py-2 text-base font-medium"
+                    className="text-primary bg-accent/40 mt-2 flex items-center gap-1.5 rounded-lg px-3 py-2 text-base font-medium"
                   >
-                    <span className="bg-primary size-1.5 rounded-full" aria-hidden />
+                    <span
+                      className="bg-primary size-1.5 rounded-full"
+                      aria-hidden
+                    />
                     admin
                   </Link>
                 ) : null}

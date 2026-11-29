@@ -48,15 +48,15 @@ export type SaveMediaResult = {
 };
 
 function safeBaseName(original: string): string {
-  const ext = path.extname(original).toLowerCase().replace(/[^.a-z0-9]/g, "");
+  const ext = path
+    .extname(original)
+    .toLowerCase()
+    .replace(/[^.a-z0-9]/g, "");
   return ext;
 }
 
 function randomId(): string {
-  return (
-    Date.now().toString(36) +
-    Math.random().toString(36).slice(2, 10)
-  );
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
 /**

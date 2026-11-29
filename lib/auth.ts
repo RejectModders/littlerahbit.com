@@ -6,12 +6,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/lib/db/client";
-import {
-  accounts,
-  sessions,
-  users,
-  verificationTokens,
-} from "@/lib/db/schema";
+import { accounts, sessions, users, verificationTokens } from "@/lib/db/schema";
 
 declare module "next-auth" {
   interface Session extends DefaultSession {

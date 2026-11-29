@@ -60,7 +60,12 @@ export async function getHomeData(): Promise<HomeData> {
     return {
       featured: featuredRows.map((m) => ({
         ...m,
-        variants: m.variants as { thumb: string; sm: string; md: string; lg: string },
+        variants: m.variants as {
+          thumb: string;
+          sm: string;
+          md: string;
+          lg: string;
+        },
       })),
       recentPoems,
     };

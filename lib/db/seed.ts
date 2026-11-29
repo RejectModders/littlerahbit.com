@@ -12,7 +12,9 @@ async function main() {
   const email = (process.env.ADMIN_EMAIL ?? "amanda@example.com").toLowerCase();
   const password = process.env.ADMIN_PASSWORD ?? "change-me-on-first-login";
 
-  const existing = await db.query.users.findFirst({ where: eq(users.email, email) });
+  const existing = await db.query.users.findFirst({
+    where: eq(users.email, email),
+  });
   if (!existing) {
     const passwordHash = await hash(password, 12);
     await db.insert(users).values({

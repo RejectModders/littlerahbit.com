@@ -114,7 +114,7 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
           )}
         />
         {item.caption ? (
-          <figcaption className="text-white/90 mt-3 text-center text-sm">
+          <figcaption className="mt-3 text-center text-sm text-white/90">
             {item.caption}
           </figcaption>
         ) : null}

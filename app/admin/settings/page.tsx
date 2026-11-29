@@ -23,7 +23,9 @@ export default function SettingsPage() {
   const [ok, setOk] = useState(false);
   const [theme, setTheme] = useState<ThemeChoice>(() => {
     if (typeof document === "undefined") return "light";
-    return document.documentElement.classList.contains("dark") ? "dark" : "light";
+    return document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light";
   });
 
   useEffect(() => {
@@ -129,10 +131,7 @@ export default function SettingsPage() {
           </div>
 
           {error ? (
-            <p
-              className="text-destructive text-sm"
-              role="alert"
-            >
+            <p className="text-destructive text-sm" role="alert">
               {error}
             </p>
           ) : null}
@@ -155,9 +154,7 @@ export default function SettingsPage() {
         <h2 className="text-foreground/85 text-sm font-medium tracking-wide uppercase">
           theme
         </h2>
-        <p className="text-muted-foreground text-sm">
-          just for this device.
-        </p>
+        <p className="text-muted-foreground text-sm">just for this device.</p>
         <div className="grid grid-cols-3 gap-2">
           {(["light", "dark", "system"] satisfies ThemeChoice[]).map((t) => {
             const Icon = t === "dark" ? Moon : Sun;

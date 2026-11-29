@@ -50,10 +50,10 @@ export async function proxy(req: import("next/server").NextRequest) {
 
   // API routes get a clean 401, not a redirect to the login page.
   if (isApiPath(pathname)) {
-    return new NextResponse(
-      JSON.stringify({ error: "Unauthorized" }),
-      { status: 401, headers: { "content-type": "application/json" } },
-    );
+    return new NextResponse(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "content-type": "application/json" },
+    });
   }
 
   const loginUrl = new URL("/admin/login", req.nextUrl);

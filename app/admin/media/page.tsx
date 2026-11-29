@@ -23,7 +23,12 @@ export default async function AdminMediaPage() {
     altText: m.altText,
     caption: m.caption,
     folder: m.folder,
-    variants: m.variants as { thumb: string; sm: string; md: string; lg: string },
+    variants: m.variants as {
+      thumb: string;
+      sm: string;
+      md: string;
+      lg: string;
+    },
     createdAt: m.createdAt,
   }));
 
@@ -53,7 +58,8 @@ export default async function AdminMediaPage() {
         <UploadDropzone folders={folderList} />
         {folderList.length > 0 ? (
           <p className="text-muted-foreground text-xs">
-            {folderList.length} folder{folderList.length === 1 ? "" : "s"} so far
+            {folderList.length} folder{folderList.length === 1 ? "" : "s"} so
+            far
           </p>
         ) : null}
       </section>

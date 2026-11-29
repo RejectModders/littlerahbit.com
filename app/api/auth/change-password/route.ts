@@ -17,9 +17,10 @@ export async function POST(req: Request) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const body = (await req.json().catch(() => null)) as
-    | { currentPassword?: string; newPassword?: string }
-    | null;
+  const body = (await req.json().catch(() => null)) as {
+    currentPassword?: string;
+    newPassword?: string;
+  } | null;
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return Response.json({ error: "Invalid input" }, { status: 400 });
@@ -33,7 +34,10 @@ export async function POST(req: Request) {
   }
 
   const bcrypt = await import("bcryptjs");
-  const ok = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
+  const ok = await bcrypt.compare(
+    parsed.data.currentPassword,
+    user.passwordHash,
+  );
   if (!ok) {
     return Response.json(
       { error: "Current password is incorrect" },

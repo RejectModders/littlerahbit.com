@@ -143,19 +143,19 @@ littlerahbit.com/
 
 ## Scripts
 
-| Command              | What it does                                        |
-| -------------------- | --------------------------------------------------- |
-| `pnpm dev`           | Start the dev server with Turbopack                 |
-| `pnpm build`         | Production build                                    |
+| Command              | What it does                                       |
+| -------------------- | -------------------------------------------------- |
+| `pnpm dev`           | Start the dev server with Turbopack                |
+| `pnpm build`         | Production build                                   |
 | `pnpm start`         | Start the production server                        |
-| `pnpm lint`          | Run ESLint                                          |
-| `pnpm typecheck`     | Run `tsc --noEmit`                                  |
-| `pnpm format`        | Prettier write                                      |
-| `pnpm db:generate`   | Generate a Drizzle migration from `schema.ts`       |
+| `pnpm lint`          | Run ESLint                                         |
+| `pnpm typecheck`     | Run `tsc --noEmit`                                 |
+| `pnpm format`        | Prettier write                                     |
+| `pnpm db:generate`   | Generate a Drizzle migration from `schema.ts`      |
 | `pnpm db:migrate`    | Apply pending migrations                           |
-| `pnpm db:studio`     | Open Drizzle Studio                                 |
+| `pnpm db:studio`     | Open Drizzle Studio                                |
 | `pnpm db:seed`       | Create admin + default sections                    |
-| `pnpm hash-password` | Print a bcrypt hash for a password (for env seeds)  |
+| `pnpm hash-password` | Print a bcrypt hash for a password (for env seeds) |
 
 ## License
 

@@ -27,9 +27,7 @@ export const users = pgTable("users", {
   role: text("role", { enum: ["admin", "editor"] })
     .notNull()
     .default("admin"),
-  createdAt: timestamp("created_at", { mode: "date" })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
 });
 
 export const accounts = pgTable(
@@ -52,7 +50,7 @@ export const accounts = pgTable(
   (a) => [
     primaryKey({ columns: [a.provider, a.providerAccountId] }),
     index("accounts_user_id_idx").on(a.userId),
-  ]
+  ],
 );
 
 export const sessions = pgTable("sessions", {
@@ -70,7 +68,7 @@ export const verificationTokens = pgTable(
     token: text("token").notNull(),
     expires: timestamp("expires", { mode: "date" }).notNull(),
   },
-  (vt) => [primaryKey({ columns: [vt.identifier, vt.token] })]
+  (vt) => [primaryKey({ columns: [vt.identifier, vt.token] })],
 );
 
 // ============================================================
@@ -103,17 +101,13 @@ export const sections = pgTable(
     sortOrder: integer("sort_order").notNull().default(0),
     published: boolean("published").notNull().default(true),
     headerImageId: text("header_image_id"),
-    createdAt: timestamp("created_at", { mode: "date" })
-      .notNull()
-      .defaultNow(),
-    updatedAt: timestamp("updated_at", { mode: "date" })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex("sections_slug_idx").on(t.slug),
     index("sections_sort_idx").on(t.sortOrder),
-  ]
+  ],
 );
 
 export const entries = pgTable(
@@ -134,16 +128,10 @@ export const entries = pgTable(
     body: text("body").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
     publishedAt: timestamp("published_at", { mode: "date" }),
-    createdAt: timestamp("created_at", { mode: "date" })
-      .notNull()
-      .defaultNow(),
-    updatedAt: timestamp("updated_at", { mode: "date" })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [
-    index("entries_section_idx").on(t.sectionId, t.sortOrder),
-  ]
+  (t) => [index("entries_section_idx").on(t.sectionId, t.sortOrder)],
 );
 
 export const media = pgTable(
@@ -166,14 +154,12 @@ export const media = pgTable(
     uploadedById: text("uploaded_by_id").references(() => users.id, {
       onDelete: "set null",
     }),
-    createdAt: timestamp("created_at", { mode: "date" })
-      .notNull()
-      .defaultNow(),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   },
   (t) => [
     index("media_created_idx").on(t.createdAt),
     index("media_folder_idx").on(t.folder),
-  ]
+  ],
 );
 
 export const entryMedia = pgTable(
@@ -190,15 +176,13 @@ export const entryMedia = pgTable(
   (t) => [
     primaryKey({ columns: [t.entryId, t.mediaId] }),
     index("entry_media_entry_idx").on(t.entryId, t.sortOrder),
-  ]
+  ],
 );
 
 export const siteConfig = pgTable("site_config", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),
-  updatedAt: timestamp("updated_at", { mode: "date" })
-    .notNull()
-    .defaultNow(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
 });
 
 // ============================================================

@@ -86,7 +86,7 @@ export default async function GalleryPage() {
   return (
     <>
       {/* ─── HERO ─── */}
-      <section className="relative overflow-hidden border-b border-border/40">
+      <section className="border-border/40 relative overflow-hidden border-b">
         <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center gap-5 px-4 pt-20 pb-16 text-center sm:px-6">
           <Badge
             variant="secondary"
@@ -190,10 +190,7 @@ export default async function GalleryPage() {
               </h2>
               <div className="space-y-4">
                 {sectionEntries.map((e) => (
-                  <Card
-                    key={e.id}
-                    className="border-border/40 bg-card/60"
-                  >
+                  <Card key={e.id} className="border-border/40 bg-card/60">
                     <CardContent className="p-6">
                       {e.title ? (
                         <p className="font-heading text-xl font-semibold">
@@ -201,7 +198,7 @@ export default async function GalleryPage() {
                         </p>
                       ) : null}
                       {e.body ? (
-                        <p className="text-foreground/85 mt-2 whitespace-pre-wrap text-base leading-relaxed">
+                        <p className="text-foreground/85 mt-2 text-base leading-relaxed whitespace-pre-wrap">
                           {e.body}
                         </p>
                       ) : null}

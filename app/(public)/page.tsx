@@ -116,7 +116,7 @@ export default async function HomePage() {
             <Link
               key={card.slug}
               href={`/${card.slug}`}
-              className="group focus-visible:ring-ring reveal relative block overflow-hidden rounded-2xl border border-border/60 bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg focus-visible:ring-2 focus-visible:outline-none"
+              className="group focus-visible:ring-ring reveal border-border/60 bg-card hover:border-primary/40 relative block overflow-hidden rounded-2xl border p-6 transition-all hover:-translate-y-1 hover:shadow-lg focus-visible:ring-2 focus-visible:outline-none"
               style={{ animationDelay: `${i * 60}ms` }}
             >
               <div
@@ -167,7 +167,7 @@ export default async function HomePage() {
               <Link
                 key={m.id}
                 href="/gallery"
-                className="group focus-visible:ring-ring reveal relative aspect-square overflow-hidden rounded-2xl border border-border/60 bg-muted focus-visible:ring-2 focus-visible:outline-none"
+                className="group focus-visible:ring-ring reveal border-border/60 bg-muted relative aspect-square overflow-hidden rounded-2xl border focus-visible:ring-2 focus-visible:outline-none"
                 style={{ animationDelay: `${i * 50}ms` }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -195,7 +195,9 @@ export default async function HomePage() {
             <h2 className="font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
               recent poems
             </h2>
-            <p className="text-foreground/65 mt-2 text-base">fresh from the page.</p>
+            <p className="text-foreground/65 mt-2 text-base">
+              fresh from the page.
+            </p>
           </div>
           <div className="flex flex-col gap-6">
             {recentPoems.map((p, i) => (
@@ -205,14 +207,14 @@ export default async function HomePage() {
                 className="reveal group block"
                 style={{ animationDelay: `${i * 80}ms` }}
               >
-                <Card className="border-border/60 bg-card/70 transition-all group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-md">
+                <Card className="border-border/60 bg-card/70 group-hover:border-primary/40 transition-all group-hover:-translate-y-0.5 group-hover:shadow-md">
                   <CardContent className="p-6">
                     {p.title ? (
                       <h3 className="font-heading text-2xl font-semibold tracking-tight">
                         {p.title}
                       </h3>
                     ) : null}
-                    <p className="text-foreground/80 mt-2 whitespace-pre-wrap text-lg leading-relaxed">
+                    <p className="text-foreground/80 mt-2 text-lg leading-relaxed whitespace-pre-wrap">
                       {p.body.slice(0, 240)}
                       {p.body.length > 240 ? "…" : ""}
                     </p>

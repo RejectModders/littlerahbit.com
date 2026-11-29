@@ -49,14 +49,12 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName,
     title: `littlerahbit — amanda's personal site`,
-    description:
-      "poems, photos, pets, and pretty things from amanda's life.",
+    description: "poems, photos, pets, and pretty things from amanda's life.",
   },
   twitter: {
     card: "summary_large_image",
     title: `littlerahbit — amanda's personal site`,
-    description:
-      "poems, photos, pets, and pretty things from amanda's life.",
+    description: "poems, photos, pets, and pretty things from amanda's life.",
   },
 };
 

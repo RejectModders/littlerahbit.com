@@ -49,7 +49,7 @@ export function GalleryMasonry({ media, className }: Props) {
             key={m.id}
             type="button"
             onClick={() => setActiveIndex(i)}
-            className="group focus-visible:ring-ring mb-3 block w-full cursor-zoom-in overflow-hidden rounded-xl border border-border/60 bg-muted focus-visible:ring-2 focus-visible:outline-none"
+            className="group focus-visible:ring-ring border-border/60 bg-muted mb-3 block w-full cursor-zoom-in overflow-hidden rounded-xl border focus-visible:ring-2 focus-visible:outline-none"
             aria-label={m.altText ?? m.filename}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

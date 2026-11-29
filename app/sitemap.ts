@@ -5,7 +5,8 @@ import { db } from "@/lib/db/client";
 import { sections } from "@/lib/db/schema";
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "http://localhost:3000";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
+  "http://localhost:3000";
 
 export const dynamic = "force-dynamic";
 

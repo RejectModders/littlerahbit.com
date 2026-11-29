@@ -152,12 +152,19 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
   }
   html {
     @apply font-sans;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-heading tracking-tight;
   }
 }
@@ -176,8 +183,11 @@
 /* Subtle paper-grain texture overlay — used on cards & section heroes */
 .bg-paper {
   background-color: var(--background);
-  background-image:
-    radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    var(--border) 1px,
+    transparent 0
+  );
   background-size: 24px 24px;
   background-position: 0 0;
   opacity: 1;
@@ -227,7 +237,8 @@
 
 /* Sway for the decorations */
 @keyframes sway {
-  0%, 100% {
+  0%,
+  100% {
     transform: rotate(-1.5deg) translateY(0);
   }
   50% {
@@ -244,7 +255,8 @@
 }
 
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {

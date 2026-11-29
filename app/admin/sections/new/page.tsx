@@ -63,7 +63,10 @@ export default function NewSectionPage() {
             <option value="gallery">gallery</option>
           </select>
         </div>
-        <Button type="submit" className="bg-gradient-brand text-primary-foreground border-0">
+        <Button
+          type="submit"
+          className="bg-gradient-brand text-primary-foreground border-0"
+        >
           create page
         </Button>
       </form>

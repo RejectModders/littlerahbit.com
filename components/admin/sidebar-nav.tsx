@@ -16,13 +16,17 @@ const NAV: { href: string; label: string; exact?: boolean }[] = [
   { href: "/admin/settings", label: "settings" },
 ];
 
-export function SidebarNav({ user }: { user: { email: string; name: string } }) {
+export function SidebarNav({
+  user,
+}: {
+  user: { email: string; name: string };
+}) {
   const pathname = usePathname();
   return (
     <aside className="bg-card/40 border-border/40 hidden w-56 shrink-0 flex-col border-r md:flex">
       <div className="px-6 pt-7 pb-5">
         <Link href="/admin" className="group block">
-          <span className="text-primary font-heading whitespace-nowrap text-2xl font-bold tracking-tight transition-opacity group-hover:opacity-80">
+          <span className="text-primary font-heading text-2xl font-bold tracking-tight whitespace-nowrap transition-opacity group-hover:opacity-80">
             littlerahbit
           </span>
           <p className="text-muted-foreground font-script mt-0.5 text-base">
@@ -51,7 +55,10 @@ export function SidebarNav({ user }: { user: { email: string; name: string } }) 
             >
               <span className="flex items-center gap-2">
                 {active ? (
-                  <span className="bg-primary size-1.5 rounded-full" aria-hidden />
+                  <span
+                    className="bg-primary size-1.5 rounded-full"
+                    aria-hidden
+                  />
                 ) : null}
                 {item.label}
               </span>
@@ -63,12 +70,8 @@ export function SidebarNav({ user }: { user: { email: string; name: string } }) 
       <Separator className="bg-border/40" />
 
       <div className="p-4">
-        <p className="text-foreground/85 truncate text-sm">
-          {user.name}
-        </p>
-        <p className="text-muted-foreground truncate text-xs">
-          {user.email}
-        </p>
+        <p className="text-foreground/85 truncate text-sm">{user.name}</p>
+        <p className="text-muted-foreground truncate text-xs">{user.email}</p>
         <form action={signOutAction} className="mt-3">
           <Button
             variant="ghost"

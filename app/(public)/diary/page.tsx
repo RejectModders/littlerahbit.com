@@ -7,7 +7,11 @@ import { cn } from "@/lib/utils";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "diary / logs" };
+export const metadata: Metadata = {
+  title: "diary / logs",
+  description: "amanda's diary: little notes about her days.",
+  alternates: { canonical: "/diary" },
+};
 
 export const dynamic = "force-dynamic";
 

@@ -1,6 +1,12 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+export const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "littlerahbit.com";
+/** The public address, without a slash at the end. */
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+).replace(/\/$/, "");
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

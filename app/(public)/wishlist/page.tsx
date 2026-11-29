@@ -13,7 +13,11 @@ import { groupWishes, listWishes } from "@/lib/wishlist";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "wishlist" };
+export const metadata: Metadata = {
+  title: "wishlist",
+  description: "the things amanda is dreaming about.",
+  alternates: { canonical: "/wishlist" },
+};
 
 export const dynamic = "force-dynamic";
 

@@ -3,7 +3,11 @@ import { auth } from "@/lib/auth";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "admin" };
+export const metadata: Metadata = {
+  title: "admin",
+  description: "the private side of the site.",
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLayout({
   children,

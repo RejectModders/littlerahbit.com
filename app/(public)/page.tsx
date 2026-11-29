@@ -6,9 +6,21 @@ import { db } from "@/lib/db/client";
 import { formatDiaryDate } from "@/lib/diary";
 import { hiddenPaths } from "@/lib/pages";
 import { getHomeData } from "@/lib/queries";
-import { cn } from "@/lib/utils";
+import { cn, siteName, siteUrl } from "@/lib/utils";
+
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+// Tells search engines the site's name.
+const WEBSITE = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: siteName,
+  url: `${siteUrl}/`,
+}).replace(/</g, "\\u003c");
 
 const MIST = "bg-secondary border-border";
 const PETAL = "bg-accent border-rose";
@@ -71,6 +83,10 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-9 px-4 pb-10 min-[720px]:gap-14 min-[720px]:px-6 min-[720px]:pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: WEBSITE }}
+      />
       <section className="rise border-orchid from-lilac via-secondary to-accent relative flex flex-col items-center gap-5 rounded-[28px] border-2 border-dashed bg-linear-135 px-[18px] pt-[76px] pb-7 text-center min-[720px]:rounded-[40px] min-[720px]:px-6 min-[720px]:py-[72px]">
         <Blossom className="drift absolute top-2.5 left-3 size-[62px] min-[720px]:top-5 min-[720px]:left-6 min-[720px]:size-[120px]" />
         <Posy className="drift absolute top-4 right-3.5 size-12 min-[720px]:top-auto min-[720px]:right-8 min-[720px]:bottom-6 min-[720px]:size-[90px]" />

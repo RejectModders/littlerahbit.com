@@ -1,11 +1,9 @@
-import type { MetadataRoute } from "next";
-
 import { isCustomPage } from "@/lib/custom-pages";
 import { db } from "@/lib/db/client";
+import { hiddenPaths } from "@/lib/pages";
+import { siteUrl } from "@/lib/utils";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
-  "http://localhost:3000";
+import type { MetadataRoute } from "next";
 
 export const dynamic = "force-dynamic";
 
@@ -21,44 +19,38 @@ const MENU_PAGES = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const records = await db.query.sections.findMany({
-    orderBy: (s, { asc }) => asc(s.sortOrder),
+  const [records, hidden] = await Promise.all([
+    db.query.sections.findMany({
+      orderBy: (s, { asc }) => asc(s.sortOrder),
+    }),
+    hiddenPaths(db),
+  ]);
+  const entry = (slug: string, lastModified?: Date) => ({
+    url: `${siteUrl}/${slug}`,
+    lastModified,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
   });
 
-  const staticUrls: MetadataRoute.Sitemap = [
-    {
-      url: siteUrl,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
+  // The gallery needs its record. The other menu pages answer without one.
+  const menu = MENU_PAGES.flatMap((slug) => {
+    const record = records.find((page) =>
+      slug === "diary" || slug === "gallery"
+        ? page.kind === slug
+        : page.slug === slug,
+    );
+    if (hidden.includes(`/${slug}`) || (slug === "gallery" && !record)) {
+      return [];
+    }
+    return [entry(slug, record?.updatedAt)];
+  });
+  const own = records
+    .filter((page) => page.published && isCustomPage(page))
+    .map((page) => entry(page.slug, page.updatedAt));
+
+  return [
+    { url: `${siteUrl}/`, changeFrequency: "weekly", priority: 1 },
+    ...menu,
+    ...own,
   ];
-
-  // The diary page is listed below, whether or not its record exists yet.
-  const pageUrls = records
-    .filter(
-      (s) =>
-        s.published &&
-        s.kind !== "diary" &&
-        (isCustomPage(s) || MENU_PAGES.includes(s.slug)),
-    )
-    .map((s) => ({
-      url: `${siteUrl}/${s.slug}`,
-      lastModified: s.updatedAt,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    }));
-
-  // A page with its own record is listed above, or left out while hidden.
-  const fixedUrls = ["diary", "people", "socials", "wishlist"]
-    .filter(
-      (slug) => !records.some((s) => s.slug === slug && s.kind !== "diary"),
-    )
-    .map((slug) => ({
-      url: `${siteUrl}/${slug}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.5,
-    }));
-
-  return [...staticUrls, ...pageUrls, ...fixedUrls];
 }

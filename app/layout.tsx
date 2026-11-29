@@ -2,7 +2,7 @@ import { Caveat, Quicksand } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
+import { cn, siteName, siteUrl } from "@/lib/utils";
 import "./globals.css";
 
 import type { Metadata } from "next";
@@ -18,9 +18,6 @@ const caveat = Caveat({
   variable: "--font-script",
   display: "swap",
 });
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "littlerahbit.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -41,19 +38,9 @@ export const metadata: Metadata = {
     "personal site",
     "lavender",
   ],
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteUrl,
-    siteName,
-    title: `littlerahbit | amanda's personal site`,
-    description: "photos, a diary, pets, and pretty things from amanda's life.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `littlerahbit | amanda's personal site`,
-    description: "photos, a diary, pets, and pretty things from amanda's life.",
-  },
+  // Each page's own title and description fill in the share card.
+  openGraph: { type: "website", locale: "en_GB", siteName },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

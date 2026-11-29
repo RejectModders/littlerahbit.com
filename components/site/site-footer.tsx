@@ -3,11 +3,10 @@ import Link from "next/link";
 import { EVEN_GRID, EVEN_ITEM } from "@/components/site/page-frame";
 import { listCustomPages } from "@/lib/custom-pages";
 import { db } from "@/lib/db/client";
-import { cn } from "@/lib/utils";
+import { cn, siteName } from "@/lib/utils";
 
 export async function SiteFooter() {
   const year = new Date().getFullYear();
-  const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "littlerahbit.com";
   const repo = "https://github.com/RejectModders/littlerahbit.com";
   const linkClass =
     "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full underline underline-offset-4";

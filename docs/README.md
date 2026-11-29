@@ -110,6 +110,9 @@ lose them. If a `-wal` file is still there after stopping, copy it too. To
 restore, stop the app, replace both folders, remove any leftover `-wal` and
 `-shm` files that are not part of the backup, and start again.
 
+Pterodactyl's Backups button copies files while the server runs, so stop the
+server before using it.
+
 ### Reverse proxy + HTTPS
 
 Put a Caddy / nginx / Traefik in front. The proxy must send `X-Forwarded-Proto`

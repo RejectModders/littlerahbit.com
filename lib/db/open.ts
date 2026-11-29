@@ -7,7 +7,8 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import * as schema from "./schema";
 
 export const databasePath = () =>
-  process.env.DATABASE_PATH || "data/littlerahbit.db";
+  // A blank name would open a temporary database that vanishes on restart.
+  process.env.DATABASE_PATH?.trim() || "data/littlerahbit.db";
 
 export function openDatabase(file: string) {
   mkdirSync(path.dirname(file), { recursive: true });

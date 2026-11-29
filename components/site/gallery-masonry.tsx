@@ -29,7 +29,7 @@ export function GalleryMasonry({ media, className }: Props) {
 
   const items: LightboxItem[] = media.map((m, i) => ({
     src: m.variants.lg,
-    alt: m.altText || m.caption || `Picture ${i + 1}`,
+    alt: m.altText || m.caption || `picture ${i + 1}`,
     width: m.width,
     height: m.height,
     caption: m.caption ?? undefined,
@@ -45,7 +45,7 @@ export function GalleryMasonry({ media, className }: Props) {
             type="button"
             onClick={() => setActiveIndex(i)}
             className="group bg-secondary shadow-primary/15 mb-3 block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-[18px] shadow-lg"
-            aria-label={`Open larger: ${items[i]!.alt}`}
+            aria-label={`open larger: ${items[i]!.alt}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

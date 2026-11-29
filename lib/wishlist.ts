@@ -6,6 +6,7 @@ import { wishlistItems } from "./db/schema";
 import { diaryId } from "./diary";
 import {
   allInFolder,
+  messages,
   MISSING_PICTURE,
   PICTURE_COLUMNS,
   sameName,
@@ -18,13 +19,13 @@ type Db = ReturnType<typeof openDatabase>;
 
 const wishInput = z.object({
   id: diaryId,
-  title: words(100, "the title").min(1, "Add a title."),
+  title: words(100, "the title").min(1, "add a title."),
   description: words(2000, "the description").default(""),
   price: words(40, "the price").default(""),
   category: z
     .string()
     .transform(tidyName)
-    .pipe(z.string().max(48, "Keep the category to 48 characters."))
+    .pipe(z.string().max(48, "keep the category to 48 characters."))
     .default(""),
   purchased: z.boolean().default(false),
   mediaId: diaryId.nullable().default(null),
@@ -71,7 +72,7 @@ export function groupWishes<T extends { category: string }>(wishes: T[]) {
  */
 export async function saveWish(db: Db, input: unknown): Promise<string[]> {
   const parsed = wishInput.safeParse(input);
-  if (!parsed.success) return parsed.error.issues.map((i) => i.message);
+  if (!parsed.success) return messages(parsed.error);
   const { id, mediaId } = parsed.data;
   // Only wishlist pictures, so a diary picture can never surface here.
   if (!(await allInFolder(db, mediaId ? [mediaId] : [], WISHLIST_FOLDER))) {

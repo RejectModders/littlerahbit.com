@@ -13,7 +13,9 @@ import { z } from "zod";
 
 import type { openDatabase } from "./db/open";
 import { entries, entryMedia, media, sections } from "./db/schema";
+import { messages } from "./fields";
 import { OWN_FOLDERS } from "./photo-types";
+import { formatDay } from "./utils";
 
 type Db = ReturnType<typeof openDatabase>;
 
@@ -28,29 +30,21 @@ export const diaryId = z.string().regex(/^[\w-]{1,64}$/);
 
 const diaryInput = z.object({
   id: diaryId,
-  date: z.iso.date("Pick a date."),
+  date: z.iso.date("pick a date."),
   title: z
     .string()
     .trim()
-    .min(1, "Give it a title.")
-    .max(200, "Keep the title under 200 characters."),
+    .min(1, "give it a title.")
+    .max(200, "keep the title under 200 characters."),
   // Not trimmed: the text is shown exactly as it was typed.
   body: z
     .string()
-    .max(50_000, "That is too long for one entry. Split it in two.")
-    .refine((text) => text.trim() !== "", "Write something first."),
-  mediaIds: z.array(diaryId).max(30, "Use up to 30 pictures per entry."),
+    .max(50_000, "that is too long for one entry. split it in two.")
+    .refine((text) => text.trim() !== "", "write something first."),
+  mediaIds: z.array(diaryId).max(30, "use up to 30 pictures per entry."),
 });
 
-export const formatDiaryDate = (date: Date) =>
-  date.toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    // Entry dates are stored as UTC midnight.
-    timeZone: "UTC",
-  });
+export const formatDiaryDate = (date: Date) => formatDay(date, "long");
 
 export const findDiary = (db: Db) =>
   db.query.sections.findFirst({
@@ -111,7 +105,7 @@ export async function saveDiaryEntry(
   input: unknown,
 ): Promise<string[]> {
   const parsed = diaryInput.safeParse(input);
-  if (!parsed.success) return parsed.error.issues.map((i) => i.message);
+  if (!parsed.success) return messages(parsed.error);
   const { id, date, title, body } = parsed.data;
   const mediaIds = [...new Set(parsed.data.mediaIds)];
 
@@ -120,14 +114,14 @@ export async function saveDiaryEntry(
     where: eq(entries.id, id),
   });
   if (existing && existing.sectionId !== diary.id) {
-    return ["That is not a diary entry."];
+    return ["that is not a diary entry."];
   }
   if (
     mediaIds.length > 0 &&
     (await db.$count(media, inArray(media.id, mediaIds))) !== mediaIds.length
   ) {
     return [
-      "One of the pictures is no longer in your photo library. Remove it and save again.",
+      "one of the pictures is no longer in your photo library. remove it and save again.",
     ];
   }
 

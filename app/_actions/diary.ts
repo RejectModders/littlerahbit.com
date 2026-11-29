@@ -18,7 +18,7 @@ export async function saveDiaryAction(input: unknown) {
 export async function deleteDiaryAction(id: unknown) {
   if (!(await getAdmin())) return SIGNED_OUT;
   const parsed = diaryId.safeParse(id);
-  if (!parsed.success) return ["That entry could not be found."];
+  if (!parsed.success) return ["that entry could not be found."];
   await deleteDiaryEntry(db, parsed.data);
   revalidatePath("/", "layout");
   redirect("/admin/diary?deleted=1");

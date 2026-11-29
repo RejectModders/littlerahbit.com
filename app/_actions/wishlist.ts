@@ -24,7 +24,7 @@ export async function deleteWishAction(id: unknown) {
   if (!(await getAdmin())) return SIGNED_OUT;
   const parsed = diaryId.safeParse(id);
   if (!parsed.success || !(await deleteWish(db, parsed.data))) {
-    return ["That wish could not be found."];
+    return ["that wish could not be found."];
   }
   done("deleted");
 }

@@ -18,10 +18,10 @@ const refuse = (error: string, status = 400) =>
 export async function POST(req: Request) {
   const user = await getAdmin();
   if (!user) {
-    return new Response("Unauthorized", { status: 401 });
+    return new Response("unauthorized", { status: 401 });
   }
   if (!allowUpload(clientIp(req.headers))) {
-    return new Response("Too many uploads. Try again in a minute.", {
+    return new Response("too many uploads. try again in a minute.", {
       status: 429,
     });
   }
@@ -30,16 +30,16 @@ export async function POST(req: Request) {
   try {
     formData = await req.formData();
   } catch {
-    return refuse("Invalid form data.");
+    return refuse("invalid form data.");
   }
 
   const file = formData.get("file");
   if (!(file instanceof File)) {
-    return refuse("No file provided.");
+    return refuse("no file provided.");
   }
   if (file.size > MAX_BYTES) {
     return refuse(
-      `File too large. Max ${Math.round(MAX_BYTES / 1024 / 1024)} MB.`,
+      `file too large. max ${Math.round(MAX_BYTES / 1024 / 1024)} mb.`,
       413,
     );
   }
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
     // The details can name server paths, so they only go to the log.
     console.error(err);
     return refuse(
-      "The picture could not be saved. It may be damaged or too large.",
+      "the picture could not be saved. it may be damaged or too large.",
       500,
     );
   }

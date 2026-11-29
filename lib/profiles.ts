@@ -7,6 +7,7 @@ import { diaryId } from "./diary";
 import {
   allInFolder,
   list,
+  messages,
   MISSING_PICTURE,
   PICTURE_COLUMNS,
   words,
@@ -17,12 +18,12 @@ import { RELATIONS, type ProfileKind } from "./profile-types";
 
 type Db = ReturnType<typeof openDatabase>;
 
-const day = z.union([z.literal(""), z.iso.date()], "Pick a real date.");
+const day = z.union([z.literal(""), z.iso.date()], "pick a real date.");
 
 const profileInput = z.object({
   id: diaryId,
   kind: z.enum(["person", "pet"]),
-  name: words(100, "the name").min(1, "Add a name."),
+  name: words(100, "the name").min(1, "add a name."),
   relation: z.enum(RELATIONS).nullable().default(null),
   birthday: day.default(""),
   description: words(5000, "the description").default(""),
@@ -31,14 +32,14 @@ const profileInput = z.object({
   facts: list(500, "fun fact"),
   dates: z
     .array(z.object({ label: words(100, "each date name"), date: day }))
-    .max(30, "Use up to 30 special dates.")
+    .max(30, "use up to 30 special dates.")
     .default([])
     .transform((rows) => rows.filter((row) => row.label || row.date))
     .refine(
       (rows) => rows.every((row) => row.label && row.date),
-      "Give every special date both a name and a day.",
+      "give every special date both a name and a day.",
     ),
-  mediaIds: z.array(diaryId).max(30, "Use up to 30 pictures per profile."),
+  mediaIds: z.array(diaryId).max(30, "use up to 30 pictures per profile."),
 });
 
 const withPictures = {
@@ -79,7 +80,7 @@ export async function listPublicProfiles(db: Db, kind: ProfileKind) {
  */
 export async function saveProfile(db: Db, input: unknown): Promise<string[]> {
   const parsed = profileInput.safeParse(input);
-  if (!parsed.success) return parsed.error.issues.map((i) => i.message);
+  if (!parsed.success) return messages(parsed.error);
   const { mediaIds: picked, ...values } = parsed.data;
   const { id, kind } = values;
   const mediaIds = [...new Set(picked)];
@@ -88,7 +89,7 @@ export async function saveProfile(db: Db, input: unknown): Promise<string[]> {
     where: eq(profiles.id, id),
   });
   if (existing && existing.kind !== kind) {
-    return ["That profile belongs to the other page."];
+    return ["that profile belongs to the other page."];
   }
   // Only profile pictures, so a diary picture can never surface here.
   if (!(await allInFolder(db, mediaIds, PROFILE_FOLDER))) {

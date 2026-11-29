@@ -19,7 +19,7 @@ const allowAttempt = createRateLimiter(10, 15 * 60_000);
 export async function POST(req: Request) {
   const admin = await getAdmin();
   if (!admin) {
-    return new Response("Unauthorized", { status: 401 });
+    return new Response("unauthorized", { status: 401 });
   }
 
   const body = (await req.json().catch(() => null)) as {
@@ -28,11 +28,14 @@ export async function POST(req: Request) {
   } | null;
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return Response.json({ error: "Invalid input" }, { status: 400 });
+    return Response.json(
+      { error: "use at least 12 characters." },
+      { status: 400 },
+    );
   }
   if (!allowAttempt(clientIp(req.headers))) {
     return Response.json(
-      { error: "Too many tries. Wait 15 minutes." },
+      { error: "too many tries. wait 15 minutes." },
       { status: 429 },
     );
   }
@@ -41,7 +44,7 @@ export async function POST(req: Request) {
     where: eq(users.id, admin.id),
   });
   if (!user?.passwordHash) {
-    return Response.json({ error: "Account not found" }, { status: 404 });
+    return Response.json({ error: "account not found" }, { status: 404 });
   }
 
   const bcrypt = await import("bcryptjs");
@@ -51,7 +54,7 @@ export async function POST(req: Request) {
   );
   if (!ok) {
     return Response.json(
-      { error: "Current password is incorrect" },
+      { error: "your current password is not right." },
       { status: 403 },
     );
   }

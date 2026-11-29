@@ -1,17 +1,17 @@
 // Shared by the server and the form, so keep Node imports out.
 export const PLATFORMS = {
-  instagram: "Instagram",
-  tiktok: "TikTok",
-  youtube: "YouTube",
-  twitch: "Twitch",
-  discord: "Discord",
-  steam: "Steam",
-  spotify: "Spotify",
-  pinterest: "Pinterest",
-  tumblr: "Tumblr",
-  snapchat: "Snapchat",
-  x: "X",
-  other: "Other",
+  instagram: "instagram",
+  tiktok: "tiktok",
+  youtube: "youtube",
+  twitch: "twitch",
+  discord: "discord",
+  steam: "steam",
+  spotify: "spotify",
+  pinterest: "pinterest",
+  tumblr: "tumblr",
+  snapchat: "snapchat",
+  x: "x",
+  other: "other",
 } as const;
 
 export type Platform = keyof typeof PLATFORMS;

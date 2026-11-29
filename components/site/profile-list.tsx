@@ -4,7 +4,7 @@ import { db } from "@/lib/db/client";
 import { viewerPhoto } from "@/lib/photo-types";
 import type { ProfileKind } from "@/lib/profile-types";
 import { listPublicProfiles } from "@/lib/profiles";
-import { cn } from "@/lib/utils";
+import { cn, formatDay } from "@/lib/utils";
 
 import { EmptyNote } from "./empty-note";
 import { PageFrame } from "./page-frame";
@@ -14,12 +14,12 @@ const COPY = {
   person: {
     title: "friends & boyfriend",
     emptyTitle: "no one here just yet",
-    empty: "The favourite people are still being added. Come back soon.",
+    empty: "the favourite people are still being added. come back soon.",
   },
   pet: {
     title: "pets",
     emptyTitle: "no paw prints just yet",
-    empty: "The little ones are still getting ready. Come back soon.",
+    empty: "the little ones are still getting ready. come back soon.",
   },
 };
 
@@ -31,13 +31,7 @@ const PILLS = [
 const BOX = "bg-secondary rounded-[22px] p-4";
 const BOX_TITLE = "text-[30px] leading-tight font-bold";
 
-const formatDay = (day: string) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const showDay = (day: string) => formatDay(new Date(`${day}T00:00:00Z`));
 
 export async function ProfileList({ kind }: { kind: ProfileKind }) {
   const page = await listPublicProfiles(db, kind);
@@ -65,27 +59,25 @@ export async function ProfileList({ kind }: { kind: ProfileKind }) {
               <article className="bg-card border-orchid flex flex-col gap-3 rounded-[28px] border-2 border-dashed p-4 leading-relaxed wrap-anywhere">
                 <ProfilePhotos
                   photos={profile.media.map(({ media }, n) =>
-                    viewerPhoto(media, `Picture ${n + 1} of ${profile.name}`),
+                    viewerPhoto(media, `picture ${n + 1} of ${profile.name}`),
                   )}
                 />
                 <h2 className="text-[46px] leading-none font-bold">
                   {profile.name}
                 </h2>
                 {profile.relation ? (
-                  <p className="text-berry font-bold capitalize">
-                    {profile.relation}
-                  </p>
+                  <p className="text-berry font-bold">{profile.relation}</p>
                 ) : null}
                 {profile.birthday ? (
                   <p className="text-berry font-bold">
-                    Birthday: {formatDay(profile.birthday)}
+                    birthday: {showDay(profile.birthday)}
                   </p>
                 ) : null}
                 {profile.description ? (
                   <p className="whitespace-pre-wrap">{profile.description}</p>
                 ) : null}
                 {profile.traits.length > 0 ? (
-                  <ul aria-label="Personality" className="flex flex-wrap gap-2">
+                  <ul aria-label="personality" className="flex flex-wrap gap-2">
                     {profile.traits.map((trait, i) => (
                       <li
                         key={i}
@@ -107,9 +99,7 @@ export async function ProfileList({ kind }: { kind: ProfileKind }) {
                         <div key={i} className="pt-2">
                           <dt className="font-bold">{row.label}</dt>
                           <dd>
-                            <time dateTime={row.date}>
-                              {formatDay(row.date)}
-                            </time>
+                            <time dateTime={row.date}>{showDay(row.date)}</time>
                           </dd>
                         </div>
                       ))}

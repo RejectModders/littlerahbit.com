@@ -45,7 +45,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       credentials: {
-        password: { label: "Password", type: "password" },
+        password: { label: "password", type: "password" },
       },
       authorize: async (raw, request) => {
         if (!allowAddress(clientIp(request.headers))) return null;

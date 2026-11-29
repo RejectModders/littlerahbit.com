@@ -39,23 +39,23 @@ export async function GET(
 
   const { path: segments } = await params;
   if (!segments || segments.length === 0) {
-    return new Response("Not found", { status: 404 });
+    return new Response("not found", { status: 404 });
   }
 
   // Reject path traversal.
   if (segments.some((s) => s.includes("..") || s.startsWith("/"))) {
-    return new Response("Forbidden", { status: 403 });
+    return new Response("forbidden", { status: 403 });
   }
 
   const filePath = path.join(ROOT, ...segments);
   if (!filePath.startsWith(ROOT)) {
-    return new Response("Forbidden", { status: 403 });
+    return new Response("forbidden", { status: 403 });
   }
 
   try {
     const stat = await fs.stat(filePath);
     if (!stat.isFile()) {
-      return new Response("Not found", { status: 404 });
+      return new Response("not found", { status: 404 });
     }
     const data = await fs.readFile(filePath);
     const ext = path.extname(filePath).toLowerCase();
@@ -70,7 +70,7 @@ export async function GET(
       },
     });
   } catch {
-    return new Response("Not found", { status: 404 });
+    return new Response("not found", { status: 404 });
   }
 }
 

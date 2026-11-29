@@ -12,15 +12,20 @@ export const words = (max: number, what: string) =>
     // Line breaks are stored the same way, whatever the phone sends.
     .overwrite((text) => text.replace(/\r\n/g, "\n"))
     .trim()
-    .max(max, `Keep ${what} to ${max} characters.`);
+    .max(max, `keep ${what} to ${max} characters.`);
 
 // Rows left blank are dropped, so an unused one never blocks saving.
 export const list = (max: number, what: string) =>
   z
     .array(words(max, `each ${what}`))
-    .max(30, "Use up to 30 of each kind of note.")
+    .max(30, "use up to 30 of each kind of note.")
     .default([])
     .transform((rows) => rows.filter(Boolean));
+
+/** Each problem once, in the site's lowercase. */
+export const messages = (error: z.ZodError) => [
+  ...new Set(error.issues.map((issue) => issue.message.toLowerCase())),
+];
 
 /** A short name on one line, such as an album or a category. */
 export const tidyName = (name: string) =>
@@ -48,7 +53,7 @@ export const PICTURE_COLUMNS = {
 } as const;
 
 export const MISSING_PICTURE =
-  "One of the pictures is no longer in your photo library. Remove it and save again.";
+  "one of the pictures is no longer in your photo library. remove it and save again.";
 
 /** Whether every id is a picture that was uploaded for this kind of page. */
 export const allInFolder = async (db: Db, ids: string[], folder: string) =>

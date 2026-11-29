@@ -55,7 +55,7 @@ ADMIN_EMAIL="you@example.com"
 ADMIN_PASSWORD="<a password of 12 characters or more>"
 ```
 
-> PostgreSQL 16 is required (we use `gen_random_uuid()` via `crypto.randomUUID()` in app code, plus a few Postgres-16 specific types). The connection string uses `sslmode=disable` because the dev/raw link doesn't need TLS.
+> PostgreSQL 16 is required (we use `gen_random_uuid()` via `crypto.randomUUID()` in app code, plus a few Postgres-16 specific types). `sslmode=disable` is only for a database on the same machine. For one reached over a network, use `sslmode=verify-full`, or `require` with a self-signed certificate.
 
 ### 3. Start Postgres
 
@@ -107,7 +107,9 @@ PostgreSQL 16 database.
 Put a Caddy / nginx / Traefik in front. The proxy must send `X-Forwarded-Proto`
 and `X-Forwarded-For`. Caddy does by default; in nginx set both with
 `proxy_set_header`. Without them the sign-in cookie is not marked `Secure` and
-every visitor shares one rate limit.
+every visitor shares one rate limit. Only the proxy should be able to reach the
+app's port (bind it to localhost or firewall it), or visitors can fake their
+address.
 
 ```caddy
 littlerahbit.com {

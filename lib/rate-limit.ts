@@ -2,10 +2,12 @@
 // server process. Move them to the database if the site ever runs more than one.
 export function createRateLimiter(max: number, windowMs: number) {
   const hits = new Map<string, number[]>();
+  let lastSweep = 0;
 
   return function allow(key: string, now = Date.now()): boolean {
-    // Keys come from requests, so drop stale ones before the map grows large.
-    if (hits.size > 1000) {
+    // Keys come from requests, so drop stale ones, at most once a minute.
+    if (now - lastSweep >= 60_000) {
+      lastSweep = now;
       for (const [k, times] of hits) {
         if (now - times[times.length - 1]! >= windowMs) hits.delete(k);
       }

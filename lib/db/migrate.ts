@@ -8,7 +8,7 @@ if (!process.env.DATABASE_URL) {
 }
 
 async function main() {
-  const sql = postgres(process.env.DATABASE_URL!, { ssl: false, max: 1 });
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
   const db = drizzle(sql);
 
   console.log("Running migrations…");

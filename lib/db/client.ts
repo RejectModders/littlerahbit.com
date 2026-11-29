@@ -14,8 +14,8 @@ const globalForDb = globalThis as unknown as {
 
 const client =
   globalForDb.client ??
+  // TLS follows `sslmode` in DATABASE_URL.
   postgres(process.env.DATABASE_URL, {
-    ssl: false,
     max: 10,
     idle_timeout: 20,
     prepare: false,

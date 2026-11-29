@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Lock, Moon, Sun } from "lucide-react";
 
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 type ThemeChoice = "light" | "dark" | "system";
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -66,8 +68,9 @@ export default function SettingsPage() {
         );
         return;
       }
-      // A full page load, so nothing from the ended session stays on screen.
-      window.location.assign("/admin/login?changed=1");
+      router.replace("/admin/login?changed=1");
+      // Drops the cached admin screens of the ended session.
+      router.refresh();
     } finally {
       setPending(false);
     }

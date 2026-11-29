@@ -6,8 +6,8 @@ cd "$(dirname "$0")/.."
 stamp=.next/source-stamp
 # NEXT_PUBLIC_ values are written into the build, so they count as sources.
 fingerprint=$({
-  find app components lib proxy.ts next.config.ts postcss.config.mjs \
-    tsconfig.json package.json pnpm-lock.yaml -type f -print0 |
+  find app components lib instrumentation.ts proxy.ts next.config.ts \
+    postcss.config.mjs tsconfig.json package.json pnpm-lock.yaml -type f -print0 |
     LC_ALL=C sort -z | xargs -0 sha256sum
   env | grep '^NEXT_PUBLIC_' | LC_ALL=C sort
 } | sha256sum)

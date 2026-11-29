@@ -79,7 +79,7 @@ export function PhotoFields({
       )}
       <div className="flex flex-col gap-2">
         <Label htmlFor="caption" className="text-base font-bold">
-          {diary ? "Caption (optional)" : "Caption"}
+          {diary ? "Caption (optional)" : "Caption (required)"}
         </Label>
         <Input
           id="caption"

@@ -21,6 +21,8 @@ yarn-error.log*
 /data/
 *.db
 *.db-*
+# Private originals sit beside the database, wherever that is.
+originals/
 
 # ---- User uploads (NEVER commit) ----
 public/uploads/

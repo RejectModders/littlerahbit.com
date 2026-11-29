@@ -3,6 +3,7 @@ import path from "node:path";
 
 import sharp from "sharp";
 import { eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
 
 import { databasePath, type openDatabase } from "./db/open";
 import { media, type Media } from "./db/schema";
@@ -44,10 +45,6 @@ export type SaveMediaInput = {
   uploadedById?: string | null;
 };
 
-function randomId(): string {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-}
-
 const removeFiles = (files: string[]) =>
   Promise.all(files.map((file) => fs.rm(file, { force: true })));
 
@@ -78,7 +75,7 @@ export async function saveMedia(
   const ext = PHOTO_TYPES[mime];
   if (!ext) throw new Error(`Unsupported file type: ${mime}`);
 
-  const baseId = randomId();
+  const baseId = nanoid();
   const filename = `${baseId}${ext}`;
   const now = new Date();
   const year = String(now.getFullYear());

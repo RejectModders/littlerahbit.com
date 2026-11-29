@@ -5,7 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn, siteName, siteUrl } from "@/lib/utils";
 import "./globals.css";
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 const quicksand = Quicksand({
   subsets: ["latin"],
@@ -42,6 +42,9 @@ export const metadata: Metadata = {
   openGraph: { type: "website", locale: "en_GB", siteName },
   twitter: { card: "summary_large_image" },
 };
+
+// Discord colours its link preview with this; phones tint the browser bar.
+export const viewport: Viewport = { themeColor: "#b39ddb" };
 
 export default function RootLayout({
   children,

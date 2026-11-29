@@ -1,29 +1,21 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import type { openDatabase } from "./db/open";
-import { media, profileMedia, profiles, sections } from "./db/schema";
+import { profileMedia, profiles } from "./db/schema";
 import { diaryId } from "./diary";
+import {
+  allInFolder,
+  list,
+  MISSING_PICTURE,
+  PICTURE_COLUMNS,
+  words,
+} from "./fields";
+import { findPage } from "./pages";
 import { PROFILE_FOLDER } from "./photo-types";
 import { RELATIONS, type ProfileKind } from "./profile-types";
 
 type Db = ReturnType<typeof openDatabase>;
-
-const words = (max: number, what: string) =>
-  z
-    .string()
-    // Line breaks are stored the same way, whatever the phone sends.
-    .overwrite((text) => text.replace(/\r\n/g, "\n"))
-    .trim()
-    .max(max, `Keep ${what} to ${max} characters.`);
-
-// Rows left blank are dropped, so an unused one never blocks saving.
-const list = (max: number, what: string) =>
-  z
-    .array(words(max, `each ${what}`))
-    .max(30, "Use up to 30 of each kind of note.")
-    .default([])
-    .transform((rows) => rows.filter(Boolean));
 
 const day = z.union([z.literal(""), z.iso.date()], "Pick a real date.");
 
@@ -49,22 +41,10 @@ const profileInput = z.object({
   mediaIds: z.array(diaryId).max(30, "Use up to 30 pictures per profile."),
 });
 
-// Only what a page shows, so file details stay on the server.
 const withPictures = {
   media: {
     orderBy: asc(profileMedia.sortOrder),
-    with: {
-      media: {
-        columns: {
-          id: true,
-          altText: true,
-          caption: true,
-          width: true,
-          height: true,
-          variants: true,
-        },
-      },
-    },
+    with: { media: { columns: PICTURE_COLUMNS } },
   },
 } as const;
 
@@ -84,9 +64,7 @@ export const getProfile = (db: Db, kind: ProfileKind, id: string) =>
 
 /** The page record that names or hides the pets page. People have none. */
 export const findProfileSection = async (db: Db, kind: ProfileKind) =>
-  kind === "pet"
-    ? db.query.sections.findFirst({ where: eq(sections.slug, "pets") })
-    : undefined;
+  kind === "pet" ? findPage(db, "pets") : undefined;
 
 /** What visitors may see, or null while the page is hidden. */
 export async function listPublicProfiles(db: Db, kind: ProfileKind) {
@@ -113,17 +91,8 @@ export async function saveProfile(db: Db, input: unknown): Promise<string[]> {
     return ["That profile belongs to the other page."];
   }
   // Only profile pictures, so a diary picture can never surface here.
-  const usable = and(
-    inArray(media.id, mediaIds),
-    eq(media.folder, PROFILE_FOLDER),
-  );
-  if (
-    mediaIds.length > 0 &&
-    (await db.$count(media, usable)) !== mediaIds.length
-  ) {
-    return [
-      "One of the pictures is no longer in your photo library. Remove it and save again.",
-    ];
+  if (!(await allInFolder(db, mediaIds, PROFILE_FOLDER))) {
+    return [MISSING_PICTURE];
   }
 
   db.transaction((tx) => {

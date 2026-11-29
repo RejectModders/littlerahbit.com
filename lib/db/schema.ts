@@ -200,6 +200,29 @@ export const profileMedia = sqliteTable(
   ],
 );
 
+export const wishlistItems = sqliteTable(
+  "wishlist_items",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    // Free text, so any currency or "about 20" works.
+    price: text("price").notNull().default(""),
+    category: text("category").notNull().default(""),
+    purchased: integer("purchased", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    mediaId: text("media_id").references(() => media.id, {
+      onDelete: "set null",
+    }),
+    createdAt: createdNow("created_at"),
+    updatedAt: createdNow("updated_at"),
+  },
+  (t) => [index("wishlist_items_media_idx").on(t.mediaId)],
+);
+
 export const siteConfig = sqliteTable("site_config", {
   key: text("key").primaryKey(),
   value: text("value", { mode: "json" }).notNull(),
@@ -233,6 +256,14 @@ export const mediaRelations = relations(media, ({ one, many }) => ({
   }),
   entries: many(entryMedia),
   profiles: many(profileMedia),
+  wishes: many(wishlistItems),
+}));
+
+export const wishlistItemsRelations = relations(wishlistItems, ({ one }) => ({
+  media: one(media, {
+    fields: [wishlistItems.mediaId],
+    references: [media.id],
+  }),
 }));
 
 export const profilesRelations = relations(profiles, ({ many }) => ({

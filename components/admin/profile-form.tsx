@@ -1,6 +1,5 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
 import { nanoid } from "nanoid";
 import { useState } from "react";
 
@@ -13,6 +12,8 @@ import {
   ConfirmDelete,
   FIELD,
   FormErrors,
+  Rows,
+  TextRows,
   useTask,
 } from "@/components/admin/form-parts";
 import { PhotoPicker, usePhotos } from "@/components/admin/photo-picker";
@@ -42,61 +43,6 @@ type Props = {
     photos: { mediaId: string; src: string }[];
   };
 };
-
-/** A short list she can add to and take from. */
-function Rows<T>({
-  title,
-  noun,
-  items,
-  blank,
-  onChange,
-  field,
-}: {
-  title: string;
-  noun: string;
-  items: T[];
-  blank: T;
-  onChange: (next: T[]) => void;
-  field: (item: T, set: (next: T) => void, name: string) => React.ReactNode;
-}) {
-  return (
-    <fieldset className="min-w-0">
-      <legend className="mb-2 text-base font-bold">{title}</legend>
-      <div className="flex flex-col gap-3">
-        {items.map((item, i) => (
-          <div key={i} className="flex items-start gap-1">
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              {field(
-                item,
-                (next) =>
-                  onChange(items.map((old, n) => (n === i ? next : old))),
-                `${noun} ${i + 1}`,
-              )}
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onChange(items.filter((_, n) => n !== i))}
-              aria-label={`Remove ${noun} ${i + 1}`}
-              className="size-12 rounded-full"
-            >
-              <X aria-hidden="true" />
-            </Button>
-          </div>
-        ))}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => onChange([...items, blank])}
-          className="border-primary/75 h-12 rounded-full text-base font-bold"
-        >
-          <Plus aria-hidden="true" />
-          Add a {noun}
-        </Button>
-      </div>
-    </fieldset>
-  );
-}
 
 export function ProfileForm({ kind, profile }: Props) {
   // Made here, so pressing Save again can never create a second copy.
@@ -130,26 +76,13 @@ export function ProfileForm({ kind, profile }: Props) {
     noun: string,
     maxLength: number,
   ) => (
-    <Rows
+    <TextRows
       title={title}
       noun={noun}
       items={values[key]}
-      blank=""
+      maxLength={maxLength}
+      multiline={key !== "traits"}
       onChange={(next) => set({ [key]: next })}
-      field={(text, change, name) => {
-        const shared = {
-          "aria-label": name,
-          maxLength,
-          value: text,
-          onChange: (e: { target: { value: string } }) =>
-            change(e.target.value),
-        };
-        return key === "traits" ? (
-          <Input {...shared} className={`${FIELD} h-12`} />
-        ) : (
-          <Textarea {...shared} rows={3} className={`${FIELD} py-3`} />
-        );
-      }}
     />
   );
 

@@ -25,23 +25,23 @@ type Props = {
     noAlbum: boolean;
   };
   albums: string[];
-  /** How many diary entries and profiles show this picture. */
-  uses: { diary: number; profiles: number };
+  /** How many diary entries, profiles and wishlist items show this picture. */
+  uses: { diary: number; profiles: number; wishlist: number };
 };
 
-function warning({ diary, profiles }: Props["uses"]) {
-  const total = diary + profiles;
+function warning({ diary, profiles, wishlist }: Props["uses"]) {
+  const total = diary + profiles + wishlist;
   if (total === 0) {
     return "Delete this picture for good? The original file is deleted too.";
   }
   const users = [
     diary && `${diary} diary ${diary === 1 ? "entry" : "entries"}`,
     profiles && `${profiles} ${profiles === 1 ? "profile" : "profiles"}`,
-  ]
-    .filter(Boolean)
-    .join(" and ");
+    wishlist && `${wishlist} wishlist ${wishlist === 1 ? "item" : "items"}`,
+  ].filter((part) => typeof part === "string");
+  const named = new Intl.ListFormat("en-GB").format(users);
   const from = total === 1 ? "there" : "all of them";
-  return `${users} ${total === 1 ? "uses" : "use"} this picture. Deleting it takes it away from ${from} and removes the original file. This cannot be undone.`;
+  return `${named} ${total === 1 ? "uses" : "use"} this picture. Deleting it takes it away from ${from} and removes the original file. This cannot be undone.`;
 }
 
 export function PhotoEditForm({ photo, albums, uses }: Props) {

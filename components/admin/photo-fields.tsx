@@ -28,7 +28,7 @@ export function PhotoFields({
   value: PhotoText;
   onChange: (next: PhotoText) => void;
   albums: string[];
-  /** Diary and profile pictures have no album and need no caption. */
+  /** Pictures for one page have no album and need no caption. */
   noAlbum?: boolean;
 }) {
   const set = (part: Partial<PhotoText>) => onChange({ ...value, ...part });

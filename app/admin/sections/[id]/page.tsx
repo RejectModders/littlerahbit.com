@@ -28,6 +28,14 @@ const KINDS = [
   { value: "custom", label: "custom" },
 ] as const;
 
+// Pages whose contents have their own editor.
+const OWN_EDITOR: Record<string, { href: string; label: string }> = {
+  diary: { href: "/admin/diary", label: "Write and edit entries in my diary" },
+  "about-me": { href: "/admin/about", label: "Edit what is on About Me" },
+  socials: { href: "/admin/socials", label: "Edit my social accounts" },
+  wishlist: { href: "/admin/wishlist", label: "Edit my wishlist" },
+};
+
 type Props = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ saved?: string; deleted?: string; error?: string }>;
@@ -48,6 +56,7 @@ export default async function SectionEditorPage({
   });
   if (!section) notFound();
   const isDiary = section.kind === "diary";
+  const editor = OWN_EDITOR[isDiary ? "diary" : section.slug];
 
   const sectionEntries = await db
     .select()
@@ -165,12 +174,12 @@ export default async function SectionEditorPage({
         </form>
       </section>
 
-      {isDiary ? (
+      {editor ? (
         <Link
-          href="/admin/diary"
+          href={editor.href}
           className="text-primary inline-flex min-h-11 items-center font-bold underline underline-offset-4"
         >
-          Write and edit entries in my diary
+          {editor.label}
         </Link>
       ) : (
         <>

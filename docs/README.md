@@ -198,6 +198,9 @@ private address for the allocation or a firewall rule, then check from another
 computer that `http://<server address>:<port>` does not answer. Ports published
 by Docker can get past `ufw` rules.
 
+Behind Cloudflare, the proxy must set `X-Forwarded-For` to the real visitor
+address (`CF-Connecting-IP`), because the sign-in limit reads its last entry.
+
 The proxy must pass `Host`, `X-Forwarded-Proto` and `X-Forwarded-For`. Without
 them forms can fail, the sign-in cookie is not marked `Secure` and every visitor
 shares one sign-in limit. Caddy passes them by default:

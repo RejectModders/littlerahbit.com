@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db/client";
 import { entries, sections } from "@/lib/db/schema";
-import { desc, sql } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -42,9 +42,7 @@ export default async function AdminSectionsPage() {
       description: sections.description,
       published: sections.published,
       updatedAt: sections.updatedAt,
-      entryCount: sql<number>`(
-        SELECT count(*)::int FROM ${entries} WHERE ${entries.sectionId} = ${sections.id}
-      )`.as("entry_count"),
+      entryCount: db.$count(entries, eq(entries.sectionId, sections.id)),
     })
     .from(sections)
     .orderBy(sections.sortOrder, desc(sections.createdAt));

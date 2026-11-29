@@ -1,16 +1,14 @@
 import "@/lib/env";
 import type { Config } from "drizzle-kit";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is not set — copy .env.example to .env.local");
-}
+import { databasePath } from "./lib/db/open";
 
 export default {
   schema: "./lib/db/schema.ts",
   out: "./drizzle",
-  dialect: "postgresql",
+  dialect: "sqlite",
   dbCredentials: {
-    url: process.env.DATABASE_URL,
+    url: databasePath(),
   },
   strict: true,
   verbose: true,

@@ -32,6 +32,5 @@ jobs:
         run: pnpm format:check
       - name: Build
         env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/littlerahbit?sslmode=disable
           AUTH_SECRET: ci-only-secret-please-ignore
         run: pnpm build

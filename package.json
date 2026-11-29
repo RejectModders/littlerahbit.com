@@ -5,7 +5,7 @@
   "private": true,
   "license": "MIT",
   "engines": {
-    "node": ">=20.9.0",
+    "node": ">=22",
     "pnpm": ">=10"
   },
   "packageManager": "pnpm@10.13.1",
@@ -16,7 +16,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test lib/*.test.ts",
+    "test": "node --import tsx --test lib/*.test.ts lib/db/*.test.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
@@ -28,7 +28,6 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@auth/drizzle-adapter": "^1.11.3",
     "@base-ui/react": "^1.5.0",
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-avatar": "^1.1.10",
@@ -41,6 +40,7 @@
     "@radix-ui/react-toast": "^1.2.17",
     "@radix-ui/react-tooltip": "^1.2.10",
     "bcryptjs": "^3.0.3",
+    "better-sqlite3": "13.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
@@ -54,7 +54,6 @@
     "next": "16.4.6",
     "next-auth": "5.0.0-beta.32",
     "next-themes": "^0.4.6",
-    "postgres": "^3.4.9",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.79.0",
@@ -72,6 +71,7 @@
     "@commitlint/config-conventional": "^21.0.2",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^3.0.0",
+    "@types/better-sqlite3": "9.6.0",
     "@types/formidable": "^3.5.1",
     "@types/node": "^20",
     "@types/react": "^19",

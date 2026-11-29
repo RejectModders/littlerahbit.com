@@ -16,7 +16,7 @@
 - 🔐 **Single-admin panel** — drag-and-drop image uploads, content editor.
 - 📡 **RSS feed** for poems at `/poems/rss.xml`.
 - ♿ **WCAG 2.2 AA** defaults, `prefers-reduced-motion` respected.
-- 🚀 **MIT licensed**, self-host anywhere with Node 20.9+.
+- 🚀 **MIT licensed**, self-host anywhere with Node 22+.
 
 ## Tech stack
 
@@ -25,7 +25,7 @@
 - [Tailwind CSS 4](https://tailwindcss.com) (CSS-first config)
 - [shadcn/ui](https://ui.shadcn.com) (base-nova preset) + [Radix](https://www.radix-ui.com) via [Base UI](https://base-ui.com)
 - [Auth.js v5](https://authjs.dev) (Credentials provider, JWT sessions)
-- [Drizzle ORM](https://orm.drizzle.team) + [PostgreSQL 16](https://www.postgresql.org)
+- [Drizzle ORM](https://orm.drizzle.team) + [SQLite](https://sqlite.org) via [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)
 - [Framer Motion](https://www.framer.com/motion/) + native CSS `animation-timeline: view()`
 - [next-themes](https://github.com/pacocoursey/next-themes), [sonner](https://sonner.emilkowal.ski), [lucide-react](https://lucide.dev)
 - [sharp](https://sharp.pixelplumbing.com/) for the upload pipeline
@@ -38,7 +38,7 @@
 pnpm install
 ```
 
-> Requires **Node.js 20.9+** and **pnpm 10+**.
+> Requires **Node.js 22+** and **pnpm 10+**.
 
 ### 2. Configure
 
@@ -49,23 +49,15 @@ cp .env.example .env.local
 Edit `.env.local`:
 
 ```env
-DATABASE_URL="postgres://amanda:amanda-dev-password@127.0.0.1:5432/littlerahbit?sslmode=disable"
 AUTH_SECRET="<run-openssl-rand-base64-32-to-generate>"
 ADMIN_EMAIL="you@example.com"
 ADMIN_PASSWORD="<a password of 12 characters or more>"
 ```
 
-> PostgreSQL 16 is required (we use `gen_random_uuid()` via `crypto.randomUUID()` in app code, plus a few Postgres-16 specific types). `sslmode=disable` is only for a database on the same machine. For one reached over a network, use `sslmode=verify-full`, or `require` with a self-signed certificate.
+> The database is a single SQLite file, `data/littlerahbit.db` by default. No
+> database server is needed. Set `DATABASE_PATH` to store it somewhere else.
 
-### 3. Start Postgres
-
-Either run a local Postgres 16 server, **or** use the bundled docker-compose:
-
-```bash
-docker compose up -d
-```
-
-### 4. Migrate and seed
+### 3. Migrate and seed
 
 ```bash
 pnpm db:generate    # only if you changed lib/db/schema.ts
@@ -77,7 +69,7 @@ pnpm db:seed
 six default sections. Change the password from `/admin/settings` after first
 login.
 
-### 5. Run
+### 4. Run
 
 ```bash
 pnpm dev
@@ -90,17 +82,36 @@ Visit:
 
 ## Deployment
 
-This is a standard Next.js app — it runs anywhere with Node 20.9+ and a
-PostgreSQL 16 database.
+This is a standard Next.js app. It runs anywhere with Node 22+ and a disk that
+survives restarts and redeploys.
 
-### Recommended: a VPS with Pterodactyl / Coolify / Render / Railway / fly.io
+### Recommended: a VPS or a Pterodactyl panel
 
-1. Build the image: `pnpm install && pnpm build`
-2. Start the server: `pnpm start` (binds to `0.0.0.0:3000` by default; set
-   `PORT=3000` to change)
-3. Set the env vars from `.env.example` in your platform's secret manager
-4. **Back up `public/uploads/` regularly** — it's outside the database and
-   outside git. The admin dashboard has a reminder.
+1. Set the env vars from `.env.example` in your platform's secret manager
+2. Build: `pnpm install && pnpm build`
+3. Apply migrations, then start: `pnpm db:migrate && pnpm start` (binds to
+   `0.0.0.0:3000` by default; set `PORT=3000` to change). Run the migration
+   before every start, so an update never runs against an old schema.
+4. On the first deploy, run `pnpm db:seed` once, after the first migration
+
+Run one instance of the app per database file, and keep the file on a local disk,
+not a network share.
+
+### Backups
+
+Back up both of these regularly. Neither is in git.
+
+- The database: the `data/` folder (or the file at `DATABASE_PATH`)
+- The uploaded images: `public/uploads/`
+
+Stop the app before copying the database. While it runs, recent writes can still
+be in the `-wal` file next to the database, so copying only the `.db` file can
+lose them. If a `-wal` file is still there after stopping, copy it too. To
+restore, stop the app, replace both folders, remove any leftover `-wal` and
+`-shm` files that are not part of the backup, and start again.
+
+Pterodactyl's Backups button copies files while the server runs, so stop the
+server before using it.
 
 ### Reverse proxy + HTTPS
 
@@ -140,8 +151,8 @@ littlerahbit.com/
 │   ├── db/               # Drizzle schema, client, migrations, seed
 │   └── uploads.ts        # sharp pipeline → WebP + 4 sizes
 ├── drizzle/              # generated SQL migrations
+├── data/                 # SQLite database (gitignored)
 ├── public/uploads/       # user-uploaded images (gitignored)
-├── docker-compose.yml    # local Postgres for dev
 ├── LICENSE (MIT)
 └── README.md (you are here)
 ```

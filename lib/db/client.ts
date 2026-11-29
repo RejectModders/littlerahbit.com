@@ -1,29 +1,16 @@
 import "@/lib/env";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
+import { databasePath, openDatabase } from "./open";
 import * as schema from "./schema";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is not set — see .env.example");
-}
+type Db = ReturnType<typeof openDatabase>;
 
-// Single client, lazy-initialized, reused across hot reloads in dev.
-const globalForDb = globalThis as unknown as {
-  client: ReturnType<typeof postgres> | undefined;
-};
+// Single connection, reused across hot reloads in dev.
+const globalForDb = globalThis as unknown as { db: Db | undefined };
 
-const client =
-  globalForDb.client ??
-  // TLS follows `sslmode` in DATABASE_URL.
-  postgres(process.env.DATABASE_URL, {
-    max: 10,
-    idle_timeout: 20,
-    prepare: false,
-  });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForDb.client = client;
-}
-
-export const db = drizzle(client, { schema });
+// Opened on first use: `next build` workers import this module together, and
+// opening the file in each of them can fail with "database is locked".
+export const db = new Proxy({} as Db, {
+  get: (_, key) =>
+    Reflect.get((globalForDb.db ??= openDatabase(databasePath())), key),
+});
 export { schema };

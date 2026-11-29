@@ -100,7 +100,7 @@ async function main() {
     },
     {
       slug: "gallery",
-      title: "Gallery",
+      title: "game photos",
       subtitle: "photos & memories",
       description:
         "Snapshots from my camera roll. Click any photo to see it bigger.",

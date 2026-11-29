@@ -59,7 +59,7 @@ export default async function AdminHomePage() {
         </Link>
       </header>
       <p>What would you like to add?</p>
-      <Link href="/admin/media" className={cn(buttonVariants(), BIG)}>
+      <Link href="/admin/photos/new" className={cn(buttonVariants(), BIG)}>
         Add photos
       </Link>
       <Link
@@ -112,7 +112,9 @@ export default async function AdminHomePage() {
       <nav aria-label="More">
         <ul className="grid grid-cols-2 gap-3">
           {[
+            { href: "/admin/photos", label: "My photos" },
             { href: "/admin/diary", label: "My diary entries" },
+            { href: "/admin/sections", label: "All pages" },
             { href: "/admin/settings", label: "Settings" },
           ].map((link) => (
             <li key={link.href}>

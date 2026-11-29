@@ -14,6 +14,7 @@ import {
   saveEntry,
   saveSection,
 } from "@/app/_actions/sections";
+import { requireAdmin } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,7 @@ export default async function SectionEditorPage({
   params,
   searchParams,
 }: Props) {
+  await requireAdmin();
   const { id } = await params;
   const sp = await searchParams;
   const section = await db.query.sections.findFirst({

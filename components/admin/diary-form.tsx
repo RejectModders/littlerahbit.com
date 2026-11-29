@@ -2,15 +2,22 @@
 
 import { ImagePlus, X } from "lucide-react";
 import { nanoid } from "nanoid";
-import Link from "next/link";
-import { unstable_rethrow } from "next/navigation";
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { deleteDiaryAction, saveDiaryAction } from "@/app/_actions/diary";
+import {
+  BUTTON,
+  ConfirmDelete,
+  FIELD,
+  FormErrors,
+  uploadPhoto,
+  useTask,
+} from "@/components/admin/form-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { PHOTO_ACCEPT } from "@/lib/photo-types";
 
 type Photo = { key: string; src: string; mediaId?: string; file?: File };
 
@@ -24,10 +31,6 @@ type Props = {
   };
 };
 
-const FIELD =
-  "border-primary/75 bg-card rounded-[14px] px-3 text-base md:text-base";
-const BUTTON = "h-14 w-full rounded-full text-lg font-bold";
-
 const subscribe = () => () => {};
 // The phone's own date, which the server cannot know.
 function localToday() {
@@ -35,32 +38,6 @@ function localToday() {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
     .toISOString()
     .slice(0, 10);
-}
-
-class UploadError extends Error {}
-
-async function uploadPhoto(file: File) {
-  const data = new FormData();
-  data.append("file", file);
-  // Matches `notDiaryPhoto`, which keeps these out of the gallery.
-  data.append("folder", "diary");
-  const res = await fetch("/api/upload", { method: "POST", body: data });
-  const text = await res.text();
-  let reply: { media?: { id: string }; error?: string } = {};
-  try {
-    reply = JSON.parse(text);
-  } catch {
-    // Some refusals are plain text.
-  }
-  if (res.ok && reply.media) return reply.media.id;
-
-  const reason =
-    res.status === 401
-      ? "You have been signed out."
-      : res.status === 429
-        ? text
-        : (reply.error ?? `Upload failed (${res.status}).`);
-  throw new UploadError(`${file.name} was not added. ${reason}`);
 }
 
 export function DiaryForm({ entry }: Props) {
@@ -74,33 +51,17 @@ export function DiaryForm({ entry }: Props) {
   const [photos, setPhotos] = useState<Photo[]>(
     () => entry?.photos.map((p) => ({ ...p, key: p.mediaId })) ?? [],
   );
-  const [errors, setErrors] = useState<string[]>([]);
-  const [confirming, setConfirming] = useState(false);
-  const [pending, startTransition] = useTransition();
-
-  function run(task: () => Promise<string[] | undefined>) {
-    setErrors([]);
-    startTransition(async () => {
-      try {
-        setErrors((await task()) ?? []);
-      } catch (err) {
-        // A successful action redirects by throwing.
-        unstable_rethrow(err);
-        setErrors([
-          err instanceof UploadError
-            ? err.message
-            : "That did not work. Check your connection and that you are still signed in, then try again.",
-        ]);
-      }
-    });
-  }
+  const { errors, pending, run } = useTask();
 
   function save(event: React.FormEvent) {
     event.preventDefault();
     run(async () => {
       const mediaIds: string[] = [];
       for (const photo of photos) {
-        const mediaId = photo.mediaId ?? (await uploadPhoto(photo.file!));
+        // The folder matches `notDiaryPhoto`, which keeps it out of the gallery.
+        const mediaId =
+          photo.mediaId ??
+          (await uploadPhoto(photo.file!, { folder: "diary" }));
         // Remembered, so a second try does not upload it again.
         setPhotos((list) =>
           list.map((p) => (p.key === photo.key ? { ...p, mediaId } : p)),
@@ -174,7 +135,7 @@ export function DiaryForm({ entry }: Props) {
             Add pictures from camera roll (optional)
             <input
               type="file"
-              accept="image/*"
+              accept={PHOTO_ACCEPT}
               multiple
               className="sr-only"
               onChange={(e) => {
@@ -216,26 +177,7 @@ export function DiaryForm({ entry }: Props) {
             </>
           ) : null}
 
-          {errors.length > 0 ? (
-            <div
-              role="alert"
-              className="border-destructive text-destructive rounded-2xl border-2 p-4 font-bold"
-            >
-              <p>
-                That did not go through. Everything you wrote is still here.
-              </p>
-              {errors.map((message) => (
-                <p key={message}>{message}</p>
-              ))}
-              <Link
-                href="/admin/login"
-                target="_blank"
-                className="inline-flex min-h-11 items-center underline underline-offset-4"
-              >
-                Open sign in in a new tab
-              </Link>
-            </div>
-          ) : null}
+          <FormErrors errors={errors} />
 
           <Button type="submit" className={BUTTON}>
             {pending ? "One moment..." : "Save to my diary"}
@@ -244,43 +186,12 @@ export function DiaryForm({ entry }: Props) {
       </form>
 
       {entry ? (
-        confirming ? (
-          <div className="border-destructive flex flex-col gap-3 rounded-3xl border-2 p-4">
-            <p className="font-bold">
-              Delete this entry for good? Its pictures stay in your photo
-              library.
-            </p>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={pending}
-              onClick={() => run(() => deleteDiaryAction(id))}
-              className={BUTTON}
-            >
-              Yes, delete it
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              autoFocus
-              disabled={pending}
-              onClick={() => setConfirming(false)}
-              className={BUTTON}
-            >
-              Keep it
-            </Button>
-          </div>
-        ) : (
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={pending}
-            onClick={() => setConfirming(true)}
-            className="text-destructive hover:text-destructive h-12 rounded-full text-base font-bold"
-          >
-            Delete this entry
-          </Button>
-        )
+        <ConfirmDelete
+          label="Delete this entry"
+          question="Delete this entry for good? Its pictures stay in your photo library."
+          pending={pending}
+          onConfirm={() => run(() => deleteDiaryAction(id))}
+        />
       ) : null}
     </div>
   );

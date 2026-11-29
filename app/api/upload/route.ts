@@ -1,20 +1,23 @@
-import { fileTypeFromBuffer } from "file-type";
-
-import { auth } from "@/lib/auth";
+import { db } from "@/lib/db/client";
+import { addPhoto } from "@/lib/photos";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
-import { saveMedia } from "@/lib/uploads";
+import { getAdmin } from "@/lib/session";
+import { photoStore } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const MAX_BYTES = Number(process.env.MAX_UPLOAD_BYTES ?? 15 * 1024 * 1024);
 
-// At least as many as one diary entry can hold, so a single save never hits it.
-const allowUpload = createRateLimiter(30, 60_000);
+// Room for a large pick from the camera roll, which uploads one at a time.
+const allowUpload = createRateLimiter(100, 60_000);
+
+const refuse = (error: string, status = 400) =>
+  Response.json({ error }, { status });
 
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session?.user) {
+  const user = await getAdmin();
+  if (!user) {
     return new Response("Unauthorized", { status: 401 });
   }
   if (!allowUpload(clientIp(req.headers))) {
@@ -27,65 +30,35 @@ export async function POST(req: Request) {
   try {
     formData = await req.formData();
   } catch {
-    return Response.json({ error: "Invalid form data." }, { status: 400 });
+    return refuse("Invalid form data.");
   }
 
   const file = formData.get("file");
   if (!(file instanceof File)) {
-    return Response.json({ error: "No file provided." }, { status: 400 });
-  }
-  if (!file.type.startsWith("image/")) {
-    return Response.json(
-      { error: "Only images are allowed." },
-      { status: 400 },
-    );
+    return refuse("No file provided.");
   }
   if (file.size > MAX_BYTES) {
-    return Response.json(
-      {
-        error: `File too large. Max ${Math.round(MAX_BYTES / 1024 / 1024)} MB.`,
-      },
-      { status: 413 },
+    return refuse(
+      `File too large. Max ${Math.round(MAX_BYTES / 1024 / 1024)} MB.`,
+      413,
     );
   }
-
-  const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
-
-  // Verify magic bytes (don't trust the client-supplied mime).
-  const detected = await fileTypeFromBuffer(buffer);
-  if (!detected || !detected.mime.startsWith("image/")) {
-    return Response.json(
-      { error: "File is not a valid image." },
-      { status: 400 },
-    );
-  }
-
-  const altText = (formData.get("altText") as string | null) ?? null;
-  const caption = (formData.get("caption") as string | null) ?? null;
-  const rawFolder = (formData.get("folder") as string | null) ?? "";
-  // Normalize: trim, lowercase, replace spaces with dashes, drop unsafe chars.
-  const folder =
-    rawFolder
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9._-]/g, "")
-      .slice(0, 48) || null;
 
   try {
-    const result = await saveMedia({
-      buffer,
-      mime: detected.mime,
-      originalName: file.name,
-      altText,
-      caption,
-      folder: folder || null,
-      uploadedById: session.user.id,
-    });
+    const result = await addPhoto(
+      photoStore(db),
+      Buffer.from(await file.arrayBuffer()),
+      Object.fromEntries(formData),
+      user.id,
+    );
+    if ("error" in result) return refuse(result.error);
     return Response.json({ ok: true, media: result });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Failed to save image";
-    return Response.json({ error: msg }, { status: 500 });
+    // The details can name server paths, so they only go to the log.
+    console.error(err);
+    return refuse(
+      "The picture could not be saved. It may be damaged or too large.",
+      500,
+    );
   }
 }

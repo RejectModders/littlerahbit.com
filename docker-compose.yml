@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: littlerahbit-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: amanda
+      POSTGRES_PASSWORD: amanda-dev-password
+      POSTGRES_DB: littlerahbit
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - littlerahbit-pgdata:/var/lib/postgresql/data
+
+volumes:
+  littlerahbit-pgdata:
+    name: littlerahbit-pgdata

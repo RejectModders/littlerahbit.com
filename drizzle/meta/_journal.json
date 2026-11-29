@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1781652537966,
+      "tag": "0000_absent_colleen_wing",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1781663928586,
+      "tag": "0001_pink_ares",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1781664984415,
+      "tag": "0002_add_folder_to_media",
+      "breakpoints": true
+    }
+  ]
+}

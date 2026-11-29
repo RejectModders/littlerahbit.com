@@ -58,9 +58,7 @@ export default function SettingsPage() {
         body: JSON.stringify({ currentPassword: current, newPassword: next }),
       });
       const data = (await res.json().catch(() => null)) as
-        | { ok: true }
-        | { error?: string }
-        | null;
+        { ok: true } | { error?: string } | null;
       if (!res.ok || !data || !("ok" in data)) {
         setError(
           (data && "error" in data && data.error) ||

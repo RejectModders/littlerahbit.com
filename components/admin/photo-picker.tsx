@@ -7,6 +7,7 @@ import { useState } from "react";
 import { uploadPhoto } from "@/components/admin/form-parts";
 import { Button } from "@/components/ui/button";
 import { PHOTO_ACCEPT } from "@/lib/photo-types";
+import { cn } from "@/lib/utils";
 
 export type PickedPhoto = {
   key: string;
@@ -46,12 +47,15 @@ export function PhotoPicker({
   photos,
   onChange,
   chooseMain = false,
+  single = false,
 }: {
   label: string;
   photos: PickedPhoto[];
   onChange: React.Dispatch<React.SetStateAction<PickedPhoto[]>>;
   /** Marks the first picture as the main one and lets her pick another. */
   chooseMain?: boolean;
+  /** One picture only: picking another replaces it. */
+  single?: boolean;
 }) {
   function addPhotos(files: FileList | null) {
     const added = Array.from(files ?? [], (file) => ({
@@ -59,7 +63,8 @@ export function PhotoPicker({
       src: URL.createObjectURL(file),
       file,
     }));
-    onChange((list) => [...list, ...added]);
+    if (added.length === 0) return;
+    onChange((list) => (single ? added.slice(0, 1) : [...list, ...added]));
   }
 
   function removePhoto(photo: PickedPhoto) {
@@ -79,7 +84,7 @@ export function PhotoPicker({
         <input
           type="file"
           accept={PHOTO_ACCEPT}
-          multiple
+          multiple={!single}
           className="sr-only"
           onChange={(e) => {
             addPhotos(e.target.files);
@@ -91,7 +96,12 @@ export function PhotoPicker({
 
       {photos.length > 0 ? (
         <>
-          <ul className="grid grid-cols-2 gap-2.5 min-[600px]:grid-cols-3">
+          <ul
+            className={cn(
+              "grid gap-2.5",
+              single ? "grid-cols-1" : "grid-cols-2 min-[600px]:grid-cols-3",
+            )}
+          >
             {photos.map((photo, i) => (
               <li key={photo.key} className="flex min-w-0 flex-col gap-1">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

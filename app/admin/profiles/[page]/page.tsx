@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PageSettingsLink, PageStatus } from "@/components/admin/page-parts";
 import { buttonVariants } from "@/components/ui/button";
 import { db } from "@/lib/db/client";
 import { isProfilePage, PROFILE_PAGES } from "@/lib/profile-types";
@@ -33,16 +34,12 @@ export default async function AdminProfilesPage({
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
       <h1 className="text-[42px] leading-tight font-bold">{heading}</h1>
 
-      {saved || deleted ? (
-        <p role="status" className="bg-secondary rounded-2xl p-4 font-bold">
-          {saved ? "Profile saved." : "Profile deleted."}
-        </p>
-      ) : null}
-      {section && !section.published ? (
-        <p className="bg-accent text-accent-foreground rounded-2xl p-4">
-          This page is hidden from visitors.
-        </p>
-      ) : null}
+      <PageStatus
+        message={
+          saved ? "Profile saved." : deleted ? "Profile deleted." : undefined
+        }
+        section={section}
+      />
 
       <Link
         href={`/admin/profiles/${page}/new`}
@@ -90,14 +87,7 @@ export default async function AdminProfilesPage({
         </ul>
       )}
 
-      {section ? (
-        <Link
-          href={`/admin/sections/${section.id}`}
-          className="inline-flex min-h-11 items-center self-start font-bold underline underline-offset-4"
-        >
-          Change the page title or hide the page
-        </Link>
-      ) : null}
+      <PageSettingsLink section={section} />
     </div>
   );
 }

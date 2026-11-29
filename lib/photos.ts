@@ -8,8 +8,10 @@ import {
   media,
   profileMedia,
   sections,
+  wishlistItems,
 } from "./db/schema";
 import { diaryId, galleryPhoto } from "./diary";
+import { sameName, tidyName } from "./fields";
 import { ownFolder, PHOTO_TYPES, REFUSED_PHOTO } from "./photo-types";
 import {
   deleteMedia,
@@ -24,7 +26,7 @@ type Db = PhotoStore["db"];
 // Slashes are refused all the same, and "diary" is the diary's own folder.
 const albumName = z
   .string()
-  .transform((name) => name.normalize("NFC").replace(/\s+/g, " ").trim())
+  .transform(tidyName)
   .pipe(
     z
       .string()
@@ -71,6 +73,7 @@ const photoRemoval = z.object({
   uses: z.object({
     diary: z.number().int().min(0),
     profiles: z.number().int().min(0),
+    wishlist: z.number().int().min(0),
   }),
 });
 
@@ -87,18 +90,14 @@ export async function listAlbums(db: Db) {
     .sort((a, b) => a.localeCompare(b));
 }
 
-// "stardew" joins an existing "Stardew" instead of making a second album.
 async function matchAlbum(db: Db, name: string) {
   if (!name) return null;
-  const same = (await listAlbums(db)).find(
-    (album) => album.toLowerCase() === name.toLowerCase(),
-  );
-  return same ?? name;
+  return sameName(await listAlbums(db), name);
 }
 
 const newestFirst = [desc(media.createdAt), desc(media.id)];
 
-/** Every picture in the library, diary and profile pictures included. */
+/** Every picture in the library, whichever page it was uploaded for. */
 export const listPhotos = (db: Db) =>
   db
     .select()
@@ -132,7 +131,7 @@ export async function listGallery(db: Db) {
   return { section, photos };
 }
 
-/** How many diary entries and profiles show a picture. */
+/** How many diary entries, profiles and wishlist items show a picture. */
 export async function photoUses(db: Db, mediaId: string) {
   const [row] = await db
     .select({ uses: count() })
@@ -144,13 +143,16 @@ export async function photoUses(db: Db, mediaId: string) {
     profileMedia,
     eq(profileMedia.mediaId, mediaId),
   );
-  return { diary: row!.uses, profiles };
+  const wishlist = await db.$count(
+    wishlistItems,
+    eq(wishlistItems.mediaId, mediaId),
+  );
+  return { diary: row!.uses, profiles, wishlist };
 }
 
 /**
  * Checks and stores one uploaded file. `fields` come from the upload form: a
- * diary or profile picture names its folder, a gallery picture sends its
- * details.
+ * picture for one page names its folder, a gallery picture sends its details.
  */
 export async function addPhoto(
   store: PhotoStore,
@@ -209,8 +211,8 @@ export async function updatePhoto(db: Db, input: unknown): Promise<string[]> {
 }
 
 /**
- * Deletes only when the warning she saw is still right, so a picture a diary
- * entry or a profile uses never goes without her being told.
+ * Deletes only when the warning she saw is still right, so a picture that is in
+ * use never goes without her being told.
  */
 export async function deletePhoto(
   store: PhotoStore,
@@ -221,9 +223,13 @@ export async function deletePhoto(
   const { id, uses } = parsed.data;
 
   const now = await photoUses(store.db, id);
-  if (now.diary !== uses.diary || now.profiles !== uses.profiles) {
+  if (
+    now.diary !== uses.diary ||
+    now.profiles !== uses.profiles ||
+    now.wishlist !== uses.wishlist
+  ) {
     return [
-      "Your diary or profiles changed since this page was opened. Read the warning again before deleting.",
+      "Where this picture is used changed since this page was opened. Read the warning again before deleting.",
     ];
   }
   await deleteMedia(store, id);

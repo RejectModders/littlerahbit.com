@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
+// Pages with their own tile and editor, so their page records get no second tile.
+const BUILT_IN = ["pets", "about-me", "socials", "wishlist"];
+
 const BIG = "min-h-[76px] rounded-3xl text-[19px] font-bold";
 const TILE =
   "flex min-h-[84px] items-center justify-center rounded-[20px] p-3 text-center font-bold wrap-anywhere hover:shadow-lg";
@@ -44,9 +47,11 @@ export default async function AdminHomePage() {
   const tiles = [
     { href: "/admin/profiles/people", label: "Friends & Boyfriend" },
     { href: "/admin/profiles/pets", label: "Pets" },
-    // The pets tile above stands in for the pets page record.
+    { href: "/admin/wishlist", label: "Wishlist" },
+    { href: "/admin/about", label: "About Me" },
+    { href: "/admin/socials", label: "Socials" },
     ...pages
-      .filter((page) => page.slug !== "pets")
+      .filter((page) => !BUILT_IN.includes(page.slug))
       .map((page) => ({
         href: `/admin/sections/${page.id}`,
         label: page.title,

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { db } from "@/lib/db/client";
-import { ownFolder, PROFILE_FOLDER } from "@/lib/photo-types";
+import { OWN_FOLDERS, ownFolder } from "@/lib/photo-types";
 import { listPhotos } from "@/lib/photos";
 import { requireAdmin } from "@/lib/session";
 import { chip, cn } from "@/lib/utils";
@@ -24,19 +24,17 @@ export default async function AdminPhotosPage({ searchParams }: Props) {
   const all = await listPhotos(db);
 
   const folders = new Set(all.flatMap((p) => (p.folder ? [p.folder] : [])));
-  const hasDiary = folders.delete("diary");
-  const hasProfiles = folders.delete(PROFILE_FOLDER);
+  const own = Object.entries(OWN_FOLDERS).flatMap(([value, name]) =>
+    folders.delete(value) ? [{ value, label: `${name} pictures` }] : [],
+  );
   const filters = [
     { value: undefined, label: "All" },
     ...[...folders]
       .sort((a, b) => a.localeCompare(b))
       .map((name) => ({ value: name, label: name })),
-    ...(hasDiary ? [{ value: "diary", label: "Diary pictures" }] : []),
-    ...(hasProfiles
-      ? [{ value: PROFILE_FOLDER, label: "Profile pictures" }]
-      : []),
+    ...own,
   ];
-  // "All" means the gallery. Diary and profile pictures have their own buttons.
+  // "All" means the gallery. Pictures for one page have their own buttons.
   const shown = all.filter((p) =>
     album ? p.folder === album : !ownFolder(p.folder),
   );

@@ -13,15 +13,15 @@ import { z } from "zod";
 
 import type { openDatabase } from "./db/open";
 import { entries, entryMedia, media, sections } from "./db/schema";
-import { PROFILE_FOLDER } from "./photo-types";
+import { OWN_FOLDERS } from "./photo-types";
 
 type Db = ReturnType<typeof openDatabase>;
 
-// Diary and profile pictures are uploaded into their own folders and stay out
-// of the gallery, so one from a hidden or deleted entry does not show up there.
+// Pictures uploaded for one page stay out of the gallery, so one from a hidden
+// or deleted entry does not show up there.
 export const galleryPhoto = or(
   isNull(media.folder),
-  notInArray(media.folder, ["diary", PROFILE_FOLDER]),
+  notInArray(media.folder, Object.keys(OWN_FOLDERS)),
 );
 
 export const diaryId = z.string().regex(/^[\w-]{1,64}$/);

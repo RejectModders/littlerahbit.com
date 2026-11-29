@@ -1,10 +1,14 @@
 "use client";
 
+import { Plus, X } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 export const FIELD =
   "border-primary/75 bg-card rounded-[14px] px-3 text-base md:text-base";
@@ -131,5 +135,120 @@ export function ConfirmDelete({
         Keep it
       </Button>
     </div>
+  );
+}
+
+export function Field({
+  id,
+  label,
+  children,
+}: {
+  id: string;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id} className="text-base font-bold">
+        {label}
+      </Label>
+      {children}
+    </div>
+  );
+}
+
+/** A short list she can add to and take from. */
+export function Rows<T>({
+  title,
+  noun,
+  items,
+  blank,
+  onChange,
+  field,
+}: {
+  title: string;
+  noun: string;
+  items: T[];
+  blank: T;
+  onChange: (next: T[]) => void;
+  field: (item: T, set: (next: T) => void, name: string) => React.ReactNode;
+}) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 text-base font-bold">{title}</legend>
+      <div className="flex flex-col gap-3">
+        {items.map((item, i) => (
+          <div key={i} className="flex items-start gap-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              {field(
+                item,
+                (next) =>
+                  onChange(items.map((old, n) => (n === i ? next : old))),
+                `${noun} ${i + 1}`,
+              )}
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => onChange(items.filter((_, n) => n !== i))}
+              aria-label={`Remove ${noun} ${i + 1}`}
+              className="size-12 rounded-full"
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </div>
+        ))}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => onChange([...items, blank])}
+          className="border-primary/75 h-12 rounded-full text-base font-bold"
+        >
+          <Plus aria-hidden="true" />
+          Add a {noun}
+        </Button>
+      </div>
+    </fieldset>
+  );
+}
+
+/** A list of plain notes, one box each. */
+export function TextRows({
+  title,
+  noun,
+  items,
+  maxLength,
+  multiline = false,
+  onChange,
+}: {
+  title: string;
+  noun: string;
+  items: string[];
+  maxLength: number;
+  multiline?: boolean;
+  onChange: (next: string[]) => void;
+}) {
+  return (
+    <Rows
+      title={title}
+      noun={noun}
+      items={items}
+      blank=""
+      onChange={onChange}
+      field={(text, change, name) => {
+        const shared = {
+          "aria-label": name,
+          maxLength,
+          value: text,
+          onChange: (e: { target: { value: string } }) =>
+            change(e.target.value),
+        };
+        return multiline ? (
+          <Textarea {...shared} rows={3} className={`${FIELD} py-3`} />
+        ) : (
+          <Input {...shared} className={`${FIELD} h-12`} />
+        );
+      }}
+    />
   );
 }

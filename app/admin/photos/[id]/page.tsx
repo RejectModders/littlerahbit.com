@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PhotoEditForm } from "@/components/admin/photo-edit-form";
 import { db } from "@/lib/db/client";
 import { diaryId } from "@/lib/diary";
-import { ownFolder } from "@/lib/photo-types";
+import { OWN_FOLDERS, ownFolder } from "@/lib/photo-types";
 import { getPhoto, listAlbums, photoUses } from "@/lib/photos";
 import { requireAdmin } from "@/lib/session";
 
@@ -46,8 +46,8 @@ export default async function EditPhotoPage({ params }: Props) {
       />
       {folder ? (
         <p className="bg-accent text-accent-foreground rounded-2xl p-4">
-          This is a {folder === "diary" ? "diary" : "profile"} picture. It stays
-          out of your gallery.
+          This is a {OWN_FOLDERS[folder].toLowerCase()} picture. It stays out of
+          your gallery.
         </p>
       ) : null}
       <PhotoEditForm

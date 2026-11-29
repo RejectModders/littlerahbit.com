@@ -141,14 +141,14 @@ test("photo files, albums, the public gallery, editing and deleting", async () =
         [],
       );
     }
-    const uses = { diary: 2, profiles: 0 };
+    const uses = { diary: 2, profiles: 0, wishlist: 0 };
     assert.deepEqual(await photoUses(db, diaryPhoto), uses);
     // Without the right warning nothing is deleted.
     const unwarned = { id: diaryPhoto, uses: { ...uses, diary: 0 } };
     assert.equal((await deletePhoto(store, unwarned)).length, 1);
     assert.ok(await getPhoto(db, diaryPhoto));
     assert.deepEqual(await deletePhoto(store, { id: diaryPhoto, uses }), []);
-    const unused = { diary: 0, profiles: 0 };
+    const unused = { diary: 0, profiles: 0, wishlist: 0 };
     for (const id of ["one", "two"]) {
       assert.deepEqual(await deletePhoto(store, { id, uses: unused }), []);
     }

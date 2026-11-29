@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # New advisories appear without a commit, so audit once a week too.
+  schedule:
+    - cron: "41 5 * * 1"
 
 permissions:
   contents: read
@@ -21,7 +24,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Install
+        shell: bash
+        run: pnpm install --frozen-lockfile 2>&1 | tee "$RUNNER_TEMP/install.log"
+      # A frozen install resolves nothing, so the lockfile is searched as well.
+      - name: Audit and deprecation check
+        run: |
+          pnpm audit
+          if grep -inE "deprecated" "$RUNNER_TEMP/install.log"; then exit 1; fi
+          if grep -nE "^ +deprecated:" pnpm-lock.yaml; then exit 1; fi
       - name: Lint
         run: pnpm lint
       - name: Typecheck

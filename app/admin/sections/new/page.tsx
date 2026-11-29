@@ -2,9 +2,11 @@ import { createSection } from "@/app/_actions/sections";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { requireAdmin } from "@/lib/session";
 import Link from "next/link";
 
-export default function NewSectionPage() {
+export default async function NewSectionPage() {
+  await requireAdmin();
   return (
     <div className="mx-auto w-full max-w-2xl space-y-10 pt-2">
       <div>

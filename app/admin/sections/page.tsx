@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db/client";
 import { entries, sections } from "@/lib/db/schema";
+import { requireAdmin } from "@/lib/session";
 import { desc, eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ function timeAgo(d: Date | null) {
 }
 
 export default async function AdminSectionsPage() {
+  await requireAdmin();
   const list = await db
     .select({
       id: sections.id,

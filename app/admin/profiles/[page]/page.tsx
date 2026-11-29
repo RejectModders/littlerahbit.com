@@ -12,7 +12,11 @@ import {
 import { EmptyNote } from "@/components/site/empty-note";
 import { db } from "@/lib/db/client";
 import { isProfilePage, PROFILE_PAGES } from "@/lib/profile-types";
-import { findProfileSection, listProfiles } from "@/lib/profiles";
+import {
+  ensurePeoplePage,
+  findProfileSection,
+  listProfiles,
+} from "@/lib/profiles";
 import { requireAdmin } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +35,7 @@ export default async function AdminProfilesPage({
   if (!isProfilePage(page)) notFound();
   const { saved, deleted } = await searchParams;
   const { kind, heading } = PROFILE_PAGES[page];
+  if (kind === "person") await ensurePeoplePage(db);
   const [section, list] = await Promise.all([
     findProfileSection(db, kind),
     listProfiles(db, kind),

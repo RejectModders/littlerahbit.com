@@ -1,82 +1,8 @@
-# littlerahbit.com
+# Running the site
 
-> A soft, hand-illustrated personal gallery site: a diary, pets, photos and pieces of Amanda's life. Built with Next.js, shadcn/ui, and a love for lavender.
-
-✨ **Made with love by [RejectModders](https://rejectmodders.dev)** ✨
-
----
-
-## Features
-
-- 🖼️ **Game photos**: albums, a grid that keeps proportions, captions and descriptions.
-- ✍️ **Diary and custom pages**: write entries, or make new pages with words and pictures. Their addresses come from the page name.
-- 🐴 **Hand-coded SVG flowers & horses** — recolor via CSS variables, no asset licensing.
-- 🌸 **Lavender → baby pink** gradient theme with full light/dark mode.
-- 📱 **Mobile-first**: gentle motion, accessible nav, thumb-reach admin menu.
-- 🔐 **Single-admin panel**: phone-first editing for every page, comfortable on a computer too.
-- ♿ **WCAG 2.2 AA** defaults, `prefers-reduced-motion` respected.
-- 🚀 **MIT licensed**, self-host anywhere with Node 22+.
-
-## Tech stack
-
-- [Next.js 16](https://nextjs.org) (App Router, Turbopack, Server Actions)
-- [TypeScript 5](https://www.typescriptlang.org) (strict)
-- [Tailwind CSS 4](https://tailwindcss.com) (CSS-first config)
-- [shadcn/ui](https://ui.shadcn.com) (base-nova preset) on [Base UI](https://base-ui.com)
-- [Auth.js v5](https://authjs.dev) (Credentials provider, JWT sessions)
-- [Drizzle ORM](https://orm.drizzle.team) + [SQLite](https://sqlite.org) via [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)
-- Native CSS animations
-- [next-themes](https://github.com/pacocoursey/next-themes), [lucide-react](https://lucide.dev)
-- [sharp](https://sharp.pixelplumbing.com/) for the upload pipeline
-
-## Quick start
-
-### 1. Install
-
-```bash
-pnpm install
-```
-
-> Requires **Node.js 22+** and **pnpm 10+**.
-
-### 2. Configure
-
-```bash
-cp .env.example .env.local
-```
-
-Edit `.env.local`:
-
-```env
-AUTH_SECRET="<run-openssl-rand-base64-32-to-generate>"
-ADMIN_PASSWORD="<a password of 12 characters or more>"
-```
-
-> The database is a single SQLite file, `data/littlerahbit.db` by default. No
-> database server is needed. Set `DATABASE_PATH` to store it somewhere else.
-
-### 3. Migrate and seed
-
-```bash
-pnpm db:generate    # only if you changed lib/db/schema.ts
-pnpm db:migrate
-pnpm db:seed
-```
-
-`db:seed` creates the admin account from `ADMIN_PASSWORD` and the default
-sections. There is one account, and signing in asks only for its password.
-Change it from `/admin/settings` after first login.
-
-### 4. Run
-
-```bash
-pnpm dev
-```
-
-Visit:
-
-- `http://localhost:3000` — the public site
-- `http://localhost:3000/admin/login` — the admin panel
+How to put littlerahbit.com on a server, and how the code is laid out. For what
+it is and how to run it on your own computer, see the
+[main README](../README.md).
 
 ## Deployment
 
@@ -115,17 +41,20 @@ database unchanged. To force a new install and build, for example if
 Startup variables are defined by the egg, so ask the panel admin to add these. Do
 not put a `.env` file with secrets on the server.
 
-| Variable                          | When        | Value                                                                 |
-| --------------------------------- | ----------- | --------------------------------------------------------------------- |
-| `AUTH_SECRET`                     | always      | Secret. From `openssl rand -base64 32`. A new one signs everyone out. |
-| `NEXT_PUBLIC_SITE_URL`            | always      | The public address, such as `https://littlerahbit.com`                |
-| `COREPACK_ENABLE_DOWNLOAD_PROMPT` | always      | `0`, so pnpm downloads without asking                                 |
-| `ADMIN_PASSWORD`                  | first start | Secret. 12 characters or more.                                        |
-| `NEXT_PUBLIC_SITE_NAME`           | optional    | Default `littlerahbit.com`                                            |
-| `DATABASE_PATH`                   | optional    | Default `data/littlerahbit.db`                                        |
-| `MAX_UPLOAD_BYTES`                | optional    | Default `15728640` (15 MB)                                            |
+| Variable                          | When        | Value                                                          |
+| --------------------------------- | ----------- | -------------------------------------------------------------- |
+| `AUTH_SECRET`                     | always      | Secret, 32 characters or more. From `openssl rand -base64 32`. |
+| `NEXT_PUBLIC_SITE_URL`            | always      | The public address, such as `https://littlerahbit.com`         |
+| `COREPACK_ENABLE_DOWNLOAD_PROMPT` | always      | `0`, so pnpm downloads without asking                          |
+| `ADMIN_PASSWORD`                  | first start | Secret. 12 characters or more.                                 |
+| `NEXT_PUBLIC_SITE_NAME`           | optional    | Default `littlerahbit.com`                                     |
+| `DATABASE_PATH`                   | optional    | Default `data/littlerahbit.db`                                 |
+| `MAX_UPLOAD_BYTES`                | optional    | Default `15728640` (15 MB)                                     |
 
 The panel sets `SERVER_PORT`. A changed variable applies at the next start.
+
+The site does not start while `AUTH_SECRET` is missing, shorter than 32
+characters or still the example value. Changing it signs everyone out.
 
 ### First run
 
@@ -195,6 +124,9 @@ private address for the allocation or a firewall rule, then check from another
 computer that `http://<server address>:<port>` does not answer. Ports published
 by Docker can get past `ufw` rules.
 
+Behind Cloudflare, the proxy must set `X-Forwarded-For` to the real visitor
+address (`CF-Connecting-IP`), because the sign-in limit reads its last entry.
+
 The proxy must pass `Host`, `X-Forwarded-Proto` and `X-Forwarded-For`. Without
 them forms can fail, the sign-in cookie is not marked `Secure` and every visitor
 shares one sign-in limit. Caddy passes them by default:
@@ -238,26 +170,26 @@ These depend on the panel and have not been checked on a real one.
 littlerahbit.com/
 ├── app/
 │   ├── (public)/         # visitor pages, including [slug] for custom ones
-│   ├── admin/            # authenticated admin (Start, Photos, Diary, Pages, Settings)
+│   ├── admin/            # the signed-in screens
 │   ├── api/
 │   │   ├── auth/         # Auth.js + password change
 │   │   └── upload/       # image upload (magic-byte validated)
 │   ├── sitemap.ts, robots.ts
 │   └── globals.css       # design tokens (light + dark)
-├── auth.ts               # Auth.js v5 config
 ├── components/
 │   ├── ui/               # shadcn primitives
-│   ├── site/             # header, footer, flowers, horses, lightbox
+│   ├── site/             # header, footer, flowers, picture viewer
 │   └── admin/            # navigation, forms, picture picker
 ├── lib/
 │   ├── db/               # Drizzle schema, client, migrations, seed
+│   ├── auth.ts           # Auth.js v5 settings
 │   ├── photos.ts         # albums, gallery list, editing and deleting
 │   └── uploads.ts        # keeps the original, writes WebP in 4 sizes
 ├── drizzle/              # generated SQL migrations
 ├── data/                 # SQLite database and original pictures (gitignored)
 ├── public/uploads/       # user-uploaded images (gitignored)
-├── LICENSE (MIT)
-└── README.md (you are here)
+├── instrumentation.ts    # refuses to start with a weak AUTH_SECRET
+└── proxy.ts              # sends signed-out visitors to the sign-in page
 ```
 
 ## Scripts
@@ -277,11 +209,3 @@ littlerahbit.com/
 | `pnpm db:studio`     | Open Drizzle Studio                                |
 | `pnpm db:seed`       | Create admin + default sections                    |
 | `pnpm hash-password` | Print a bcrypt hash for a password (for env seeds) |
-
-## License
-
-[MIT](./LICENSE) — use, fork, learn, and remix freely.
-
-## Credits
-
-Built by [RejectModders](https://rejectmodders.dev) for Amanda.

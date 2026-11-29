@@ -62,7 +62,7 @@ export async function ProfileList({ kind }: { kind: ProfileKind }) {
                     viewerPhoto(media, `picture ${n + 1} of ${profile.name}`),
                   )}
                 />
-                <h2 className="text-[46px] leading-none font-bold">
+                <h2 className="text-[46px] leading-[1.1] font-bold">
                   {profile.name}
                 </h2>
                 {profile.relation ? (

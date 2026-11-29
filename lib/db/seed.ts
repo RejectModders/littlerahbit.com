@@ -6,6 +6,7 @@ import { db } from "./client";
 import { sections, siteConfig, users } from "./schema";
 import { ensureDiary } from "../diary";
 import { findAdmin } from "../password";
+import { ensurePeoplePage } from "../profiles";
 
 async function main() {
   const admin = await findAdmin(db);
@@ -105,6 +106,7 @@ async function main() {
 
   await ensureDiary(db);
   console.log("  ✔ diary section ready");
+  await ensurePeoplePage(db);
 
   // Last, so a seed that stops halfway runs again with --first-run.
   if (!admin) {

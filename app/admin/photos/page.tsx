@@ -116,7 +116,7 @@ export default async function AdminPhotosPage({ searchParams }: Props) {
                   loading="lazy"
                   className="bg-secondary h-40 w-full rounded-2xl object-contain"
                 />
-                <span className="font-script text-heading line-clamp-2 text-2xl leading-tight font-bold wrap-anywhere">
+                <span className="font-script text-heading script-room line-clamp-2 text-2xl leading-tight font-bold wrap-anywhere">
                   {photo.caption || photo.altText || "no caption yet"}
                 </span>
               </Link>

@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import type { openDatabase } from "./db/open";
-import { profileMedia, profiles } from "./db/schema";
+import { profileMedia, profiles, sections } from "./db/schema";
 import { diaryId } from "./diary";
 import {
   allInFolder,
@@ -14,7 +14,7 @@ import {
 } from "./fields";
 import { findPage } from "./pages";
 import { PROFILE_FOLDER } from "./photo-types";
-import { RELATIONS, type ProfileKind } from "./profile-types";
+import { profilePageOf, RELATIONS, type ProfileKind } from "./profile-types";
 
 type Db = ReturnType<typeof openDatabase>;
 
@@ -63,9 +63,21 @@ export const getProfile = (db: Db, kind: ProfileKind, id: string) =>
     with: withPictures,
   });
 
-/** The page record that names or hides the pets page. People have none. */
-export const findProfileSection = async (db: Db, kind: ProfileKind) =>
-  kind === "pet" ? findPage(db, "pets") : undefined;
+/** The page record that names or hides a profile page, if there is one. */
+export const findProfileSection = (db: Db, kind: ProfileKind) =>
+  findPage(db, profilePageOf(kind));
+
+/** Sites set up before the people page had a switch get its record here. */
+export const ensurePeoplePage = (db: Db) =>
+  db
+    .insert(sections)
+    .values({
+      slug: "people",
+      title: "friends & boyfriend",
+      kind: "relationship",
+      sortOrder: 5,
+    })
+    .onConflictDoNothing();
 
 /** What visitors may see, or null while the page is hidden. */
 export async function listPublicProfiles(db: Db, kind: ProfileKind) {

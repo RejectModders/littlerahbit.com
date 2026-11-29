@@ -81,10 +81,13 @@ export const listPageEntries = (db: Db, page: { id: string; slug: string }) =>
     },
   });
 
-const place = z.coerce
-  .number("use a whole number for the place in the list.")
-  .int("use a whole number for the place in the list.")
-  .optional();
+const NOT_A_PLACE = "use a whole number for the place in the list.";
+
+// An emptied box keeps the place it had, rather than counting as zero.
+const place = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.coerce.number(NOT_A_PLACE).int(NOT_A_PLACE).optional(),
+);
 
 const pageInput = z.object({
   id: diaryId,
@@ -193,8 +196,17 @@ export async function savePageEntry(db: Db, input: unknown): Promise<string[]> {
   if (existing && existing.sectionId !== sectionId) {
     return ["that belongs to another page."];
   }
-  // Only page pictures, so a diary picture can never surface here.
-  if (!(await allInFolder(db, mediaIds, PAGE_FOLDER))) {
+  // Older parts can hold gallery pictures, which stay editable. Anything newly
+  // added must be a page picture, so a diary picture can never surface here.
+  const attached = existing
+    ? await db.query.entryMedia.findMany({
+        where: eq(entryMedia.entryId, id),
+      })
+    : [];
+  const added = mediaIds.filter(
+    (mediaId) => !attached.some((row) => row.mediaId === mediaId),
+  );
+  if (!(await allInFolder(db, added, PAGE_FOLDER))) {
     return [MISSING_PICTURE];
   }
 

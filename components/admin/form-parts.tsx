@@ -37,7 +37,10 @@ export async function uploadPhoto(file: File, fields: Record<string, string>) {
       ? "you have been signed out."
       : res.status === 429
         ? text
-        : (reply.error ?? `upload failed (${res.status}).`);
+        : (reply.error ??
+          (res.status === 413
+            ? "file too large."
+            : `upload failed (${res.status}).`));
   throw new UploadError(`${file.name} was not added. ${reason}`);
 }
 
@@ -275,7 +278,7 @@ export function Rows<T>({
             className={cn(
               "grid grid-cols-1 gap-3",
               wide &&
-                "min-[1100px]:grid-cols-2 min-[1100px]:*:last:odd:col-span-2",
+                "min-[1100px]:grid-cols-2 min-[1100px]:*:last:odd:col-span-2 min-[1100px]:*:not-first:last:odd:w-[calc(50%-6px)] min-[1100px]:*:not-first:last:odd:justify-self-center",
             )}
           >
             {items.map((item, i) => (

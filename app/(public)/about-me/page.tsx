@@ -10,7 +10,11 @@ import { cn } from "@/lib/utils";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "about me" };
+export const metadata: Metadata = {
+  title: "about me",
+  description: "amanda's hobbies, favourite games, music and random facts.",
+  alternates: { canonical: "/about-me" },
+};
 
 export const dynamic = "force-dynamic";
 

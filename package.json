@@ -1,7 +1,7 @@
 {
   "name": "littlerahbit.com",
-  "version": "0.1.0",
-  "description": "A soft, hand-illustrated personal gallery site for Amanda — built with Next.js, shadcn/ui, and a love for lavender.",
+  "version": "1.0.0",
+  "description": "A soft, hand-illustrated personal gallery site for Amanda, built with Next.js, shadcn/ui and a love for lavender.",
   "private": true,
   "license": "MIT",
   "engines": {

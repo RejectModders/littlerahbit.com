@@ -185,7 +185,16 @@
   }
 }
 
-/* Subtle paper-grain texture overlay — used on cards & section heroes */
+/*
+ * For handwriting inside anything that clips, such as a line clamp. Caveat's
+ * slanted letters and tails reach about a quarter of an em past their box.
+ */
+@utility script-room {
+  margin-inline: -0.25em;
+  padding-inline: 0.25em;
+}
+
+/* Subtle paper-grain texture overlay, used on cards and section heroes */
 .bg-paper {
   background-color: var(--background);
   background-image: radial-gradient(

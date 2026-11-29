@@ -6,7 +6,7 @@ import { PageFrame } from "@/components/site/page-frame";
 import { listPageEntries, publicCustomPage } from "@/lib/custom-pages";
 import { db } from "@/lib/db/client";
 import { viewerPhoto } from "@/lib/photo-types";
-import { formatDay } from "@/lib/utils";
+import { formatDay, siteName } from "@/lib/utils";
 
 import type { Metadata } from "next";
 
@@ -16,7 +16,16 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await publicCustomPage(db, (await params).slug);
-  return page ? { title: page.title } : {};
+  if (!page) return {};
+  return {
+    title: page.title,
+    description: (
+      page.subtitle ||
+      page.description ||
+      `${page.title}, a page on ${siteName}.`
+    ).slice(0, 160),
+    alternates: { canonical: `/${page.slug}` },
+  };
 }
 
 /** A page she made herself. Built-in pages have their own routes. */

@@ -9,6 +9,20 @@ type Db = ReturnType<typeof openDatabase>;
 export const findPage = (db: Db, slug: string) =>
   db.query.sections.findFirst({ where: eq(sections.slug, slug) });
 
+const MENU_SLUGS = ["people", "pets", "about-me", "socials", "wishlist"];
+
+/** The menu addresses of the pages she has hidden, so nothing links to them. */
+export async function hiddenPaths(db: Db): Promise<string[]> {
+  const rows = await db.query.sections.findMany({
+    where: eq(sections.published, false),
+  });
+  return rows.flatMap(({ kind, slug }) => {
+    if (kind === "diary") return ["/diary"];
+    if (kind === "gallery") return ["/gallery"];
+    return MENU_SLUGS.includes(slug) ? [`/${slug}`] : [];
+  });
+}
+
 /** Null while the page is hidden from visitors. */
 export async function publicPage(db: Db, slug: string) {
   const section = await findPage(db, slug);

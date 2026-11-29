@@ -13,6 +13,12 @@ export const PHOTO_ACCEPT = Object.keys(PHOTO_TYPES).join(",");
 export const REFUSED_PHOTO =
   "that file type is not supported. use a jpeg, png, webp, gif or avif picture.";
 
+/** The largest upload in bytes, from MAX_UPLOAD_BYTES when it makes sense. */
+export function uploadLimit(setting: string | undefined) {
+  const bytes = Number(setting);
+  return Number.isFinite(bytes) && bytes > 0 ? bytes : 15 * 1024 * 1024;
+}
+
 // Album names cannot contain a slash, so no album can ever be these folders.
 export const PROFILE_FOLDER = "/profiles";
 export const WISHLIST_FOLDER = "/wishlist";

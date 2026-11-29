@@ -13,7 +13,7 @@ import { openDatabase } from "./db/open";
 import { sections } from "./db/schema";
 import { webLink } from "./fields";
 import { publicPage, writeConfig } from "./pages";
-import { PROFILE_FOLDER, WISHLIST_FOLDER } from "./photo-types";
+import { PROFILE_FOLDER, uploadLimit, WISHLIST_FOLDER } from "./photo-types";
 import { addPhoto, deletePhoto, listGallery, photoUses } from "./photos";
 import { listSocials, saveSocials } from "./socials";
 import {
@@ -23,6 +23,13 @@ import {
   listWishes,
   saveWish,
 } from "./wishlist";
+
+test("an upload limit that makes no sense falls back to 15 mb", () => {
+  for (const setting of [undefined, "", "0", "-1", "15mb", "Infinity"]) {
+    assert.equal(uploadLimit(setting), 15 * 1024 * 1024, String(setting));
+  }
+  assert.equal(uploadLimit("1024"), 1024);
+});
 
 test("about me, social links, the wishlist and hidden pages", async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "littlerahbit-pages-"));

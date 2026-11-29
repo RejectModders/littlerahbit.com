@@ -10,6 +10,7 @@ import sharp from "sharp";
 
 import { openDatabase } from "./db/open";
 import { media, profileMedia, sections } from "./db/schema";
+import { hiddenPaths } from "./pages";
 import { PROFILE_FOLDER } from "./photo-types";
 import {
   addPhoto,
@@ -22,6 +23,7 @@ import {
 } from "./photos";
 import {
   deleteProfile,
+  ensurePeoplePage,
   getProfile,
   listPublicProfiles,
   saveProfile,
@@ -110,6 +112,17 @@ test("profiles, their pictures, validation, hiding and deletion", async () => {
       .where(eq(sections.slug, "pets"));
     assert.equal(await listPublicProfiles(db, "pet"), null);
     assert.deepEqual((await listPublicProfiles(db, "person"))!.list, []);
+    assert.deepEqual(await hiddenPaths(db), ["/pets"]);
+    // The people page gets one record, however often it is asked for.
+    await ensurePeoplePage(db);
+    await ensurePeoplePage(db);
+    assert.ok(await listPublicProfiles(db, "person"));
+    await db
+      .update(sections)
+      .set({ published: false })
+      .where(eq(sections.slug, "people"));
+    assert.equal(await listPublicProfiles(db, "person"), null);
+    assert.deepEqual((await hiddenPaths(db)).sort(), ["/people", "/pets"]);
 
     const uses = { diary: 0, pages: 0, profiles: 1, wishlist: 0 };
     assert.deepEqual(await photoUses(db, first), uses);

@@ -1,0 +1,2 @@
+# The panel runs these with sh, which fails on CRLF.
+*.sh text eol=lf

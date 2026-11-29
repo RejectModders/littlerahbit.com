@@ -13,7 +13,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "start:panel": "corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm build && corepack pnpm prune --prod --ignore-scripts && corepack pnpm db:migrate && corepack pnpm db:seed --first-run && next start -H 0.0.0.0 -p $SERVER_PORT",
+    "start:panel": "sh scripts/start-panel.sh",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",

@@ -81,10 +81,9 @@ Visit:
 
 ## Deployment
 
-For a Pterodactyl panel with a generic Node.js egg. It needs Node.js 22 or
-newer, a disk that survives restarts, and a reverse proxy with HTTPS in front.
-Run one instance of the app per database file, on a local disk, not a network
-share.
+For a Pterodactyl panel with a generic Node.js egg. It needs Node.js 22 or 24, a
+disk that survives restarts, and a reverse proxy with HTTPS in front. Run one
+instance of the app per database file, on a local disk, not a network share.
 
 ### Startup command
 
@@ -92,28 +91,30 @@ share.
 corepack pnpm start:panel
 ```
 
-`corepack` ships with Node.js 22 and 24 and runs the pnpm version named in
-`package.json`. It downloads pnpm into the home folder, so it needs no root and
-no global install. Do not run `corepack enable`, which writes into the Node.js
-folder.
+`corepack` ships with Node.js 22 and 24 (it is gone from 25) and runs the pnpm
+version named in `package.json`. It downloads pnpm into the home folder, so it
+needs no root and no global install. Do not run `corepack enable`, which writes
+into the Node.js folder.
 
-Every start runs these steps in order:
+The command runs `scripts/start-panel.sh`, which does this in order:
 
-1. Install all packages from the lockfile (the build needs the dev packages).
-2. Build the site.
-3. Remove the dev packages.
-4. Apply database migrations.
-5. Create the admin sign-in and default pages, only while there is no account.
-6. Start on `0.0.0.0` and the port in `SERVER_PORT`.
+1. Only if the code or a `NEXT_PUBLIC_` value changed since the last good build:
+   install all packages from the lockfile, build the site, then remove the dev
+   packages.
+2. Apply database migrations.
+3. Create the admin sign-in and default pages, only while there is no account.
+4. Start on `0.0.0.0` and the port in `SERVER_PORT`.
 
-If a step fails, the later ones do not run: the site stays offline and the error
-is the last thing in the console. Fix it and start again. A failed migration
-leaves the database unchanged. The site is also offline while steps 1 to 5 run.
+A build takes a few minutes, and the site is offline while it runs. If a step
+fails, the later ones do not run: the site stays offline and the error is the
+last thing in the console. Fix it and start again. A failed migration leaves the
+database unchanged. To force a new install and build, for example if
+`node_modules` was removed, delete `.next/source-stamp`.
 
 ### Variables
 
-Add these as startup variables in the panel. Do not put a `.env` file with
-secrets on the server.
+Startup variables are defined by the egg, so ask the panel admin to add these. Do
+not put a `.env` file with secrets on the server.
 
 | Variable                          | When        | Value                                                                 |
 | --------------------------------- | ----------- | --------------------------------------------------------------------- |
@@ -138,22 +139,26 @@ The panel sets `SERVER_PORT`. A changed variable applies at the next start.
    takes the longest.
 5. Sign in at `/admin/login` and change the password under Settings. This signs
    out every device, including the one you are using.
-6. Delete the `ADMIN_PASSWORD` variable.
+6. Clear the `ADMIN_PASSWORD` value.
+
+Keep the password safe: there is no way to reset a forgotten password today.
+Sign-in allows 10 tries per address and 100 in total every 15 minutes. These
+counts are kept in memory and reset on restart.
 
 ### Updating
 
 1. Stop the server.
 2. Make a backup (see below).
 3. Get the new code: `git switch main && git pull --ff-only` if you have a shell
-   in the server's folder. Otherwise upload the new files over the old ones.
-   Keep `data/` and `public/uploads/` as they are.
+   in the server's folder. Otherwise delete `app/`, `components/` and `lib/`,
+   then upload the new files. Keep `data/` and `public/uploads/` as they are.
 4. Start the server and watch the console until `Ready in`.
 
 ### Rolling back
 
 1. Stop the server.
-2. Put the earlier version back: `git switch --detach <commit>`, or upload its
-   files.
+2. Put the earlier version back: `git switch --detach <commit>`, or delete
+   `app/`, `components/` and `lib/` and upload its files.
 3. If the newer version added files in `drizzle/`, restore the backup made
    before the update. This loses changes made on the site since then.
 4. Start the server.
@@ -218,7 +223,7 @@ location / {
 These depend on the panel and have not been checked on a real one.
 
 1. The egg runs the startup command above as written, in the server's folder.
-2. Its image has Node.js 22 or newer with `corepack`, on x64 or arm64 Linux.
+2. Its image has Node.js 22 or 24 with `corepack`, on x64 or arm64 Linux.
 3. Who can add startup variables, who can read them, and that their length
    limits fit the secrets.
 4. The server has enough memory and disk to build the site.
@@ -264,7 +269,7 @@ littlerahbit.com/
 | `pnpm dev`           | Start the dev server with Turbopack                |
 | `pnpm build`         | Production build                                   |
 | `pnpm start`         | Start the production server                        |
-| `pnpm start:panel`   | Install, build, migrate and start on the panel     |
+| `pnpm start:panel`   | Panel startup: build if changed, migrate, start    |
 | `pnpm lint`          | Run ESLint                                         |
 | `pnpm typecheck`     | Run `tsc --noEmit`                                 |
 | `pnpm test`          | Run the tests                                      |

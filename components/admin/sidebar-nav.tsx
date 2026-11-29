@@ -22,11 +22,7 @@ const NAV: { href: string; label: string; exact?: boolean }[] = [
   { href: "/admin/settings", label: "settings" },
 ];
 
-export function SidebarNav({
-  user,
-}: {
-  user: { email: string; name: string };
-}) {
+export function SidebarNav({ user }: { user: { name: string } }) {
   const pathname = usePathname();
   return (
     <>
@@ -89,7 +85,6 @@ export function SidebarNav({
 
         <div className="p-4">
           <p className="text-foreground/85 truncate text-sm">{user.name}</p>
-          <p className="text-muted-foreground truncate text-xs">{user.email}</p>
           <form action={signOutAction} className="mt-3">
             <Button
               variant="ghost"

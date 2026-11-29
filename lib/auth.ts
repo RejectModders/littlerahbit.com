@@ -1,20 +1,15 @@
 import NextAuth, { type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/lib/db/client";
-import { users } from "@/lib/db/schema";
-import { sessionIsCurrent } from "@/lib/password";
+import { checkAdminPassword, sessionIsCurrent } from "@/lib/password";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
 const SIGN_IN_WINDOW_MS = 15 * 60_000;
 const allowAddress = createRateLimiter(10, SIGN_IN_WINDOW_MS);
-const allowEmail = createRateLimiter(30, SIGN_IN_WINDOW_MS);
-
-// Compared against when the email is unknown, so both cases take the same time.
-let decoyHash: Promise<string> | undefined;
+// Bounds guessing spread over many addresses, high enough to be hard to use up.
+const allowOverall = createRateLimiter(100, SIGN_IN_WINDOW_MS);
 
 declare module "next-auth" {
   interface Session extends DefaultSession {
@@ -38,7 +33,6 @@ declare module "@auth/core/jwt" {
 }
 
 const credentialsSchema = z.object({
-  email: z.string().email(),
   password: z.string().min(1),
 });
 
@@ -51,7 +45,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       credentials: {
-        email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
       authorize: async (raw, request) => {
@@ -60,25 +53,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = credentialsSchema.safeParse(raw);
         if (!parsed.success) return null;
 
-        const email = parsed.data.email.toLowerCase();
-        if (!allowEmail(email)) return null;
+        if (!allowOverall("all")) return null;
 
-        const found = await db.query.users.findFirst({
-          where: eq(users.email, email),
-        });
-        const ok = await bcrypt.compare(
-          parsed.data.password,
-          found?.passwordHash ??
-            (await (decoyHash ??= bcrypt.hash(crypto.randomUUID(), 12))),
-        );
-        if (!ok || !found?.passwordHash) return null;
+        const admin = await checkAdminPassword(db, parsed.data.password);
+        if (!admin) return null;
 
         return {
-          id: found.id,
-          email: found.email,
-          name: found.name,
-          role: found.role,
-          passwordVersion: found.passwordVersion,
+          id: admin.id,
+          name: admin.name,
+          role: admin.role,
+          passwordVersion: admin.passwordVersion,
         };
       },
     }),

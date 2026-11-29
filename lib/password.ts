@@ -1,10 +1,31 @@
-import { hash } from "bcryptjs";
-import { eq, sql } from "drizzle-orm";
+import { compare, hash } from "bcryptjs";
+import { asc, eq, sql } from "drizzle-orm";
 
 import type { openDatabase } from "./db/open";
 import { users } from "./db/schema";
 
 type Db = ReturnType<typeof openDatabase>;
+
+/** The site has one account: the oldest admin. */
+export const findAdmin = (db: Db) =>
+  db.query.users.findFirst({
+    where: eq(users.role, "admin"),
+    orderBy: asc(users.createdAt),
+  });
+
+// Compared against when there is no account, so both cases take the same time.
+let decoyHash: Promise<string> | undefined;
+
+/** The admin account if this is its password, otherwise null. */
+export async function checkAdminPassword(db: Db, password: string) {
+  const admin = await findAdmin(db);
+  const ok = await compare(
+    password,
+    admin?.passwordHash ??
+      (await (decoyHash ??= hash(crypto.randomUUID(), 12))),
+  );
+  return ok && admin?.passwordHash ? admin : null;
+}
 
 export async function changePassword(db: Db, userId: string, password: string) {
   await db

@@ -16,7 +16,6 @@ export function LoginForm() {
   const params = useSearchParams();
   const callbackUrl = safeRedirectPath(params.get("callbackUrl"));
 
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -26,14 +25,11 @@ export function LoginForm() {
     setError(null);
     startTransition(async () => {
       const res = await signIn("credentials", {
-        email,
         password,
         redirect: false,
       });
       if (res?.error) {
-        setError(
-          "Invalid email or password. After many tries, wait 15 minutes.",
-        );
+        setError("Wrong password. After many tries, wait 15 minutes.");
         return;
       }
       router.push(callbackUrl);
@@ -48,22 +44,6 @@ export function LoginForm() {
           Password changed. Sign in with your new password.
         </p>
       ) : null}
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="email" className="text-sm font-medium">
-          email
-        </Label>
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          placeholder="you@example.com"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="bg-background/60"
-        />
-      </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="password" className="text-sm font-medium">
           password

@@ -12,12 +12,7 @@ export default async function AdminLayout({
 
   return (
     <div className="bg-muted/20 flex min-h-screen flex-col md:flex-row">
-      <SidebarNav
-        user={{
-          email: session?.user?.email ?? "",
-          name: session?.user?.name ?? "Admin",
-        }}
-      />
+      <SidebarNav user={{ name: session?.user?.name ?? "Admin" }} />
       <main className="min-w-0 flex-1 px-4 pt-4 pb-16 sm:px-10 sm:pt-10">
         <div className="mx-auto w-full max-w-5xl">{children}</div>
       </main>

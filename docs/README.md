@@ -50,7 +50,6 @@ Edit `.env.local`:
 
 ```env
 AUTH_SECRET="<run-openssl-rand-base64-32-to-generate>"
-ADMIN_EMAIL="you@example.com"
 ADMIN_PASSWORD="<a password of 12 characters or more>"
 ```
 
@@ -65,9 +64,9 @@ pnpm db:migrate
 pnpm db:seed
 ```
 
-`db:seed` creates the admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and the
-six default sections. Change the password from `/admin/settings` after first
-login.
+`db:seed` creates the admin account from `ADMIN_PASSWORD` and the default
+sections. There is one account, and signing in asks only for its password.
+Change it from `/admin/settings` after first login.
 
 ### 4. Run
 
@@ -121,7 +120,6 @@ secrets on the server.
 | `AUTH_SECRET`                     | always      | Secret. From `openssl rand -base64 32`. A new one signs everyone out. |
 | `NEXT_PUBLIC_SITE_URL`            | always      | The public address, such as `https://littlerahbit.com`                |
 | `COREPACK_ENABLE_DOWNLOAD_PROMPT` | always      | `0`, so pnpm downloads without asking                                 |
-| `ADMIN_EMAIL`                     | first start | The sign-in email                                                     |
 | `ADMIN_PASSWORD`                  | first start | Secret. 12 characters or more.                                        |
 | `NEXT_PUBLIC_SITE_NAME`           | optional    | Default `littlerahbit.com`                                            |
 | `DATABASE_PATH`                   | optional    | Default `data/littlerahbit.db`                                        |

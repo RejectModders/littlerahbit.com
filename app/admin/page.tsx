@@ -41,10 +41,17 @@ export default async function AdminHomePage() {
       .limit(3),
   ]);
 
-  const tiles = pages.map((page) => ({
-    href: `/admin/sections/${page.id}`,
-    label: page.title,
-  }));
+  const tiles = [
+    { href: "/admin/profiles/people", label: "Friends & Boyfriend" },
+    { href: "/admin/profiles/pets", label: "Pets" },
+    // The pets tile above stands in for the pets page record.
+    ...pages
+      .filter((page) => page.slug !== "pets")
+      .map((page) => ({
+        href: `/admin/sections/${page.id}`,
+        label: page.title,
+      })),
+  ];
   // Keeps the two-column grid even.
   if (tiles.length % 2 === 1) {
     tiles.push({ href: "/admin/sections/new", label: "New page" });

@@ -14,6 +14,8 @@ const NAV: { href: string; label: string; exact?: boolean }[] = [
   { href: "/admin/diary", label: "diary" },
   { href: "/admin/sections", label: "pages" },
   { href: "/admin/photos", label: "photos" },
+  { href: "/admin/profiles/people", label: "people" },
+  { href: "/admin/profiles/pets", label: "pets" },
   { href: "/admin/settings", label: "settings" },
 ];
 

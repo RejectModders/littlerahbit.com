@@ -71,11 +71,14 @@ export function AddLink({
   );
 }
 
-/** One column, or two where there is room, with a lone last row filling its line. */
+/**
+ * One column, or two where there is room. An odd card left at the end sits in
+ * the middle, and a single card fills the line.
+ */
 export function CardList({ children }: { children: React.ReactNode }) {
   return (
     <div className="@container">
-      <ul className="grid grid-cols-1 gap-3 *:min-w-0 @2xl:grid-cols-2 @2xl:*:last:odd:col-span-2">
+      <ul className="grid grid-cols-1 gap-3 *:min-w-0 @2xl:grid-cols-2 @2xl:*:last:odd:col-span-2 @2xl:*:not-first:last:odd:w-[calc(50%-6px)] @2xl:*:not-first:last:odd:justify-self-center">
         {children}
       </ul>
     </div>
@@ -142,7 +145,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        "rounded-full px-3 py-0.5 text-sm font-bold",
+        "shrink-0 rounded-full px-3 py-0.5 text-sm font-bold",
         tone === "mist" ? "bg-secondary text-heading" : "bg-accent text-berry",
       )}
     >

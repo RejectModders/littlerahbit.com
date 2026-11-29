@@ -275,7 +275,7 @@ export function Rows<T>({
             className={cn(
               "grid grid-cols-1 gap-3",
               wide &&
-                "min-[1100px]:grid-cols-2 min-[1100px]:*:last:odd:col-span-2",
+                "min-[1100px]:grid-cols-2 min-[1100px]:*:last:odd:col-span-2 min-[1100px]:*:not-first:last:odd:w-[calc(50%-6px)] min-[1100px]:*:not-first:last:odd:justify-self-center",
             )}
           >
             {items.map((item, i) => (

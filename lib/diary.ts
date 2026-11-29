@@ -6,21 +6,22 @@ import {
   inArray,
   isNotNull,
   isNull,
-  ne,
+  notInArray,
   or,
 } from "drizzle-orm";
 import { z } from "zod";
 
 import type { openDatabase } from "./db/open";
 import { entries, entryMedia, media, sections } from "./db/schema";
+import { PROFILE_FOLDER } from "./photo-types";
 
 type Db = ReturnType<typeof openDatabase>;
 
-// Diary pictures are uploaded into this folder and stay out of the gallery,
-// so a picture from a hidden or deleted entry does not show up there.
-export const notDiaryPhoto = or(
+// Diary and profile pictures are uploaded into their own folders and stay out
+// of the gallery, so one from a hidden or deleted entry does not show up there.
+export const galleryPhoto = or(
   isNull(media.folder),
-  ne(media.folder, "diary"),
+  notInArray(media.folder, ["diary", PROFILE_FOLDER]),
 );
 
 export const diaryId = z.string().regex(/^[\w-]{1,64}$/);

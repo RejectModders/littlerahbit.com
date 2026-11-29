@@ -23,19 +23,19 @@ export function PhotoFields({
   value,
   onChange,
   albums,
-  diary = false,
+  noAlbum = false,
 }: {
   value: PhotoText;
   onChange: (next: PhotoText) => void;
   albums: string[];
-  /** Diary pictures have no album and need no caption. */
-  diary?: boolean;
+  /** Diary and profile pictures have no album and need no caption. */
+  noAlbum?: boolean;
 }) {
   const set = (part: Partial<PhotoText>) => onChange({ ...value, ...part });
 
   return (
     <>
-      {diary ? null : (
+      {noAlbum ? null : (
         <div className="flex flex-col gap-2">
           <Label htmlFor="album" className="text-base font-bold">
             Album
@@ -62,7 +62,7 @@ export function PhotoFields({
           </select>
         </div>
       )}
-      {diary || value.newAlbum === null ? null : (
+      {noAlbum || value.newAlbum === null ? null : (
         <div className="flex flex-col gap-2">
           <Label htmlFor="new-album" className="text-base font-bold">
             New album name
@@ -79,11 +79,11 @@ export function PhotoFields({
       )}
       <div className="flex flex-col gap-2">
         <Label htmlFor="caption" className="text-base font-bold">
-          {diary ? "Caption (optional)" : "Caption (required)"}
+          {noAlbum ? "Caption (optional)" : "Caption (required)"}
         </Label>
         <Input
           id="caption"
-          required={!diary}
+          required={!noAlbum}
           maxLength={200}
           placeholder="Say something about it"
           value={value.caption}

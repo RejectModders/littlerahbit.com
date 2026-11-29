@@ -22,22 +22,26 @@ type Props = {
     album: string;
     caption: string;
     description: string;
-    diary: boolean;
+    noAlbum: boolean;
   };
   albums: string[];
-  /** How many diary entries show this picture. */
-  uses: number;
+  /** How many diary entries and profiles show this picture. */
+  uses: { diary: number; profiles: number };
 };
 
-function warning(uses: number) {
-  if (uses === 0) {
+function warning({ diary, profiles }: Props["uses"]) {
+  const total = diary + profiles;
+  if (total === 0) {
     return "Delete this picture for good? The original file is deleted too.";
   }
-  const entries =
-    uses === 1 ? "1 diary entry uses" : `${uses} diary entries use`;
-  return `${entries} this picture. Deleting it takes it out of ${
-    uses === 1 ? "that entry" : "those entries"
-  } and removes the original file. This cannot be undone.`;
+  const users = [
+    diary && `${diary} diary ${diary === 1 ? "entry" : "entries"}`,
+    profiles && `${profiles} ${profiles === 1 ? "profile" : "profiles"}`,
+  ]
+    .filter(Boolean)
+    .join(" and ");
+  const from = total === 1 ? "there" : "all of them";
+  return `${users} ${total === 1 ? "uses" : "use"} this picture. Deleting it takes it away from ${from} and removes the original file. This cannot be undone.`;
 }
 
 export function PhotoEditForm({ photo, albums, uses }: Props) {
@@ -69,7 +73,7 @@ export function PhotoEditForm({ photo, albums, uses }: Props) {
             value={text}
             onChange={setText}
             albums={albums}
-            diary={photo.diary}
+            noAlbum={photo.noAlbum}
           />
           <FormErrors errors={errors} />
           <Button type="submit" className={BUTTON}>

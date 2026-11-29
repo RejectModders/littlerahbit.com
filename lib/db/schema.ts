@@ -8,6 +8,8 @@ import {
 } from "drizzle-orm/sqlite-core";
 import { relations, sql } from "drizzle-orm";
 
+import { RELATIONS } from "../profile-types";
+
 // Millisecond timestamps, filled in by the database when a row omits them.
 const createdNow = (name: string) =>
   integer(name, { mode: "timestamp_ms" })
@@ -145,6 +147,59 @@ export const entryMedia = sqliteTable(
   ],
 );
 
+// One row per person or pet. The lists are only ever read whole, so they are JSON.
+export const profiles = sqliteTable(
+  "profiles",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    kind: text("kind", { enum: ["person", "pet"] }).notNull(),
+    name: text("name").notNull(),
+    relation: text("relation", { enum: RELATIONS }),
+    // YYYY-MM-DD or empty: a calendar day, not a moment.
+    birthday: text("birthday").notNull().default(""),
+    description: text("description").notNull().default(""),
+    memories: text("memories", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    dates: text("dates", { mode: "json" })
+      .$type<{ label: string; date: string }[]>()
+      .notNull()
+      .default([]),
+    traits: text("traits", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    facts: text("facts", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    createdAt: createdNow("created_at"),
+    updatedAt: createdNow("updated_at"),
+  },
+  (t) => [index("profiles_kind_idx").on(t.kind, t.createdAt)],
+);
+
+// The first picture in the order is the main one.
+export const profileMedia = sqliteTable(
+  "profile_media",
+  {
+    profileId: text("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    mediaId: text("media_id")
+      .notNull()
+      .references(() => media.id, { onDelete: "cascade" }),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.profileId, t.mediaId] }),
+    index("profile_media_media_idx").on(t.mediaId),
+  ],
+);
+
 export const siteConfig = sqliteTable("site_config", {
   key: text("key").primaryKey(),
   value: text("value", { mode: "json" }).notNull(),
@@ -177,6 +232,22 @@ export const mediaRelations = relations(media, ({ one, many }) => ({
     references: [users.id],
   }),
   entries: many(entryMedia),
+  profiles: many(profileMedia),
+}));
+
+export const profilesRelations = relations(profiles, ({ many }) => ({
+  media: many(profileMedia),
+}));
+
+export const profileMediaRelations = relations(profileMedia, ({ one }) => ({
+  profile: one(profiles, {
+    fields: [profileMedia.profileId],
+    references: [profiles.id],
+  }),
+  media: one(media, {
+    fields: [profileMedia.mediaId],
+    references: [media.id],
+  }),
 }));
 
 export const entryMediaRelations = relations(entryMedia, ({ one }) => ({

@@ -15,10 +15,10 @@ import { saveDiaryEntry } from "./diary";
 import {
   addPhoto,
   deletePhoto,
-  diaryUses,
   getPhoto,
   listAlbums,
   listGallery,
+  photoUses,
   updatePhoto,
 } from "./photos";
 import { REFUSED_PHOTO } from "./photo-types";
@@ -141,16 +141,16 @@ test("photo files, albums, the public gallery, editing and deleting", async () =
         [],
       );
     }
-    assert.equal(await diaryUses(db, diaryPhoto), 2);
+    const uses = { diary: 2, profiles: 0 };
+    assert.deepEqual(await photoUses(db, diaryPhoto), uses);
     // Without the right warning nothing is deleted.
-    assert.equal(
-      (await deletePhoto(store, { id: diaryPhoto, uses: 0 })).length,
-      1,
-    );
+    const unwarned = { id: diaryPhoto, uses: { ...uses, diary: 0 } };
+    assert.equal((await deletePhoto(store, unwarned)).length, 1);
     assert.ok(await getPhoto(db, diaryPhoto));
-    assert.deepEqual(await deletePhoto(store, { id: diaryPhoto, uses: 2 }), []);
+    assert.deepEqual(await deletePhoto(store, { id: diaryPhoto, uses }), []);
+    const unused = { diary: 0, profiles: 0 };
     for (const id of ["one", "two"]) {
-      assert.deepEqual(await deletePhoto(store, { id, uses: 0 }), []);
+      assert.deepEqual(await deletePhoto(store, { id, uses: unused }), []);
     }
     assert.equal(await db.$count(media), 0);
     assert.deepEqual(await files(store.originalsDir), []);

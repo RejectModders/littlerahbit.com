@@ -3,7 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 
 import { db } from "@/lib/db/client";
 import { media, sections } from "@/lib/db/schema";
-import { listDiary, notDiaryPhoto } from "@/lib/diary";
+import { galleryPhoto, listDiary } from "@/lib/diary";
 
 export type HomeData = {
   featured: {
@@ -42,7 +42,7 @@ export async function getHomeData(): Promise<HomeData> {
             variants: media.variants,
           })
           .from(media)
-          .where(notDiaryPhoto)
+          .where(galleryPhoto)
           .orderBy(desc(media.createdAt))
           .limit(2)
       : [];

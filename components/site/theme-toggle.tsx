@@ -32,14 +32,14 @@ export function ThemeToggle() {
             variant="ghost"
             size="icon-sm"
             aria-label="Toggle theme"
-            className="text-foreground/80 hover:text-foreground"
+            className="text-heading size-11 rounded-full"
           />
         }
       >
         {mounted && resolvedTheme === "dark" ? (
-          <Moon className="size-4" />
+          <Moon className="size-5" />
         ) : (
-          <Sun className="size-4" />
+          <Sun className="size-5" />
         )}
         <span className="sr-only">Toggle theme</span>
       </DropdownMenuTrigger>

@@ -2,144 +2,149 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
-import { useEffect, useState } from "react";
+import { KeyRound } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 
+// Eight entries: the phone menu is an even 4 and 4 grid, so add or remove in fours.
 const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/about-me", label: "About me" },
-  { href: "/us", label: "Us" },
-  { href: "/poems", label: "Poems" },
-  { href: "/interests", label: "Interests" },
-  { href: "/pets", label: "Pets" },
-  { href: "/gallery", label: "Gallery" },
+  {
+    href: "/",
+    label: "Home",
+    short: "Home",
+    icon: "M3 11l9-8 9 8M5 10v10h14V10",
+  },
+  {
+    href: "/gallery",
+    label: "Game Photos",
+    short: "Photos",
+    icon: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4",
+  },
+  {
+    href: "/diary",
+    label: "Diary / Logs",
+    short: "Diary",
+    icon: "M6 3h13v18H6zM9 3v18M12 8h4M12 12h4",
+  },
+  {
+    href: "/people",
+    label: "Friends & Boyfriend",
+    short: "People",
+    icon: "M12 20s-8-4.9-8-11a4.3 4.3 0 018-2.2A4.3 4.3 0 0120 9c0 6.1-8 11-8 11z",
+  },
+  {
+    href: "/pets",
+    label: "Pets",
+    short: "Pets",
+    icon: "M12 12c3 0 5 3 5 5.5 0 3-3.5 1.5-5 1.5s-5 1.5-5-1.5c0-2.5 2-5.5 5-5.5zM4 9.5a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0M8 5.5a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0M13 5.5a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0M17 9.5a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0",
+  },
+  {
+    href: "/about-me",
+    label: "About Me",
+    short: "About",
+    icon: "M12 3c.8 5 4 8.2 9 9-5 .8-8.2 4-9 9-.8-5-4-8.2-9-9 5-.8 8.2-4 9-9z",
+  },
+  {
+    href: "/socials",
+    label: "Socials",
+    short: "Socials",
+    icon: "M4 5h16v11H9l-5 4z",
+  },
+  {
+    href: "/wishlist",
+    label: "Wishlist",
+    short: "Wishlist",
+    icon: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 3 9.5 3S12 7 12 7s0-4 2.5-4S15 7 12 7",
+  },
 ] as const;
 
 export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean } = {}) {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 w-full transition-all duration-300",
-        scrolled
-          ? "bg-background/80 border-border/60 border-b shadow-sm backdrop-blur-lg"
-          : "bg-background/0 border-b border-transparent",
-      )}
-    >
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="group" aria-label="littlerahbit — home">
-          <span className="text-primary font-heading text-2xl font-bold tracking-tight whitespace-nowrap">
+    <header className="mx-auto flex w-full max-w-[1120px] flex-col gap-3.5 px-4 py-4 min-[1000px]:px-6 min-[1000px]:pt-5">
+      <div className="relative flex items-center justify-between gap-2 min-[1000px]:justify-center">
+        <Link
+          href="/"
+          className="flex min-h-11 items-center gap-2 rounded-full"
+        >
+          <RabbitMark />
+          <span className="font-script text-heading text-[32px] font-bold whitespace-nowrap sm:text-[40px]">
             littlerahbit
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-          {NAV.slice(1).map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-primary/10 text-primary"
-                    : "text-foreground/70 hover:bg-muted hover:text-foreground",
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 min-[1000px]:absolute min-[1000px]:right-0">
           {isAdmin ? (
             <Link
               href="/admin"
-              className="text-muted-foreground hover:text-foreground bg-accent/40 hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors md:inline-flex"
+              aria-label="admin"
+              className="bg-accent text-accent-foreground flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full text-sm font-bold sm:px-4"
             >
-              <span className="bg-primary size-1.5 rounded-full" aria-hidden />
-              admin
+              <KeyRound className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">admin</span>
             </Link>
           ) : null}
           <ThemeToggle />
-          <Sheet>
-            <SheetTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Open menu"
-                  className="md:hidden"
-                />
-              }
-            >
-              <Menu className="size-5" />
-            </SheetTrigger>
-            <SheetContent side="right" className="w-72">
-              <SheetHeader>
-                <SheetTitle className="font-heading text-gradient-brand text-2xl">
-                  littlerahbit
-                </SheetTitle>
-              </SheetHeader>
-              <Separator className="my-4" />
-              <nav aria-label="Mobile" className="flex flex-col gap-1">
-                {NAV.map((item) => {
-                  const active = pathname === item.href;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={cn(
-                        "rounded-lg px-3 py-2 text-base font-medium transition-colors",
-                        active
-                          ? "bg-primary/10 text-primary"
-                          : "text-foreground/80 hover:bg-muted",
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-                {isAdmin ? (
-                  <Link
-                    href="/admin"
-                    className="text-primary bg-accent/40 mt-2 flex items-center gap-1.5 rounded-lg px-3 py-2 text-base font-medium"
-                  >
-                    <span
-                      className="bg-primary size-1.5 rounded-full"
-                      aria-hidden
-                    />
-                    admin
-                  </Link>
-                ) : null}
-              </nav>
-            </SheetContent>
-          </Sheet>
         </div>
       </div>
+
+      <nav aria-label="Sections">
+        <ul className="grid grid-cols-4 gap-2 min-[1000px]:flex min-[1000px]:justify-center min-[1000px]:gap-1.5">
+          {NAV.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-[58px] flex-col items-center justify-center gap-[3px] rounded-[18px] text-[13px] font-bold transition-colors min-[1000px]:min-h-11 min-[1000px]:rounded-full min-[1000px]:text-base min-[1000px]:whitespace-nowrap",
+                    active
+                      ? "bg-primary text-primary-foreground min-[1000px]:px-4"
+                      : "bg-secondary text-heading hover:bg-accent min-[1000px]:text-foreground min-[1000px]:hover:bg-secondary min-[1000px]:bg-transparent min-[1000px]:px-3 min-[1000px]:font-medium",
+                  )}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="size-[22px] min-[1000px]:hidden"
+                  >
+                    <path d={item.icon} />
+                  </svg>
+                  <span className="min-[1000px]:hidden">{item.short}</span>
+                  <span className="hidden min-[1000px]:inline">
+                    {item.label}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </header>
+  );
+}
+
+function RabbitMark() {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true" className="size-8 sm:size-10">
+      <g fill="#B39DDB">
+        <ellipse cx="15" cy="11" rx="4" ry="10" transform="rotate(-10 15 11)" />
+        <ellipse cx="25" cy="11" rx="4" ry="10" transform="rotate(10 25 11)" />
+        <circle cx="20" cy="26" r="11" />
+      </g>
+      <g fill="#4A3270">
+        <circle cx="16" cy="25" r="1.6" />
+        <circle cx="24" cy="25" r="1.6" />
+      </g>
+      <circle cx="20" cy="29" r="1.5" fill="#F5B8D0" />
+    </svg>
   );
 }

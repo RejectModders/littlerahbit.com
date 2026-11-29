@@ -30,7 +30,11 @@ export function PoemCard({ entry, media, index }: Props) {
   const cover = media[0];
   const date = formatDate(entry.publishedAt);
   return (
-    <article className="reveal" style={{ animationDelay: `${index * 60}ms` }}>
+    <article
+      className="reveal"
+      id={`entry-${entry.id}`}
+      style={{ animationDelay: `${index * 60}ms` }}
+    >
       <Card className="bg-card/70 border-border/60 overflow-hidden">
         {cover ? (
           <div className="bg-muted">

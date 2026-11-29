@@ -94,7 +94,7 @@ export async function SectionView({ slug }: Props) {
             </p>
           ) : null}
           {section.description ? (
-            <p className="text-foreground/65 max-w-2xl text-base leading-relaxed">
+            <p className="text-muted-foreground max-w-2xl text-base leading-relaxed">
               {section.description}
             </p>
           ) : null}
@@ -106,7 +106,7 @@ export async function SectionView({ slug }: Props) {
         {sectionEntries.length === 0 ? (
           <Card className="border-border/60 bg-card/60 border-dashed">
             <CardContent className="p-12 text-center">
-              <p className="text-foreground/60 text-lg italic">
+              <p className="text-muted-foreground text-lg italic">
                 nothing here yet — check back soon ♡
               </p>
             </CardContent>

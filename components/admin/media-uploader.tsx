@@ -378,7 +378,7 @@ export function MediaGrid({
               <p className="text-muted-foreground mt-0.5 flex items-center justify-between text-xs">
                 <span className="truncate">
                   {m.folder ? (
-                    <span className="text-primary/80">{m.folder}</span>
+                    <span className="text-primary">{m.folder}</span>
                   ) : (
                     "—"
                   )}{" "}

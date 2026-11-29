@@ -1,5 +1,5 @@
 import "@/lib/env";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db/client";
 import { entries, media, sections } from "@/lib/db/schema";
@@ -16,6 +16,8 @@ export type HomeData = {
     title: string | null;
     body: string;
     sectionId: string;
+    publishedAt: Date | null;
+    createdAt: Date;
   }[];
 };
 
@@ -27,21 +29,28 @@ export type HomeData = {
  */
 export async function getHomeData(): Promise<HomeData> {
   try {
-    const [featuredRows, poemsSection] = await Promise.all([
-      db
-        .select({
-          id: media.id,
-          altText: media.altText,
-          caption: media.caption,
-          variants: media.variants,
-        })
-        .from(media)
-        .orderBy(desc(media.createdAt))
-        .limit(8),
+    const published = (kind: "gallery" | "poems") =>
       db.query.sections.findFirst({
-        where: and(eq(sections.kind, "poems"), eq(sections.published, true)),
-      }),
+        where: and(eq(sections.kind, kind), eq(sections.published, true)),
+      });
+    const [gallerySection, poemsSection] = await Promise.all([
+      published("gallery"),
+      published("poems"),
     ]);
+
+    // Photos stay off the home page while the gallery is hidden.
+    const featuredRows = gallerySection
+      ? await db
+          .select({
+            id: media.id,
+            altText: media.altText,
+            caption: media.caption,
+            variants: media.variants,
+          })
+          .from(media)
+          .orderBy(desc(media.createdAt))
+          .limit(2)
+      : [];
 
     const recentPoems = poemsSection
       ? await db
@@ -50,11 +59,15 @@ export async function getHomeData(): Promise<HomeData> {
             title: entries.title,
             body: entries.body,
             sectionId: entries.sectionId,
+            publishedAt: entries.publishedAt,
+            createdAt: entries.createdAt,
           })
           .from(entries)
           .where(eq(entries.sectionId, poemsSection.id))
-          .orderBy(desc(entries.updatedAt))
-          .limit(3)
+          .orderBy(
+            sql`coalesce(${entries.publishedAt}, ${entries.createdAt}) desc`,
+          )
+          .limit(1)
       : [];
 
     return {

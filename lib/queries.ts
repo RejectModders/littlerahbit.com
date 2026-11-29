@@ -16,6 +16,8 @@ export type HomeData = {
     title: string | null;
     body: string;
     sectionId: string;
+    publishedAt: Date | null;
+    createdAt: Date;
   }[];
 };
 
@@ -37,7 +39,7 @@ export async function getHomeData(): Promise<HomeData> {
         })
         .from(media)
         .orderBy(desc(media.createdAt))
-        .limit(8),
+        .limit(2),
       db.query.sections.findFirst({
         where: and(eq(sections.kind, "poems"), eq(sections.published, true)),
       }),
@@ -50,11 +52,13 @@ export async function getHomeData(): Promise<HomeData> {
             title: entries.title,
             body: entries.body,
             sectionId: entries.sectionId,
+            publishedAt: entries.publishedAt,
+            createdAt: entries.createdAt,
           })
           .from(entries)
           .where(eq(entries.sectionId, poemsSection.id))
           .orderBy(desc(entries.updatedAt))
-          .limit(3)
+          .limit(1)
       : [];
 
     return {

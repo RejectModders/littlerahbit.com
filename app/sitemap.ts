@@ -33,5 +33,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticUrls, ...sectionUrls];
+  const soonUrls = ["diary", "people", "socials", "wishlist"].map((slug) => ({
+    url: `${siteUrl}/${slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.5,
+  }));
+
+  return [...staticUrls, ...sectionUrls, ...soonUrls];
 }

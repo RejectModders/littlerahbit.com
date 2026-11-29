@@ -7,6 +7,14 @@ import { z } from "zod";
 
 import { db } from "@/lib/db/client";
 import { accounts, sessions, users, verificationTokens } from "@/lib/db/schema";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+
+const SIGN_IN_WINDOW_MS = 15 * 60_000;
+const allowAddress = createRateLimiter(10, SIGN_IN_WINDOW_MS);
+const allowEmail = createRateLimiter(30, SIGN_IN_WINDOW_MS);
+
+// Compared against when the email is unknown, so both cases take the same time.
+let decoyHash: Promise<string> | undefined;
 
 declare module "next-auth" {
   interface Session extends DefaultSession {
@@ -50,18 +58,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      authorize: async (raw) => {
+      authorize: async (raw, request) => {
+        if (!allowAddress(clientIp(request.headers))) return null;
+
         const parsed = credentialsSchema.safeParse(raw);
         if (!parsed.success) return null;
 
-        const { email, password } = parsed.data;
-        const found = await db.query.users.findFirst({
-          where: eq(users.email, email.toLowerCase()),
-        });
-        if (!found?.passwordHash) return null;
+        const email = parsed.data.email.toLowerCase();
+        if (!allowEmail(email)) return null;
 
-        const ok = await bcrypt.compare(password, found.passwordHash);
-        if (!ok) return null;
+        const found = await db.query.users.findFirst({
+          where: eq(users.email, email),
+        });
+        const ok = await bcrypt.compare(
+          parsed.data.password,
+          found?.passwordHash ??
+            (await (decoyHash ??= bcrypt.hash(crypto.randomUUID(), 12))),
+        );
+        if (!ok || !found?.passwordHash) return null;
 
         return {
           id: found.id,

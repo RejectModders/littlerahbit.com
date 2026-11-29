@@ -9,8 +9,13 @@ async function main() {
   console.log("Seeding…");
 
   // ---- Admin user ----
-  const email = (process.env.ADMIN_EMAIL ?? "amanda@example.com").toLowerCase();
-  const password = process.env.ADMIN_PASSWORD ?? "change-me-on-first-login";
+  const email = process.env.ADMIN_EMAIL?.toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password || password.length < 12) {
+    throw new Error(
+      "Set ADMIN_EMAIL and ADMIN_PASSWORD (12 characters or more) first.",
+    );
+  }
 
   const existing = await db.query.users.findFirst({
     where: eq(users.email, email),

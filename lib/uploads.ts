@@ -103,7 +103,11 @@ export async function saveMedia({
     number,
   ][]) {
     const targetPath = path.join(dir, `${baseFilename}-${key}.webp`);
-    const pipeline = sharp(buffer, { failOn: "error" })
+    // The pixel cap fits a 64 MP phone photo and stops huge images filling memory.
+    const pipeline = sharp(buffer, {
+      failOn: "error",
+      limitInputPixels: 70_000_000,
+    })
       .rotate()
       .resize({
         width,

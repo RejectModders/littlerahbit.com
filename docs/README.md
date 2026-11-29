@@ -51,8 +51,8 @@ Edit `.env.local`:
 ```env
 DATABASE_URL="postgres://amanda:amanda-dev-password@127.0.0.1:5432/littlerahbit?sslmode=disable"
 AUTH_SECRET="<run-openssl-rand-base64-32-to-generate>"
-ADMIN_EMAIL="amanda@example.com"
-ADMIN_PASSWORD="change-me-on-first-login"
+ADMIN_EMAIL="you@example.com"
+ADMIN_PASSWORD="<a password of 12 characters or more>"
 ```
 
 > PostgreSQL 16 is required (we use `gen_random_uuid()` via `crypto.randomUUID()` in app code, plus a few Postgres-16 specific types). The connection string uses `sslmode=disable` because the dev/raw link doesn't need TLS.
@@ -104,7 +104,10 @@ PostgreSQL 16 database.
 
 ### Reverse proxy + HTTPS
 
-Put a Caddy / nginx / Traefik in front. The app needs no special headers.
+Put a Caddy / nginx / Traefik in front. The proxy must send `X-Forwarded-Proto`
+and `X-Forwarded-For`. Caddy does by default; in nginx set both with
+`proxy_set_header`. Without them the sign-in cookie is not marked `Secure` and
+every visitor shares one rate limit.
 
 ```caddy
 littlerahbit.com {
@@ -150,6 +153,7 @@ littlerahbit.com/
 | `pnpm start`         | Start the production server                        |
 | `pnpm lint`          | Run ESLint                                         |
 | `pnpm typecheck`     | Run `tsc --noEmit`                                 |
+| `pnpm test`          | Run the tests                                      |
 | `pnpm format`        | Prettier write                                     |
 | `pnpm db:generate`   | Generate a Drizzle migration from `schema.ts`      |
 | `pnpm db:migrate`    | Apply pending migrations                           |

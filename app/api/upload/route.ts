@@ -1,6 +1,7 @@
 import { fileTypeFromBuffer } from "file-type";
 
 import { auth } from "@/lib/auth";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { saveMedia } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
@@ -8,31 +9,14 @@ export const runtime = "nodejs";
 
 const MAX_BYTES = Number(process.env.MAX_UPLOAD_BYTES ?? 15 * 1024 * 1024);
 
-// Naive per-IP rate limit (sliding window in memory).
-const RECENT: Map<string, number[]> = new Map();
-const RATE_WINDOW_MS = 60_000;
-const RATE_MAX = 10;
-
-function rateOk(ip: string): boolean {
-  const now = Date.now();
-  const arr = (RECENT.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  if (arr.length >= RATE_MAX) {
-    RECENT.set(ip, arr);
-    return false;
-  }
-  arr.push(now);
-  RECENT.set(ip, arr);
-  return true;
-}
+const allowUpload = createRateLimiter(10, 60_000);
 
 export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user) {
     return new Response("Unauthorized", { status: 401 });
   }
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  if (!rateOk(ip)) {
+  if (!allowUpload(clientIp(req.headers))) {
     return new Response("Too many uploads. Try again in a minute.", {
       status: 429,
     });

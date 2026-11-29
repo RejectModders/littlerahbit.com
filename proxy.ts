@@ -1,34 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 
-const PROTECTED_PREFIXES = ["/admin", "/api/upload", "/api/media"];
-const PUBLIC_ADMIN_PATHS = ["/admin/login"];
-
-function isProtected(pathname: string) {
-  return PROTECTED_PREFIXES.some(
-    (p) => pathname === p || pathname.startsWith(`${p}/`),
-  );
-}
-
-function isPublicAdminPath(pathname: string) {
-  return PUBLIC_ADMIN_PATHS.includes(pathname);
-}
-
-function isApiPath(pathname: string) {
-  return pathname.startsWith("/api/");
-}
-
-export async function proxy(req: import("next/server").NextRequest) {
+// API routes check the session themselves. Keeping them out of the proxy also
+// avoids its 10 MB request body limit, which would cut off large uploads.
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Auth routes are always public (they issue/refresh tokens).
-  if (pathname.startsWith("/api/auth/")) {
-    return NextResponse.next();
-  }
-  if (isPublicAdminPath(pathname)) {
-    return NextResponse.next();
-  }
-  if (!isProtected(pathname)) {
+  if (pathname === "/admin/login") {
     return NextResponse.next();
   }
 
@@ -36,24 +14,15 @@ export async function proxy(req: import("next/server").NextRequest) {
   const proto =
     req.headers.get("x-forwarded-proto") ??
     req.nextUrl.protocol.replace(":", "");
-  const isHttps = proto === "https";
 
   const token = await getToken({
     req,
     secret: process.env.AUTH_SECRET,
-    secureCookie: isHttps,
+    secureCookie: proto === "https",
   });
 
   if (token) {
     return NextResponse.next();
-  }
-
-  // API routes get a clean 401, not a redirect to the login page.
-  if (isApiPath(pathname)) {
-    return new NextResponse(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { "content-type": "application/json" },
-    });
   }
 
   const loginUrl = new URL("/admin/login", req.nextUrl);
@@ -62,5 +31,5 @@ export async function proxy(req: import("next/server").NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/upload/:path*", "/api/media/:path*"],
+  matcher: ["/admin/:path*"],
 };

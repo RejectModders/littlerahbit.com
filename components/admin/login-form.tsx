@@ -9,11 +9,12 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const callbackUrl = params.get("callbackUrl") ?? "/admin";
+  const callbackUrl = safeRedirectPath(params.get("callbackUrl"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,7 +31,9 @@ export function LoginForm() {
         redirect: false,
       });
       if (res?.error) {
-        setError("Invalid email or password.");
+        setError(
+          "Invalid email or password. After many tries, wait 15 minutes.",
+        );
         return;
       }
       router.push(callbackUrl);

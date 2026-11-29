@@ -37,7 +37,10 @@ export async function uploadPhoto(file: File, fields: Record<string, string>) {
       ? "you have been signed out."
       : res.status === 429
         ? text
-        : (reply.error ?? `upload failed (${res.status}).`);
+        : (reply.error ??
+          (res.status === 413
+            ? "file too large."
+            : `upload failed (${res.status}).`));
   throw new UploadError(`${file.name} was not added. ${reason}`);
 }
 

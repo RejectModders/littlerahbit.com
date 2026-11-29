@@ -1,4 +1,5 @@
 import { db } from "@/lib/db/client";
+import { uploadLimit } from "@/lib/photo-types";
 import { addPhoto } from "@/lib/photos";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { getAdmin } from "@/lib/session";
@@ -7,7 +8,9 @@ import { photoStore } from "@/lib/uploads";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const MAX_BYTES = Number(process.env.MAX_UPLOAD_BYTES ?? 15 * 1024 * 1024);
+const MAX_BYTES = uploadLimit(process.env.MAX_UPLOAD_BYTES);
+// Room for the words sent along with the picture.
+const MAX_BODY_BYTES = MAX_BYTES + 64 * 1024;
 
 // Room for a large pick from the camera roll, which uploads one at a time.
 const allowUpload = createRateLimiter(100, 60_000);
@@ -26,6 +29,16 @@ export async function POST(req: Request) {
     });
   }
 
+  const tooLarge = () =>
+    refuse(
+      `file too large. max ${Math.round(MAX_BYTES / 1024 / 1024)} mb.`,
+      413,
+    );
+  // Refused before the body is read into memory.
+  if (Number(req.headers.get("content-length")) > MAX_BODY_BYTES) {
+    return tooLarge();
+  }
+
   let formData: FormData;
   try {
     formData = await req.formData();
@@ -37,12 +50,7 @@ export async function POST(req: Request) {
   if (!(file instanceof File)) {
     return refuse("no file provided.");
   }
-  if (file.size > MAX_BYTES) {
-    return refuse(
-      `file too large. max ${Math.round(MAX_BYTES / 1024 / 1024)} mb.`,
-      413,
-    );
-  }
+  if (file.size > MAX_BYTES) return tooLarge();
 
   try {
     const result = await addPhoto(

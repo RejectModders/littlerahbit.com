@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import type { MetadataRoute } from "next";
 
 import { db } from "@/lib/db/client";
@@ -14,7 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const list = await db
     .select({ slug: sections.slug, updatedAt: sections.updatedAt })
     .from(sections)
-    .where(eq(sections.published, true))
+    // The diary page is listed below, whether or not its section exists yet.
+    .where(and(eq(sections.published, true), ne(sections.kind, "diary")))
     .orderBy(asc(sections.sortOrder));
 
   const staticUrls: MetadataRoute.Sitemap = [
@@ -33,11 +34,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const soonUrls = ["diary", "people", "socials", "wishlist"].map((slug) => ({
+  const fixedUrls = ["diary", "people", "socials", "wishlist"].map((slug) => ({
     url: `${siteUrl}/${slug}`,
     changeFrequency: "monthly" as const,
     priority: 0.5,
   }));
 
-  return [...staticUrls, ...sectionUrls, ...soonUrls];
+  return [...staticUrls, ...sectionUrls, ...fixedUrls];
 }

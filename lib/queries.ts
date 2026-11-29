@@ -1,8 +1,9 @@
 import "@/lib/env";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import { db } from "@/lib/db/client";
-import { entries, media, sections } from "@/lib/db/schema";
+import { media, sections } from "@/lib/db/schema";
+import { listDiary, notDiaryPhoto } from "@/lib/diary";
 
 export type HomeData = {
   featured: {
@@ -11,14 +12,12 @@ export type HomeData = {
     caption: string | null;
     variants: { thumb: string; sm: string; md: string; lg: string };
   }[];
-  recentPoems: {
+  latestEntry: {
     id: string;
     title: string | null;
     body: string;
-    sectionId: string;
     publishedAt: Date | null;
-    createdAt: Date;
-  }[];
+  } | null;
 };
 
 /**
@@ -29,14 +28,9 @@ export type HomeData = {
  */
 export async function getHomeData(): Promise<HomeData> {
   try {
-    const published = (kind: "gallery" | "poems") =>
-      db.query.sections.findFirst({
-        where: and(eq(sections.kind, kind), eq(sections.published, true)),
-      });
-    const [gallerySection, poemsSection] = await Promise.all([
-      published("gallery"),
-      published("poems"),
-    ]);
+    const gallerySection = await db.query.sections.findFirst({
+      where: and(eq(sections.kind, "gallery"), eq(sections.published, true)),
+    });
 
     // Photos stay off the home page while the gallery is hidden.
     const featuredRows = gallerySection
@@ -48,27 +42,15 @@ export async function getHomeData(): Promise<HomeData> {
             variants: media.variants,
           })
           .from(media)
+          .where(notDiaryPhoto)
           .orderBy(desc(media.createdAt))
           .limit(2)
       : [];
 
-    const recentPoems = poemsSection
-      ? await db
-          .select({
-            id: entries.id,
-            title: entries.title,
-            body: entries.body,
-            sectionId: entries.sectionId,
-            publishedAt: entries.publishedAt,
-            createdAt: entries.createdAt,
-          })
-          .from(entries)
-          .where(eq(entries.sectionId, poemsSection.id))
-          .orderBy(
-            sql`coalesce(${entries.publishedAt}, ${entries.createdAt}) desc`,
-          )
-          .limit(1)
-      : [];
+    const [latestEntry = null] = await listDiary(db, {
+      publicOnly: true,
+      limit: 1,
+    });
 
     return {
       featured: featuredRows.map((m) => ({
@@ -80,9 +62,9 @@ export async function getHomeData(): Promise<HomeData> {
           lg: string;
         },
       })),
-      recentPoems,
+      latestEntry,
     };
   } catch {
-    return { featured: [], recentPoems: [] };
+    return { featured: [], latestEntry: null };
   }
 }

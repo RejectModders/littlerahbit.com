@@ -1,6 +1,5 @@
 "use client";
 
-import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Lock, Moon, Sun, Check } from "lucide-react";
@@ -14,7 +13,6 @@ type ThemeChoice = "light" | "dark" | "system";
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { update } = useSession();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -74,7 +72,6 @@ export default function SettingsPage() {
       setNext("");
       setConfirm("");
       setOk(true);
-      await update();
       router.refresh();
     } finally {
       setPending(false);

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Blossom, Posy, Sparkle } from "@/components/site/decorations";
 import { buttonVariants } from "@/components/ui/button";
+import { formatDiaryDate } from "@/lib/diary";
 import { getHomeData } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -58,9 +59,7 @@ const POLAROID =
 const HEADING = "text-[44px] leading-tight font-bold";
 
 export default async function HomePage() {
-  const { featured, recentPoems } = await getHomeData();
-  const entry = recentPoems[0];
-  const entryDate = entry ? (entry.publishedAt ?? entry.createdAt) : null;
+  const { featured, latestEntry: entry } = await getHomeData();
 
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-9 px-4 pb-10 min-[720px]:gap-14 min-[720px]:px-6 min-[720px]:pb-16">
@@ -142,17 +141,11 @@ export default async function HomePage() {
             );
           })}
           <article className="bg-ruled border-rose shadow-primary/15 col-span-2 rounded-2xl border-l-[3px] border-double px-6 py-8 leading-8 break-words shadow-lg min-[720px]:col-span-1">
-            {entry && entryDate ? (
+            {entry?.publishedAt ? (
               <>
                 <p className="text-berry text-sm leading-8 font-bold">
-                  <time dateTime={entryDate.toISOString()}>
-                    {entryDate.toLocaleDateString(undefined, {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                      // Dates picked in the admin are stored as UTC midnight.
-                      timeZone: "UTC",
-                    })}
+                  <time dateTime={entry.publishedAt.toISOString().slice(0, 10)}>
+                    {formatDiaryDate(entry.publishedAt)}
                   </time>
                 </p>
                 {entry.title ? (
@@ -162,7 +155,7 @@ export default async function HomePage() {
                 ) : null}
                 <p className="line-clamp-4 whitespace-pre-line">{entry.body}</p>
                 <Link
-                  href={`/poems#entry-${entry.id}`}
+                  href={`/diary#entry-${entry.id}`}
                   className="text-primary inline-flex min-h-11 items-center font-bold underline underline-offset-4"
                 >
                   Keep reading

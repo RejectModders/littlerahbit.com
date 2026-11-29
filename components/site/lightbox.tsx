@@ -65,11 +65,12 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
         variant="ghost"
         size="icon"
         aria-label="Close"
+        autoFocus
         onClick={(e) => {
           e.stopPropagation();
           onClose();
         }}
-        className="absolute top-3 right-3 z-10 text-white hover:bg-white/10"
+        className="absolute top-3 right-3 z-10 size-11 bg-black/50 text-white hover:bg-white/10"
       >
         <X className="size-5" />
       </Button>
@@ -83,7 +84,7 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
               e.stopPropagation();
               prev();
             }}
-            className="absolute left-3 z-10 text-white hover:bg-white/10"
+            className="absolute left-3 z-10 size-11 bg-black/50 text-white hover:bg-white/10"
           >
             <ChevronLeft className="size-6" />
           </Button>
@@ -95,7 +96,7 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
               e.stopPropagation();
               next();
             }}
-            className="absolute right-3 z-10 text-white hover:bg-white/10"
+            className="absolute right-3 z-10 size-11 bg-black/50 text-white hover:bg-white/10"
           >
             <ChevronRight className="size-6" />
           </Button>

@@ -45,6 +45,7 @@ export default async function SectionEditorPage({
     where: eq(sections.id, id),
   });
   if (!section) notFound();
+  const isDiary = section.kind === "diary";
 
   const sectionEntries = await db
     .select()
@@ -94,21 +95,25 @@ export default async function SectionEditorPage({
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="kind">kind</Label>
-              <select
-                id="kind"
-                name="kind"
-                defaultValue={section.kind}
-                className={fieldClass}
-              >
-                {KINDS.map((k) => (
-                  <option key={k.value} value={k.value}>
-                    {k.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {isDiary ? (
+              <input type="hidden" name="kind" value="diary" />
+            ) : (
+              <div className="space-y-1.5">
+                <Label htmlFor="kind">kind</Label>
+                <select
+                  id="kind"
+                  name="kind"
+                  defaultValue={section.kind}
+                  className={fieldClass}
+                >
+                  {KINDS.map((k) => (
+                    <option key={k.value} value={k.value}>
+                      {k.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="sortOrder">order</Label>
               <Input
@@ -158,78 +163,89 @@ export default async function SectionEditorPage({
         </form>
       </section>
 
-      {/* ─── Entries ─── */}
-      <section className="space-y-4">
-        <h2 className="text-foreground/85 text-sm font-medium tracking-wide uppercase">
-          what&apos;s inside
-        </h2>
+      {isDiary ? (
+        <Link
+          href="/admin/diary"
+          className="text-primary inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+        >
+          Write and edit entries in my diary
+        </Link>
+      ) : (
+        <>
+          {/* ─── Entries ─── */}
+          <section className="space-y-4">
+            <h2 className="text-foreground/85 text-sm font-medium tracking-wide uppercase">
+              what&apos;s inside
+            </h2>
 
-        {sectionEntries.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            nothing here yet. add the first one below.
-          </p>
-        ) : (
-          <ul className="divide-border/40 divide-y">
-            {sectionEntries.map((entry) => (
-              <li key={entry.id} id={`entry-${entry.id}`} className="py-4">
-                <EntryEditor
-                  entry={entry}
-                  sectionId={section.id}
-                  onSave={saveEntry}
-                  onDelete={deleteEntry}
+            {sectionEntries.length === 0 ? (
+              <p className="text-muted-foreground text-sm">
+                nothing here yet. add the first one below.
+              </p>
+            ) : (
+              <ul className="divide-border/40 divide-y">
+                {sectionEntries.map((entry) => (
+                  <li key={entry.id} id={`entry-${entry.id}`} className="py-4">
+                    <EntryEditor
+                      entry={entry}
+                      sectionId={section.id}
+                      onSave={saveEntry}
+                      onDelete={deleteEntry}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* ─── Add entry ─── */}
+          <section className="space-y-4">
+            <h2 className="text-foreground/85 text-sm font-medium tracking-wide uppercase">
+              add something
+            </h2>
+            <form action={createEntry} className="space-y-3">
+              <input type="hidden" name="sectionId" value={section.id} />
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="new-kind">kind</Label>
+                  <select
+                    id="new-kind"
+                    name="kind"
+                    defaultValue="paragraph"
+                    className={fieldClass}
+                  >
+                    <option value="paragraph">paragraph</option>
+                    <option value="poem">poem</option>
+                    <option value="caption">caption</option>
+                    <option value="quote">quote</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="new-title">title (optional)</Label>
+                  <Input id="new-title" name="title" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="new-date">date (optional)</Label>
+                  <Input id="new-date" name="publishedAt" type="date" />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="new-body">body</Label>
+                <textarea
+                  id="new-body"
+                  name="body"
+                  rows={4}
+                  className={fieldClass}
+                  placeholder="write something soft…"
                 />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* ─── Add entry ─── */}
-      <section className="space-y-4">
-        <h2 className="text-foreground/85 text-sm font-medium tracking-wide uppercase">
-          add something
-        </h2>
-        <form action={createEntry} className="space-y-3">
-          <input type="hidden" name="sectionId" value={section.id} />
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="new-kind">kind</Label>
-              <select
-                id="new-kind"
-                name="kind"
-                defaultValue="paragraph"
-                className={fieldClass}
-              >
-                <option value="paragraph">paragraph</option>
-                <option value="poem">poem</option>
-                <option value="caption">caption</option>
-                <option value="quote">quote</option>
-              </select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="new-title">title (optional)</Label>
-              <Input id="new-title" name="title" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="new-date">date (optional)</Label>
-              <Input id="new-date" name="publishedAt" type="date" />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="new-body">body</Label>
-            <textarea
-              id="new-body"
-              name="body"
-              rows={4}
-              className={fieldClass}
-              placeholder="write something soft…"
-            />
-          </div>
-          <Button type="submit" size="sm" variant="secondary">
-            add entry
-          </Button>
-        </form>
-      </section>
+              </div>
+              <Button type="submit" size="sm" variant="secondary">
+                add entry
+              </Button>
+            </form>
+          </section>
+        </>
+      )}
     </div>
   );
 }

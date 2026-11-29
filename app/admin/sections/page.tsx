@@ -10,6 +10,7 @@ import {
 import { EmptyNote } from "@/components/site/empty-note";
 import { isCustomPage } from "@/lib/custom-pages";
 import { db } from "@/lib/db/client";
+import { ensurePeoplePage } from "@/lib/profiles";
 import { requireAdmin } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ const HEADING = "pt-2 text-[34px] leading-tight font-bold";
 export default async function AdminSectionsPage({ searchParams }: Props) {
   await requireAdmin();
   const { deleted } = await searchParams;
+  await ensurePeoplePage(db);
   const all = await db.query.sections.findMany({
     orderBy: (s, { asc }) => [asc(s.sortOrder), asc(s.createdAt)],
     with: {

@@ -7,7 +7,8 @@ import { KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 
-// Eight entries: the phone menu is an even 4 and 4 grid, so add or remove in fours.
+// Eight entries: the phone menu is an even 4 and 4. With pages hidden it goes to
+// three across where that is more even, and a short last row sits in the middle.
 const NAV = [
   {
     href: "/",
@@ -59,8 +60,16 @@ const NAV = [
   },
 ] as const;
 
-export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean } = {}) {
+export function SiteHeader({
+  isAdmin = false,
+  hidden = [],
+}: {
+  isAdmin?: boolean;
+  hidden?: string[];
+}) {
   const pathname = usePathname();
+  const shown = NAV.filter((item) => !hidden.includes(item.href));
+  const threes = shown.length === 5 || shown.length === 6;
 
   return (
     <header className="mx-auto flex w-full max-w-[1120px] flex-col gap-3.5 px-4 py-4 min-[1000px]:px-6 min-[1000px]:pt-5">
@@ -91,11 +100,19 @@ export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean } = {}) {
       </div>
 
       <nav aria-label="sections">
-        <ul className="grid grid-cols-4 gap-2 min-[1000px]:flex min-[1000px]:justify-center min-[1000px]:gap-1.5">
-          {NAV.map((item) => {
+        <ul className="flex flex-wrap justify-center gap-2 min-[1000px]:gap-1.5">
+          {shown.map((item) => {
             const active = pathname === item.href;
             return (
-              <li key={item.href}>
+              <li
+                key={item.href}
+                className={cn(
+                  threes
+                    ? "w-[calc((100%-1rem)/3)]"
+                    : "w-[calc((100%-1.5rem)/4)]",
+                  "min-[1000px]:w-auto",
+                )}
+              >
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}

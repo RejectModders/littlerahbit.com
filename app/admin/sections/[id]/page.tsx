@@ -23,6 +23,7 @@ export const dynamic = "force-dynamic";
 const OWN_EDITOR: Record<string, { href: string; label: string }> = {
   diary: { href: "/admin/diary", label: "write and edit entries in my diary" },
   "about-me": { href: "/admin/about", label: "edit what is on about me" },
+  people: { href: "/admin/profiles/people", label: "add and edit my people" },
   pets: { href: "/admin/profiles/pets", label: "add and edit my pets" },
   socials: { href: "/admin/socials", label: "edit my social accounts" },
   wishlist: { href: "/admin/wishlist", label: "edit my wishlist" },

@@ -2,7 +2,9 @@ import Link from "next/link";
 
 import { Blossom, Posy, Sparkle } from "@/components/site/decorations";
 import { buttonVariants } from "@/components/ui/button";
+import { db } from "@/lib/db/client";
 import { formatDiaryDate } from "@/lib/diary";
+import { hiddenPaths } from "@/lib/pages";
 import { getHomeData } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +14,8 @@ const MIST = "bg-secondary border-border";
 const PETAL = "bg-accent border-rose";
 const PAPER = "bg-card border-border";
 
-// Six cards: 3 and 3 on wide screens, 2, 2, 2 on phones.
+// Six cards: 3 and 3 on wide screens, 2, 2, 2 on phones. With pages hidden, a
+// short last row sits in the middle, and four go two by two.
 const WANDER = [
   {
     href: "/people",
@@ -59,7 +62,12 @@ const POLAROID =
 const HEADING = "text-[44px] leading-tight font-bold";
 
 export default async function HomePage() {
-  const { featured, latestEntry: entry } = await getHomeData();
+  const [{ featured, latestEntry: entry }, hidden] = await Promise.all([
+    getHomeData(),
+    hiddenPaths(db).catch((): string[] => []),
+  ]);
+  const wander = WANDER.filter((card) => !hidden.includes(card.href));
+  const pairs = wander.length === 2 || wander.length === 4;
 
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-9 px-4 pb-10 min-[720px]:gap-14 min-[720px]:px-6 min-[720px]:pb-16">
@@ -74,24 +82,28 @@ export default async function HomePage() {
           a small, soft place for my photos, my diary, my people and my pets.
         </p>
         <div className="flex flex-col justify-center gap-3 self-stretch min-[720px]:flex-row min-[720px]:self-center">
-          <Link
-            href="/diary"
-            className={cn(
-              buttonVariants(),
-              "shadow-primary/25 h-12 rounded-full px-[26px] text-base font-bold shadow-lg",
-            )}
-          >
-            read my diary
-          </Link>
-          <Link
-            href="/gallery"
-            className={cn(
-              buttonVariants({ variant: "outline" }),
-              "border-orchid bg-card text-heading dark:border-orchid dark:bg-card h-12 rounded-full border-2 px-[26px] text-base font-bold",
-            )}
-          >
-            see my photos
-          </Link>
+          {hidden.includes("/diary") ? null : (
+            <Link
+              href="/diary"
+              className={cn(
+                buttonVariants(),
+                "shadow-primary/25 h-12 rounded-full px-[26px] text-base font-bold shadow-lg",
+              )}
+            >
+              read my diary
+            </Link>
+          )}
+          {hidden.includes("/gallery") ? null : (
+            <Link
+              href="/gallery"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "border-orchid bg-card text-heading dark:border-orchid dark:bg-card h-12 rounded-full border-2 px-[26px] text-base font-bold",
+              )}
+            >
+              see my photos
+            </Link>
+          )}
         </div>
       </section>
 
@@ -175,9 +187,17 @@ export default async function HomePage() {
 
       <section className="rise flex flex-col gap-5 [animation-delay:240ms]">
         <h2 className={HEADING}>wander around</h2>
-        <ul className="grid grid-cols-2 gap-3 min-[720px]:grid-cols-3 min-[720px]:gap-4">
-          {WANDER.map((card) => (
-            <li key={card.href}>
+        <ul className="flex flex-wrap justify-center gap-3 min-[720px]:gap-4">
+          {wander.map((card) => (
+            <li
+              key={card.href}
+              className={cn(
+                "w-[calc(50%-6px)]",
+                pairs
+                  ? "min-[720px]:w-[calc(50%-8px)]"
+                  : "min-[720px]:w-[calc((100%-2rem)/3)]",
+              )}
+            >
               <Link
                 href={card.href}
                 className={cn(

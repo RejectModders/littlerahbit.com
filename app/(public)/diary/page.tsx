@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+
 import { DiaryPhotos } from "@/components/site/diary-photos";
 import { db } from "@/lib/db/client";
 import { findDiary, formatDiaryDate, listDiary } from "@/lib/diary";
@@ -18,6 +20,7 @@ export default async function DiaryPage() {
     findDiary(db),
     listDiary(db, { publicOnly: true }),
   ]);
+  if (diary && !diary.published) notFound();
 
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-4 pb-12">

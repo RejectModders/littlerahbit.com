@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 
 import { db } from "@/lib/db/client";
+import { viewerPhoto } from "@/lib/photo-types";
 import type { ProfileKind } from "@/lib/profile-types";
 import { listPublicProfiles } from "@/lib/profiles";
 import { cn } from "@/lib/utils";
 
 import { EmptyNote } from "./empty-note";
+import { PageFrame } from "./page-frame";
 import { ProfilePhotos } from "./profile-photos";
 
 const COPY = {
@@ -44,15 +46,11 @@ export async function ProfileList({ kind }: { kind: ProfileKind }) {
   const copy = COPY[kind];
 
   return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 pb-12 min-[1000px]:px-6">
-      <header className="rise">
-        <h1 className="text-[44px] leading-tight font-bold wrap-anywhere min-[720px]:text-6xl">
-          {section?.title ?? copy.title}
-        </h1>
-        {section?.subtitle ? <p>{section.subtitle}</p> : null}
-        {section?.description ? <p>{section.description}</p> : null}
-      </header>
-
+    <PageFrame
+      title={section?.title ?? copy.title}
+      subtitle={section?.subtitle}
+      description={section?.description}
+    >
       {list.length === 0 ? (
         <EmptyNote title={copy.emptyTitle}>{copy.empty}</EmptyNote>
       ) : (
@@ -66,18 +64,9 @@ export async function ProfileList({ kind }: { kind: ProfileKind }) {
             >
               <article className="bg-card border-orchid flex flex-col gap-3 rounded-[28px] border-2 border-dashed p-4 leading-relaxed wrap-anywhere">
                 <ProfilePhotos
-                  photos={profile.media.map(({ media }, n) => ({
-                    src: media.variants.lg,
-                    preview: media.variants.md,
-                    thumb: media.variants.thumb,
-                    alt:
-                      media.altText ??
-                      media.caption ??
-                      `Picture ${n + 1} of ${profile.name}`,
-                    width: media.width,
-                    height: media.height,
-                    caption: media.caption ?? undefined,
-                  }))}
+                  photos={profile.media.map(({ media }, n) =>
+                    viewerPhoto(media, `Picture ${n + 1} of ${profile.name}`),
+                  )}
                 />
                 <h2 className="text-[46px] leading-none font-bold">
                   {profile.name}
@@ -158,6 +147,6 @@ export async function ProfileList({ kind }: { kind: ProfileKind }) {
           ))}
         </ul>
       )}
-    </div>
+    </PageFrame>
   );
 }

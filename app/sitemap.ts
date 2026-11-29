@@ -34,11 +34,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const fixedUrls = ["diary", "people", "socials", "wishlist"].map((slug) => ({
-    url: `${siteUrl}/${slug}`,
-    changeFrequency: "monthly" as const,
-    priority: 0.5,
-  }));
+  // A page with its own record is listed above, or left out while hidden.
+  const recorded = await db
+    .select({ slug: sections.slug })
+    .from(sections)
+    .where(ne(sections.kind, "diary"));
+  const fixedUrls = ["diary", "people", "socials", "wishlist"]
+    .filter((slug) => !recorded.some((row) => row.slug === slug))
+    .map((slug) => ({
+      url: `${siteUrl}/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    }));
 
   return [...staticUrls, ...sectionUrls, ...fixedUrls];
 }

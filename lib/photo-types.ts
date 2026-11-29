@@ -11,17 +11,19 @@ export const PHOTO_TYPES: Record<string, string> = {
 export const PHOTO_ACCEPT = Object.keys(PHOTO_TYPES).join(",");
 
 export const REFUSED_PHOTO =
-  "That file type is not supported. Use a JPEG, PNG, WebP, GIF or AVIF picture.";
+  "that file type is not supported. use a jpeg, png, webp, gif or avif picture.";
 
 // Album names cannot contain a slash, so no album can ever be these folders.
 export const PROFILE_FOLDER = "/profiles";
 export const WISHLIST_FOLDER = "/wishlist";
+export const PAGE_FOLDER = "/pages";
 
 // Pictures uploaded for one page. They have no album and stay out of the gallery.
 export const OWN_FOLDERS = {
-  diary: "Diary",
-  [PROFILE_FOLDER]: "Profile",
-  [WISHLIST_FOLDER]: "Wishlist",
+  diary: "diary",
+  [PROFILE_FOLDER]: "profile",
+  [WISHLIST_FOLDER]: "wishlist",
+  [PAGE_FOLDER]: "page",
 };
 
 export const ownFolder = (

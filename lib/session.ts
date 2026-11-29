@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 
 // Returned by actions instead of redirecting, so the form keeps what was typed.
 export const SIGNED_OUT = [
-  "You have been signed out. Sign in again in a new tab, then try again.",
+  "you have been signed out. sign in again in a new tab, then try again.",
 ];
 
 /** The signed-in user, or null. Every admin action and page asks here. */

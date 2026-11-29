@@ -1,39 +1,29 @@
 import { Suspense } from "react";
 import { LoginForm } from "@/components/admin/login-form";
+import { Blossom, Posy } from "@/components/site/decorations";
+import { RabbitMark } from "@/components/site/site-header";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 
 export const metadata = {
-  title: "sign in — littlerahbit admin",
+  title: "sign in",
 };
 
 export default function AdminLoginPage() {
   return (
-    <div className="from-background via-background to-accent/20 relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br p-4">
-      <div className="bg-card/80 border-border/60 relative w-full max-w-sm overflow-hidden rounded-3xl border shadow-xl backdrop-blur">
-        <div className="bg-gradient-brand h-1" />
-
-        <div className="p-8 sm:p-10">
-          <div className="mb-8 flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-primary font-heading text-2xl font-bold tracking-tight">
-                littlerahbit
-              </h1>
-              <p className="text-muted-foreground font-script text-base">
-                your space
-              </p>
-            </div>
-            <ThemeToggle />
-          </div>
-
-          <p className="text-foreground/70 mb-5 text-sm">
-            sign in to add poems, photos, and little things.
-          </p>
-
+    <div className="flex min-h-[85dvh] flex-col items-center justify-center gap-4 py-6">
+      <div className="rise border-orchid from-lilac via-secondary to-accent relative flex w-full max-w-md flex-col items-center gap-4 rounded-[32px] border-2 border-dashed bg-linear-135 px-4 pt-20 pb-4">
+        <Blossom className="drift absolute top-3 left-3 size-16" />
+        <Posy className="drift absolute top-4 right-4 size-12" />
+        <RabbitMark />
+        <h1 className="text-[48px] leading-none font-bold">littlerahbit</h1>
+        <p className="text-center">sign in to add photos and little things.</p>
+        <div className="bg-card w-full rounded-[24px] p-4">
           <Suspense>
             <LoginForm />
           </Suspense>
         </div>
       </div>
+      <ThemeToggle />
     </div>
   );
 }

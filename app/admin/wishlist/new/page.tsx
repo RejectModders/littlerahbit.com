@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { AdminPage } from "@/components/admin/page-parts";
 import { WishForm } from "@/components/admin/wish-form";
 import { db } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/session";
@@ -12,15 +11,11 @@ export default async function NewWishPage() {
   const categories = categoriesOf(await listWishes(db));
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-      <Link
-        href="/admin/wishlist"
-        className="inline-flex min-h-11 items-center self-start font-bold"
-      >
-        Back to wishlist
-      </Link>
-      <h1 className="text-[42px] leading-tight font-bold">add a wish</h1>
+    <AdminPage
+      title="add a wish"
+      back={{ href: "/admin/wishlist", label: "wishlist" }}
+    >
       <WishForm categories={categories} />
-    </div>
+    </AdminPage>
   );
 }

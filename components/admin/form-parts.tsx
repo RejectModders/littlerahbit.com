@@ -1,14 +1,16 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { CARD } from "@/components/admin/page-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 export const FIELD =
   "border-primary/75 bg-card rounded-[14px] px-3 text-base md:text-base";
@@ -32,10 +34,10 @@ export async function uploadPhoto(file: File, fields: Record<string, string>) {
 
   const reason =
     res.status === 401
-      ? "You have been signed out."
+      ? "you have been signed out."
       : res.status === 429
         ? text
-        : (reply.error ?? `Upload failed (${res.status}).`);
+        : (reply.error ?? `upload failed (${res.status}).`);
   throw new UploadError(`${file.name} was not added. ${reason}`);
 }
 
@@ -55,7 +57,7 @@ export function useTask() {
         setErrors([
           err instanceof UploadError
             ? err.message
-            : "That did not work. Check your connection and that you are still signed in, then try again.",
+            : "that did not work. check your connection and that you are still signed in, then try again.",
         ]);
       }
     });
@@ -69,20 +71,82 @@ export function FormErrors({ errors }: { errors: string[] }) {
   return (
     <div
       role="alert"
-      className="border-destructive text-destructive rounded-2xl border-2 p-4 font-bold wrap-anywhere"
+      className="border-destructive text-destructive max-h-[35dvh] overflow-y-auto rounded-3xl border-2 p-4 font-bold wrap-anywhere"
     >
-      <p>That did not go through. Everything you wrote is still here.</p>
-      {errors.map((message) => (
-        <p key={message}>{message}</p>
-      ))}
-      <Link
-        href="/admin/login"
-        target="_blank"
-        className="inline-flex min-h-11 items-center underline underline-offset-4"
-      >
-        Open sign in in a new tab
-      </Link>
+      <p>that did not go through. everything you wrote is still here.</p>
+      <ul className="list-disc pl-5">
+        {errors.map((message) => (
+          <li key={message}>{message}</li>
+        ))}
+      </ul>
+      {errors.some((message) => message.includes("signed")) ? (
+        <Link
+          href="/admin/login"
+          target="_blank"
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
+        >
+          open sign in in a new tab
+        </Link>
+      ) : null}
     </div>
+  );
+}
+
+/**
+ * The shape of every editing screen: one or two cards, then the save button,
+ * which stays within reach while she scrolls.
+ */
+export function AdminForm({
+  onSubmit,
+  pending,
+  errors,
+  saveLabel,
+  side,
+  children,
+}: {
+  onSubmit: () => void;
+  pending: boolean;
+  errors: string[];
+  saveLabel: string;
+  /** A second card, beside the first on wide screens. */
+  side?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const card = cn(CARD, "flex min-w-0 flex-col gap-4");
+  return (
+    // The server checks every field, so all the problems show together.
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit();
+      }}
+    >
+      {/* Locked while saving, so nothing typed meanwhile is dropped. */}
+      <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-4",
+            side && "min-[1100px]:grid-cols-2",
+          )}
+        >
+          <div className={card}>{children}</div>
+          {side ? <div className={card}>{side}</div> : null}
+        </div>
+        <div
+          data-save-bar
+          className="bg-card border-orchid sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 rounded-[36px] border-2 border-dashed p-2 shadow-lg md:bottom-4"
+        >
+          <FormErrors errors={errors} />
+          <Button
+            type="submit"
+            className={cn(BUTTON, "md:max-w-sm md:self-center")}
+          >
+            {pending ? "one moment..." : saveLabel}
+          </Button>
+        </div>
+      </fieldset>
+    </form>
   );
 }
 
@@ -106,14 +170,15 @@ export function ConfirmDelete({
         variant="ghost"
         disabled={pending}
         onClick={() => setConfirming(true)}
-        className="text-destructive hover:text-destructive h-12 rounded-full text-base font-bold"
+        className="bg-accent text-berry hover:bg-accent/80 hover:text-berry dark:hover:bg-accent/80 h-12 self-center rounded-full px-6 text-base font-bold"
       >
+        <Trash2 aria-hidden="true" />
         {label}
       </Button>
     );
   }
   return (
-    <div className="border-destructive flex flex-col gap-3 rounded-3xl border-2 p-4">
+    <div className="border-destructive bg-card flex w-full max-w-md flex-col gap-3 self-center rounded-3xl border-2 p-4">
       <p className="font-bold">{question}</p>
       <Button
         type="button"
@@ -122,7 +187,7 @@ export function ConfirmDelete({
         onClick={onConfirm}
         className={BUTTON}
       >
-        Yes, delete it
+        yes, delete it
       </Button>
       <Button
         type="button"
@@ -132,9 +197,32 @@ export function ConfirmDelete({
         onClick={() => setConfirming(false)}
         className={BUTTON}
       >
-        Keep it
+        keep it
       </Button>
     </div>
+  );
+}
+
+/** A big tick box with its words beside it. */
+export function Toggle({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <label className="border-primary/75 bg-secondary flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border p-3 font-bold">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="accent-primary size-6 shrink-0"
+      />
+      {label}
+    </label>
   );
 }
 
@@ -165,6 +253,7 @@ export function Rows<T>({
   blank,
   onChange,
   field,
+  wide = false,
 }: {
   title: string;
   noun: string;
@@ -172,40 +261,54 @@ export function Rows<T>({
   blank: T;
   onChange: (next: T[]) => void;
   field: (item: T, set: (next: T) => void, name: string) => React.ReactNode;
+  /** Two beside each other on wide screens. */
+  wide?: boolean;
 }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-base font-bold">{title}</legend>
+      <legend className="font-script text-heading mb-2 text-[28px] leading-tight font-bold">
+        {title}
+      </legend>
       <div className="flex flex-col gap-3">
-        {items.map((item, i) => (
-          <div key={i} className="flex items-start gap-1">
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              {field(
-                item,
-                (next) =>
-                  onChange(items.map((old, n) => (n === i ? next : old))),
-                `${noun} ${i + 1}`,
-              )}
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => onChange(items.filter((_, n) => n !== i))}
-              aria-label={`Remove ${noun} ${i + 1}`}
-              className="size-12 rounded-full"
-            >
-              <X aria-hidden="true" />
-            </Button>
+        {items.length > 0 ? (
+          <div
+            className={cn(
+              "grid grid-cols-1 gap-3",
+              wide &&
+                "min-[1100px]:grid-cols-2 min-[1100px]:*:last:odd:col-span-2",
+            )}
+          >
+            {items.map((item, i) => (
+              <div key={i} className="flex min-w-0 items-start gap-1">
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  {field(
+                    item,
+                    (next) =>
+                      onChange(items.map((old, n) => (n === i ? next : old))),
+                    `${noun} ${i + 1}`,
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => onChange(items.filter((_, n) => n !== i))}
+                  aria-label={`remove ${noun} ${i + 1}`}
+                  className="size-12 rounded-full"
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </div>
+            ))}
           </div>
-        ))}
+        ) : null}
         <Button
           type="button"
           variant="outline"
           onClick={() => onChange([...items, blank])}
-          className="border-primary/75 h-12 rounded-full text-base font-bold"
+          className="border-primary/75 text-heading h-12 rounded-full border-dashed text-base font-bold"
         >
           <Plus aria-hidden="true" />
-          Add a {noun}
+          add a {noun}
         </Button>
       </div>
     </fieldset>

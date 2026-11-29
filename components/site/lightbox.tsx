@@ -59,14 +59,14 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Image viewer"
+      aria-label="picture viewer"
       className="motion-safe:animate-in motion-safe:fade-in-0 fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur"
       onClick={onClose}
     >
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Close"
+        aria-label="close"
         autoFocus
         onClick={(e) => {
           e.stopPropagation();
@@ -81,7 +81,7 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Previous"
+            aria-label="previous"
             onClick={(e) => {
               e.stopPropagation();
               prev();
@@ -93,7 +93,7 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Next"
+            aria-label="next"
             onClick={(e) => {
               e.stopPropagation();
               next();

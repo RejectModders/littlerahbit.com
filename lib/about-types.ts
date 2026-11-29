@@ -2,16 +2,16 @@
 
 // The lists on the About Me page, in the order they are shown.
 export const ABOUT_LISTS = [
-  { key: "hobbies", title: "Hobbies and interests", noun: "hobby", max: 200 },
-  { key: "games", title: "Favourite games", noun: "game", max: 200 },
-  { key: "music", title: "Favourite music", noun: "music pick", max: 200 },
+  { key: "hobbies", title: "hobbies and interests", noun: "hobby", max: 200 },
+  { key: "games", title: "favourite games", noun: "game", max: 200 },
+  { key: "music", title: "favourite music", noun: "music pick", max: 200 },
   {
     key: "activities",
-    title: "Favourite activities",
+    title: "favourite activities",
     noun: "favourite activity",
     max: 200,
   },
-  { key: "facts", title: "Random facts", noun: "random fact", max: 500 },
+  { key: "facts", title: "random facts", noun: "random fact", max: 500 },
 ] as const;
 
 export type About = { intro: string } & Record<

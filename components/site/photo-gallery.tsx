@@ -16,7 +16,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
   return (
     <div className="flex flex-col gap-4">
       {albums.length > 0 ? (
-        <div role="group" aria-label="Albums" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="albums" className="flex flex-wrap gap-2">
           {[null, ...albums].map((name) => (
             <button
               // Album names cannot contain a slash, so this key is free.
@@ -26,7 +26,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
               onClick={() => setAlbum(name)}
               className={chip(album === name)}
             >
-              {name ?? "All"}
+              {name ?? "all"}
             </button>
           ))}
         </div>

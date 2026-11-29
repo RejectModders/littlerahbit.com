@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Diary / Logs" };
+export const metadata: Metadata = { title: "diary / logs" };
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,7 @@ export default async function DiaryPage() {
       {list.length === 0 ? (
         <div className={cn(PAGE, "border-rose")}>
           <h2 className="text-[34px] leading-8 font-bold">a fresh page</h2>
-          <p>Nothing is written here yet. Come back soon.</p>
+          <p>nothing is written here yet. come back soon.</p>
         </div>
       ) : (
         list.map((entry, i) => (
@@ -52,7 +52,7 @@ export default async function DiaryPage() {
                 photos={entry.media.map(({ media }, n) => ({
                   src: media.variants.lg,
                   preview: media.variants.md,
-                  alt: media.altText ?? `Picture ${n + 1} from ${entry.title}`,
+                  alt: media.altText ?? `picture ${n + 1} from ${entry.title}`,
                   width: media.width,
                   height: media.height,
                   caption: media.caption ?? undefined,

@@ -1,6 +1,6 @@
 # littlerahbit.com
 
-> A soft, hand-illustrated personal gallery site — poems, pets, photos and pieces of Amanda's life. Built with Next.js, shadcn/ui, and a love for lavender.
+> A soft, hand-illustrated personal gallery site: a diary, pets, photos and pieces of Amanda's life. Built with Next.js, shadcn/ui, and a love for lavender.
 
 ✨ **Made with love by [RejectModders](https://rejectmodders.dev)** ✨
 
@@ -9,12 +9,11 @@
 ## Features
 
 - 🖼️ **Game photos**: albums, a grid that keeps proportions, captions and descriptions.
-- ✍️ **Poems & journal entries** — Markdown-friendly, drag-to-reorder.
+- ✍️ **Diary and custom pages**: write entries, or make new pages with words and pictures. Their addresses come from the page name.
 - 🐴 **Hand-coded SVG flowers & horses** — recolor via CSS variables, no asset licensing.
 - 🌸 **Lavender → baby pink** gradient theme with full light/dark mode.
-- 📱 **Mobile-first** — 60fps scroll-reveals, accessible nav, sheet menu.
-- 🔐 **Single-admin panel**: phone-first photo and diary forms, content editor.
-- 📡 **RSS feed** for poems at `/poems/rss.xml`.
+- 📱 **Mobile-first**: gentle motion, accessible nav, thumb-reach admin menu.
+- 🔐 **Single-admin panel**: phone-first editing for every page, comfortable on a computer too.
 - ♿ **WCAG 2.2 AA** defaults, `prefers-reduced-motion` respected.
 - 🚀 **MIT licensed**, self-host anywhere with Node 22+.
 
@@ -26,8 +25,8 @@
 - [shadcn/ui](https://ui.shadcn.com) (base-nova preset) on [Base UI](https://base-ui.com)
 - [Auth.js v5](https://authjs.dev) (Credentials provider, JWT sessions)
 - [Drizzle ORM](https://orm.drizzle.team) + [SQLite](https://sqlite.org) via [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)
-- Native CSS animations, including `animation-timeline: view()`
-- [next-themes](https://github.com/pacocoursey/next-themes), [sonner](https://sonner.emilkowal.ski), [lucide-react](https://lucide.dev)
+- Native CSS animations
+- [next-themes](https://github.com/pacocoursey/next-themes), [lucide-react](https://lucide.dev)
 - [sharp](https://sharp.pixelplumbing.com/) for the upload pipeline
 
 ## Quick start
@@ -238,19 +237,18 @@ These depend on the panel and have not been checked on a real one.
 ```
 littlerahbit.com/
 ├── app/
-│   ├── (public)/         # visitor pages (Home, About, Poems, …)
+│   ├── (public)/         # visitor pages, including [slug] for custom ones
 │   ├── admin/            # authenticated admin (Start, Photos, Diary, Pages, Settings)
 │   ├── api/
 │   │   ├── auth/         # Auth.js + password change
 │   │   └── upload/       # image upload (magic-byte validated)
-│   ├── poems/rss.xml/    # RSS for poems
 │   ├── sitemap.ts, robots.ts
 │   └── globals.css       # design tokens (light + dark)
 ├── auth.ts               # Auth.js v5 config
 ├── components/
 │   ├── ui/               # shadcn primitives
 │   ├── site/             # header, footer, flowers, horses, lightbox
-│   └── admin/            # sidebar, section editor, uploader
+│   └── admin/            # navigation, forms, picture picker
 ├── lib/
 │   ├── db/               # Drizzle schema, client, migrations, seed
 │   ├── photos.ts         # albums, gallery list, editing and deleting

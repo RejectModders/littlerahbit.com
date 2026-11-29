@@ -17,7 +17,7 @@ export function ProfilePhotos({ photos }: { photos: Photo[] }) {
       <button
         type="button"
         onClick={() => setActiveIndex(0)}
-        aria-label={`Open larger: ${main.alt}`}
+        aria-label={`open larger: ${main.alt}`}
         // Caps the height at 28rem and holds the space while loading.
         style={{ maxWidth: `${(28 * main.width) / main.height}rem` }}
         className="mx-auto block w-full cursor-zoom-in rounded-[20px]"
@@ -38,7 +38,7 @@ export function ProfilePhotos({ photos }: { photos: Photo[] }) {
               <button
                 type="button"
                 onClick={() => setActiveIndex(i + 1)}
-                aria-label={`Open larger: ${photo.alt}`}
+                aria-label={`open larger: ${photo.alt}`}
                 className="bg-secondary block size-[72px] cursor-zoom-in overflow-hidden rounded-xl"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}

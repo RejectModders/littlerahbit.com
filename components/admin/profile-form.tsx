@@ -8,18 +8,16 @@ import {
   saveProfileAction,
 } from "@/app/_actions/profiles";
 import {
-  BUTTON,
+  AdminForm,
   ConfirmDelete,
+  Field,
   FIELD,
-  FormErrors,
   Rows,
   TextRows,
   useTask,
 } from "@/components/admin/form-parts";
 import { PhotoPicker, usePhotos } from "@/components/admin/photo-picker";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PROFILE_FOLDER } from "@/lib/photo-types";
 import { RELATIONS, type ProfileKind } from "@/lib/profile-types";
@@ -62,8 +60,7 @@ export function ProfileForm({ kind, profile }: Props) {
   const { photos, setPhotos, upload } = usePhotos(profile?.photos);
   const { errors, pending, run } = useTask();
 
-  function save(event: React.FormEvent) {
-    event.preventDefault();
+  function save() {
     run(async () => {
       const mediaIds = await upload(PROFILE_FOLDER);
       return saveProfileAction({ ...values, id, kind, mediaIds });
@@ -87,129 +84,117 @@ export function ProfileForm({ kind, profile }: Props) {
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      <form onSubmit={save}>
-        {/* Locked while saving, so nothing typed meanwhile is dropped. */}
-        <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3.5">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="name" className="text-base font-bold">
-              Name
-            </Label>
+    <>
+      <AdminForm
+        onSubmit={save}
+        pending={pending}
+        errors={errors}
+        saveLabel="save profile"
+        side={
+          <>
+            {kind === "pet" ? (
+              textRows("traits", "personality traits", "trait", 60)
+            ) : (
+              <Rows
+                title="special dates"
+                noun="date"
+                items={values.dates}
+                blank={{ label: "", date: "" }}
+                onChange={(dates) => set({ dates })}
+                field={(row, change, name) => (
+                  <>
+                    <Input
+                      aria-label={`name of ${name}`}
+                      placeholder="what is it?"
+                      maxLength={100}
+                      value={row.label}
+                      onChange={(e) =>
+                        change({ ...row, label: e.target.value })
+                      }
+                      className={`${FIELD} h-12`}
+                    />
+                    <Input
+                      type="date"
+                      aria-label={`day of ${name}`}
+                      value={row.date}
+                      onChange={(e) => change({ ...row, date: e.target.value })}
+                      className={`${FIELD} h-12`}
+                    />
+                  </>
+                )}
+              />
+            )}
+            {textRows("memories", "favourite memories", "memory", 2000)}
+            {kind === "pet"
+              ? textRows("facts", "fun facts", "fun fact", 500)
+              : null}
+          </>
+        }
+      >
+        <Field id="name" label="name">
+          <Input
+            id="name"
+            required
+            maxLength={100}
+            value={values.name}
+            onChange={(e) => set({ name: e.target.value })}
+            className={`${FIELD} h-12`}
+          />
+        </Field>
+        {kind === "person" ? (
+          <Field id="relation" label="who they are to you">
+            <select
+              id="relation"
+              value={values.relation ?? ""}
+              onChange={(e) =>
+                set({ relation: e.target.value as Values["relation"] })
+              }
+              className={cn(FIELD, "h-12 w-full border")}
+            >
+              {RELATIONS.map((relation) => (
+                <option key={relation} value={relation}>
+                  {relation}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : (
+          <Field id="birthday" label="birthday (optional)">
             <Input
-              id="name"
-              required
-              maxLength={100}
-              value={values.name}
-              onChange={(e) => set({ name: e.target.value })}
+              id="birthday"
+              type="date"
+              value={values.birthday}
+              onChange={(e) => set({ birthday: e.target.value })}
               className={`${FIELD} h-12`}
             />
-          </div>
-          {kind === "person" ? (
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="relation" className="text-base font-bold">
-                Who they are to you
-              </Label>
-              <select
-                id="relation"
-                value={values.relation ?? ""}
-                onChange={(e) =>
-                  set({ relation: e.target.value as Values["relation"] })
-                }
-                className={cn(FIELD, "h-12 w-full border capitalize")}
-              >
-                {RELATIONS.map((relation) => (
-                  <option key={relation} value={relation}>
-                    {relation}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="birthday" className="text-base font-bold">
-                Birthday (optional)
-              </Label>
-              <Input
-                id="birthday"
-                type="date"
-                value={values.birthday}
-                onChange={(e) => set({ birthday: e.target.value })}
-                className={`${FIELD} h-12`}
-              />
-            </div>
-          )}
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="description" className="text-base font-bold">
-              Description (optional)
-            </Label>
-            <Textarea
-              id="description"
-              rows={4}
-              maxLength={5000}
-              value={values.description}
-              onChange={(e) => set({ description: e.target.value })}
-              className={`${FIELD} py-3`}
-            />
-          </div>
-
-          <PhotoPicker
-            label="Add pictures from camera roll (optional)"
-            photos={photos}
-            onChange={setPhotos}
-            chooseMain
+          </Field>
+        )}
+        <Field id="description" label="description (optional)">
+          <Textarea
+            id="description"
+            rows={4}
+            maxLength={5000}
+            value={values.description}
+            onChange={(e) => set({ description: e.target.value })}
+            className={`${FIELD} py-3`}
           />
-
-          {kind === "pet" ? (
-            textRows("traits", "Personality traits", "trait", 60)
-          ) : (
-            <Rows
-              title="Special dates"
-              noun="date"
-              items={values.dates}
-              blank={{ label: "", date: "" }}
-              onChange={(dates) => set({ dates })}
-              field={(row, change, name) => (
-                <>
-                  <Input
-                    aria-label={`Name of ${name}`}
-                    placeholder="What is it?"
-                    maxLength={100}
-                    value={row.label}
-                    onChange={(e) => change({ ...row, label: e.target.value })}
-                    className={`${FIELD} h-12`}
-                  />
-                  <Input
-                    type="date"
-                    aria-label={`Day of ${name}`}
-                    value={row.date}
-                    onChange={(e) => change({ ...row, date: e.target.value })}
-                    className={`${FIELD} h-12`}
-                  />
-                </>
-              )}
-            />
-          )}
-          {textRows("memories", "Favourite memories", "memory", 2000)}
-          {kind === "pet"
-            ? textRows("facts", "Fun facts", "fun fact", 500)
-            : null}
-
-          <FormErrors errors={errors} />
-
-          <Button type="submit" className={BUTTON}>
-            {pending ? "One moment..." : "Save profile"}
-          </Button>
-        </fieldset>
-      </form>
+        </Field>
+        <PhotoPicker
+          label="add pictures from camera roll (optional)"
+          photos={photos}
+          onChange={setPhotos}
+          chooseMain
+        />
+      </AdminForm>
 
       {profile ? (
         <ConfirmDelete
-          label="Delete this profile"
-          question="Delete this profile for good? Its pictures stay in your photo library."
+          label="delete this profile"
+          question="delete this profile for good? its pictures stay in your photo library."
           pending={pending}
           onConfirm={() => run(() => deleteProfileAction(id))}
         />
       ) : null}
-    </div>
+    </>
   );
 }

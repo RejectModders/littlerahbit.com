@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AdminPage } from "@/components/admin/page-parts";
 import { WishForm } from "@/components/admin/wish-form";
 import { db } from "@/lib/db/client";
 import { diaryId } from "@/lib/diary";
@@ -19,14 +19,10 @@ export default async function EditWishPage({ params }: Props) {
   const categories = categoriesOf(await listWishes(db));
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-      <Link
-        href="/admin/wishlist"
-        className="inline-flex min-h-11 items-center self-start font-bold"
-      >
-        Back to wishlist
-      </Link>
-      <h1 className="text-[42px] leading-tight font-bold">edit wish</h1>
+    <AdminPage
+      title="edit wish"
+      back={{ href: "/admin/wishlist", label: "wishlist" }}
+    >
       <WishForm
         key={wish.id}
         categories={categories}
@@ -42,6 +38,6 @@ export default async function EditWishPage({ params }: Props) {
             : [],
         }}
       />
-    </div>
+    </AdminPage>
   );
 }

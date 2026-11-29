@@ -5,6 +5,18 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** A calendar day in lowercase words. Days are stored as UTC midnight. */
+export const formatDay = (day: Date, weekday?: "long") =>
+  day
+    .toLocaleDateString("en-GB", {
+      weekday,
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+    .toLowerCase();
+
 /** A round filter button, such as an album picker. */
 export const chip = (active: boolean) =>
   cn(

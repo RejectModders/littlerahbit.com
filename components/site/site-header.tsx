@@ -11,50 +11,50 @@ import { ThemeToggle } from "@/components/site/theme-toggle";
 const NAV = [
   {
     href: "/",
-    label: "Home",
-    short: "Home",
+    label: "home",
+    short: "home",
     icon: "M3 11l9-8 9 8M5 10v10h14V10",
   },
   {
     href: "/gallery",
-    label: "Game Photos",
-    short: "Photos",
+    label: "game photos",
+    short: "photos",
     icon: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4",
   },
   {
     href: "/diary",
-    label: "Diary / Logs",
-    short: "Diary",
+    label: "diary / logs",
+    short: "diary",
     icon: "M6 3h13v18H6zM9 3v18M12 8h4M12 12h4",
   },
   {
     href: "/people",
-    label: "Friends & Boyfriend",
-    short: "People",
+    label: "friends & boyfriend",
+    short: "people",
     icon: "M12 20s-8-4.9-8-11a4.3 4.3 0 018-2.2A4.3 4.3 0 0120 9c0 6.1-8 11-8 11z",
   },
   {
     href: "/pets",
-    label: "Pets",
-    short: "Pets",
+    label: "pets",
+    short: "pets",
     icon: "M12 12c3 0 5 3 5 5.5 0 3-3.5 1.5-5 1.5s-5 1.5-5-1.5c0-2.5 2-5.5 5-5.5zM4 9.5a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0M8 5.5a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0M13 5.5a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0M17 9.5a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0",
   },
   {
     href: "/about-me",
-    label: "About Me",
-    short: "About",
+    label: "about me",
+    short: "about",
     icon: "M12 3c.8 5 4 8.2 9 9-5 .8-8.2 4-9 9-.8-5-4-8.2-9-9 5-.8 8.2-4 9-9z",
   },
   {
     href: "/socials",
-    label: "Socials",
-    short: "Socials",
+    label: "socials",
+    short: "socials",
     icon: "M4 5h16v11H9l-5 4z",
   },
   {
     href: "/wishlist",
-    label: "Wishlist",
-    short: "Wishlist",
+    label: "wishlist",
+    short: "wishlist",
     icon: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 3 9.5 3S12 7 12 7s0-4 2.5-4S15 7 12 7",
   },
 ] as const;
@@ -90,7 +90,7 @@ export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean } = {}) {
         </div>
       </div>
 
-      <nav aria-label="Sections">
+      <nav aria-label="sections">
         <ul className="grid grid-cols-4 gap-2 min-[1000px]:flex min-[1000px]:justify-center min-[1000px]:gap-1.5">
           {NAV.map((item) => {
             const active = pathname === item.href;
@@ -132,7 +132,7 @@ export function SiteHeader({ isAdmin = false }: { isAdmin?: boolean } = {}) {
   );
 }
 
-function RabbitMark() {
+export function RabbitMark() {
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true" className="size-8 sm:size-10">
       <g fill="#B39DDB">

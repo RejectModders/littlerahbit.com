@@ -17,37 +17,37 @@ const WANDER = [
   {
     href: "/people",
     title: "friends & boyfriend",
-    text: "The people I love and our favourite memories.",
+    text: "the people i love and our favourite memories.",
     tone: MIST,
   },
   {
     href: "/pets",
     title: "pets",
-    text: "Very small, very spoiled, very much in charge.",
+    text: "very small, very spoiled, very much in charge.",
     tone: PETAL,
   },
   {
     href: "/about-me",
     title: "about me",
-    text: "Hobbies, favourite games, music and random facts.",
+    text: "hobbies, favourite games, music and random facts.",
     tone: PAPER,
   },
   {
     href: "/socials",
     title: "socials",
-    text: "Where else to find me.",
+    text: "where else to find me.",
     tone: PAPER,
   },
   {
     href: "/wishlist",
     title: "wishlist",
-    text: "Things I am dreaming about.",
+    text: "things i am dreaming about.",
     tone: MIST,
   },
   {
     href: "/gallery",
     title: "game photos",
-    text: "Screenshots sorted into little albums.",
+    text: "screenshots sorted into little albums.",
     tone: PETAL,
   },
 ];
@@ -71,7 +71,7 @@ export default async function HomePage() {
           welcome to my little corner
         </h1>
         <p className="max-w-[34rem] text-[17px] leading-relaxed min-[720px]:text-[19px]">
-          A small, soft place for my photos, my diary, my people and my pets.
+          a small, soft place for my photos, my diary, my people and my pets.
         </p>
         <div className="flex flex-col justify-center gap-3 self-stretch min-[720px]:flex-row min-[720px]:self-center">
           <Link
@@ -81,7 +81,7 @@ export default async function HomePage() {
               "shadow-primary/25 h-12 rounded-full px-[26px] text-base font-bold shadow-lg",
             )}
           >
-            Read my diary
+            read my diary
           </Link>
           <Link
             href="/gallery"
@@ -90,7 +90,7 @@ export default async function HomePage() {
               "border-orchid bg-card text-heading dark:border-orchid dark:bg-card h-12 rounded-full border-2 px-[26px] text-base font-bold",
             )}
           >
-            See my photos
+            see my photos
           </Link>
         </div>
       </section>
@@ -118,7 +118,7 @@ export default async function HomePage() {
                   <img
                     src={photo.variants.sm}
                     // The caption below is read out, so it is not repeated here.
-                    alt={photo.altText ?? (photo.caption ? "" : "A new photo")}
+                    alt={photo.altText ?? (photo.caption ? "" : "a new photo")}
                     loading="lazy"
                     className="h-[200px] w-full rounded-[10px] object-cover"
                   />
@@ -158,7 +158,7 @@ export default async function HomePage() {
                   href={`/diary#entry-${entry.id}`}
                   className="text-primary inline-flex min-h-11 items-center font-bold underline underline-offset-4"
                 >
-                  Keep reading
+                  keep reading
                 </Link>
               </>
             ) : (
@@ -166,7 +166,7 @@ export default async function HomePage() {
                 <h3 className="text-[34px] leading-8 font-bold">
                   a fresh page
                 </h3>
-                <p>Nothing is written here yet. Come back soon.</p>
+                <p>nothing is written here yet. come back soon.</p>
               </>
             )}
           </article>

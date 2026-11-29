@@ -2,7 +2,7 @@ import { ProfileList } from "@/components/site/profile-list";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Pets" };
+export const metadata: Metadata = { title: "pets" };
 
 export const dynamic = "force-dynamic";
 

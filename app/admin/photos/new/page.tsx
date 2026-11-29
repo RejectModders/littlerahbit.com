@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { AdminPage } from "@/components/admin/page-parts";
 import { PhotoAddForm } from "@/components/admin/photo-add-form";
 import { db } from "@/lib/db/client";
 import { listAlbums } from "@/lib/photos";
@@ -12,15 +11,11 @@ export default async function AddPhotosPage() {
   const albums = await listAlbums(db);
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-      <Link
-        href="/admin/photos"
-        className="inline-flex min-h-11 items-center self-start font-bold"
-      >
-        Back to my photos
-      </Link>
-      <h1 className="text-[42px] leading-tight font-bold">add photos</h1>
+    <AdminPage
+      title="add photos"
+      back={{ href: "/admin/photos", label: "my photos" }}
+    >
       <PhotoAddForm albums={albums} />
-    </div>
+    </AdminPage>
   );
 }

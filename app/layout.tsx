@@ -1,7 +1,6 @@
 import { Caveat, Quicksand } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 
-import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import "./globals.css";
@@ -30,14 +29,14 @@ export const metadata: Metadata = {
     template: `%s | ${siteName}`,
   },
   description:
-    "littlerahbit: poems, photos, pets, and pretty things from amanda's life.",
+    "littlerahbit: photos, a diary, pets, and pretty things from amanda's life.",
   applicationName: siteName,
-  authors: [{ name: "Amanda" }],
-  creator: "Amanda",
+  authors: [{ name: "amanda" }],
+  creator: "amanda",
   keywords: [
     "littlerahbit",
-    "Amanda",
-    "poems",
+    "amanda",
+    "diary",
     "gallery",
     "personal site",
     "lavender",
@@ -48,12 +47,12 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName,
     title: `littlerahbit | amanda's personal site`,
-    description: "poems, photos, pets, and pretty things from amanda's life.",
+    description: "photos, a diary, pets, and pretty things from amanda's life.",
   },
   twitter: {
     card: "summary_large_image",
     title: `littlerahbit | amanda's personal site`,
-    description: "poems, photos, pets, and pretty things from amanda's life.",
+    description: "photos, a diary, pets, and pretty things from amanda's life.",
   },
 };
 
@@ -74,15 +73,6 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <TooltipProvider delay={150}>{children}</TooltipProvider>
-          <Toaster
-            position="top-center"
-            toastOptions={{
-              classNames: {
-                toast:
-                  "bg-popover text-popover-foreground border border-border shadow-lg",
-              },
-            }}
-          />
         </ThemeProvider>
       </body>
     </html>

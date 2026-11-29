@@ -111,7 +111,7 @@ test("profiles, their pictures, validation, hiding and deletion", async () => {
     assert.equal(await listPublicProfiles(db, "pet"), null);
     assert.deepEqual((await listPublicProfiles(db, "person"))!.list, []);
 
-    const uses = { diary: 0, profiles: 1, wishlist: 0 };
+    const uses = { diary: 0, pages: 0, profiles: 1, wishlist: 0 };
     assert.deepEqual(await photoUses(db, first), uses);
     const unwarned = { id: first, uses: { ...uses, profiles: 0, wishlist: 0 } };
     assert.equal((await deletePhoto(store, unwarned)).length, 1);

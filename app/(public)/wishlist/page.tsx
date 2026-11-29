@@ -13,7 +13,7 @@ import { groupWishes, listWishes } from "@/lib/wishlist";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Wishlist" };
+export const metadata: Metadata = { title: "wishlist" };
 
 export const dynamic = "force-dynamic";
 
@@ -26,12 +26,12 @@ export default async function WishlistPage() {
   return (
     <PageFrame
       title={section?.title ?? "wishlist"}
-      subtitle={section?.subtitle ?? "Things I am dreaming about."}
+      subtitle={section?.subtitle ?? "things i am dreaming about."}
       description={section?.description}
     >
       {groups.length === 0 ? (
         <EmptyNote title="no wishes just yet">
-          The list is still being dreamed up. Come back soon.
+          the list is still being dreamed up. come back soon.
         </EmptyNote>
       ) : (
         groups.map(({ category, wishes }) => (
@@ -48,7 +48,7 @@ export default async function WishlistPage() {
                     {wish.media ? (
                       <ProfilePhotos
                         photos={[
-                          viewerPhoto(wish.media, `Picture of ${wish.title}`),
+                          viewerPhoto(wish.media, `picture of ${wish.title}`),
                         ]}
                       />
                     ) : (
@@ -64,7 +64,7 @@ export default async function WishlistPage() {
                     ) : null}
                     {wish.price ? (
                       <p className="text-berry font-bold">
-                        Price: {wish.price}
+                        price: {wish.price}
                       </p>
                     ) : null}
                     <p
@@ -80,7 +80,7 @@ export default async function WishlistPage() {
                       ) : (
                         <Heart className="size-5" aria-hidden="true" />
                       )}
-                      {wish.purchased ? "Purchased" : "Still wanted"}
+                      {wish.purchased ? "purchased" : "still wanted"}
                     </p>
                   </article>
                 </li>

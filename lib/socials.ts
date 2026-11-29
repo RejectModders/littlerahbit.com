@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { openDatabase } from "./db/open";
-import { webLink, words } from "./fields";
+import { messages, webLink, words } from "./fields";
 import { readConfig, writeConfig } from "./pages";
 import { PLATFORMS, type Platform, type SocialAccount } from "./social-types";
 
@@ -16,8 +16,8 @@ const account = z.object({
     .pipe(
       z
         .string()
-        .min(1, "Every account needs a link starting with https:// or http://.")
-        .max(2000, "That link is too long."),
+        .min(1, "every account needs a link starting with https:// or http://.")
+        .max(2000, "that link is too long."),
     ),
 });
 
@@ -29,7 +29,7 @@ const isUsed = (row: unknown) => {
 const socialsInput = z.preprocess(
   // Rows left blank are dropped, so an unused one never blocks saving.
   (rows) => (Array.isArray(rows) ? rows.filter(isUsed) : rows),
-  z.array(account).max(30, "Use up to 30 accounts."),
+  z.array(account).max(30, "use up to 30 accounts."),
 );
 
 /** Stored rows are checked again, so a bad link is never put on a page. */
@@ -45,9 +45,7 @@ export async function listSocials(db: Db): Promise<SocialAccount[]> {
 /** Replaces the whole list. Returns messages when nothing was saved. */
 export async function saveSocials(db: Db, input: unknown): Promise<string[]> {
   const parsed = socialsInput.safeParse(input);
-  if (!parsed.success) {
-    return [...new Set(parsed.error.issues.map((i) => i.message))];
-  }
+  if (!parsed.success) return messages(parsed.error);
   await writeConfig(db, "socials", parsed.data);
   return [];
 }

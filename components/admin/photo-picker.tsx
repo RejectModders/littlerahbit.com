@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { uploadPhoto } from "@/components/admin/form-parts";
 import { Button } from "@/components/ui/button";
-import { PHOTO_ACCEPT } from "@/lib/photo-types";
+import { PHOTO_ACCEPT, PHOTO_TYPES, REFUSED_PHOTO } from "@/lib/photo-types";
 import { cn } from "@/lib/utils";
 
 export type PickedPhoto = {
@@ -57,8 +57,15 @@ export function PhotoPicker({
   /** One picture only: picking another replaces it. */
   single?: boolean;
 }) {
+  const [refused, setRefused] = useState<string[]>([]);
+
   function addPhotos(files: FileList | null) {
-    const added = Array.from(files ?? [], (file) => ({
+    const picked = Array.from(files ?? []);
+    // An unknown type is left for the server to check.
+    const allowed = (file: File) =>
+      !file.type || Object.hasOwn(PHOTO_TYPES, file.type);
+    setRefused(picked.filter((f) => !allowed(f)).map((f) => f.name));
+    const added = picked.filter(allowed).map((file) => ({
       key: nanoid(),
       src: URL.createObjectURL(file),
       file,
@@ -77,72 +84,78 @@ export function PhotoPicker({
   }
 
   return (
-    <>
-      <label className="border-primary bg-secondary text-heading focus-within:ring-ring flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed p-4 text-center font-bold focus-within:ring-3">
-        <ImagePlus className="size-8" aria-hidden="true" />
-        {label}
-        <input
-          type="file"
-          accept={PHOTO_ACCEPT}
-          multiple={!single}
-          className="sr-only"
-          onChange={(e) => {
-            addPhotos(e.target.files);
-            // So the same picture can be picked again after removing it.
-            e.target.value = "";
-          }}
-        />
-      </label>
-
-      {photos.length > 0 ? (
-        <>
-          <ul
-            className={cn(
-              "grid gap-2.5",
-              single ? "grid-cols-1" : "grid-cols-2 min-[600px]:grid-cols-3",
+    <div className="flex flex-col gap-3">
+      {/* The button fills the last space, so the grid always comes out even. */}
+      <ul className={cn("grid gap-2.5", !single && "grid-cols-2")}>
+        {photos.map((photo, i) => (
+          <li key={photo.key} className="flex min-w-0 flex-col gap-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo.src}
+              alt={`chosen picture ${i + 1}`}
+              className="bg-secondary h-36 w-full rounded-2xl object-contain"
+            />
+            {!chooseMain ? null : i === 0 ? (
+              <p className="bg-lilac text-heading flex h-11 items-center justify-center rounded-full text-sm font-bold">
+                main photo
+              </p>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => makeMain(photo)}
+                aria-label={`make picture ${i + 1} the main photo`}
+                className="h-11 rounded-full font-bold"
+              >
+                make main
+              </Button>
             )}
-          >
-            {photos.map((photo, i) => (
-              <li key={photo.key} className="flex min-w-0 flex-col gap-1">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photo.src}
-                  alt={`Chosen picture ${i + 1}`}
-                  className="bg-secondary h-32 w-full rounded-2xl object-contain"
-                />
-                {!chooseMain ? null : i === 0 ? (
-                  <p className="bg-lilac text-heading flex h-11 items-center justify-center rounded-full text-sm font-bold">
-                    Main photo
-                  </p>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => makeMain(photo)}
-                    aria-label={`Make picture ${i + 1} the main photo`}
-                    className="h-11 rounded-full font-bold"
-                  >
-                    Make main
-                  </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => removePhoto(photo)}
-                  aria-label={`Remove picture ${i + 1}`}
-                  className="h-11 rounded-full font-bold"
-                >
-                  <X aria-hidden="true" />
-                  Remove
-                </Button>
-              </li>
-            ))}
-          </ul>
-          <p className="text-muted-foreground text-sm">
-            Removed pictures that were already saved stay in your photo library.
-          </p>
-        </>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => removePhoto(photo)}
+              aria-label={`remove picture ${i + 1}`}
+              className="h-11 rounded-full font-bold"
+            >
+              <X aria-hidden="true" />
+              remove
+            </Button>
+          </li>
+        ))}
+        <li
+          className={cn(
+            "flex min-w-0",
+            !single && photos.length % 2 === 0 && "col-span-2",
+          )}
+        >
+          <label className="border-primary bg-secondary text-heading focus-within:ring-ring flex min-h-36 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed p-4 text-center font-bold focus-within:ring-3">
+            <ImagePlus className="size-9" aria-hidden="true" />
+            {label}
+            <input
+              type="file"
+              accept={PHOTO_ACCEPT}
+              multiple={!single}
+              className="sr-only"
+              onChange={(e) => {
+                addPhotos(e.target.files);
+                // So the same picture can be picked again after removing it.
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </li>
+      </ul>
+
+      {refused.length > 0 ? (
+        <p role="alert" className="text-destructive font-bold wrap-anywhere">
+          not added: {refused.join(", ")}. {REFUSED_PHOTO}
+        </p>
       ) : null}
-    </>
+      {photos.some((photo) => !photo.file) ? (
+        <p className="text-muted-foreground text-sm">
+          removed pictures that were already saved stay in your photo library.
+        </p>
+      ) : null}
+    </div>
   );
 }

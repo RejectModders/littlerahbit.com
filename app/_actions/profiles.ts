@@ -28,6 +28,6 @@ export async function deleteProfileAction(id: unknown) {
   const kind = parsed.success
     ? await deleteProfile(db, parsed.data)
     : undefined;
-  if (!kind) return ["That profile could not be found."];
+  if (!kind) return ["that profile could not be found."];
   done(kind, "deleted");
 }

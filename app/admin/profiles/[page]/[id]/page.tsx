@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AdminPage } from "@/components/admin/page-parts";
 import { ProfileForm } from "@/components/admin/profile-form";
 import { db } from "@/lib/db/client";
 import { diaryId } from "@/lib/diary";
@@ -22,14 +22,10 @@ export default async function EditProfilePage({ params }: Props) {
   if (!profile) notFound();
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-      <Link
-        href={`/admin/profiles/${page}`}
-        className="inline-flex min-h-11 items-center self-start font-bold"
-      >
-        Back to {heading}
-      </Link>
-      <h1 className="text-[42px] leading-tight font-bold">edit profile</h1>
+    <AdminPage
+      title="edit profile"
+      back={{ href: `/admin/profiles/${page}`, label: heading }}
+    >
       <ProfileForm
         key={profile.id}
         kind={kind}
@@ -49,6 +45,6 @@ export default async function EditProfilePage({ params }: Props) {
           })),
         }}
       />
-    </div>
+    </AdminPage>
   );
 }

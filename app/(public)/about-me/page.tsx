@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "About Me" };
+export const metadata: Metadata = { title: "about me" };
 
 export const dynamic = "force-dynamic";
 
@@ -43,9 +43,7 @@ export default async function AboutMePage() {
                   TONES[i % TONES.length],
                 )}
               >
-                <h2 className="text-[34px] leading-tight font-bold lowercase">
-                  {title}
-                </h2>
+                <h2 className="text-[34px] leading-tight font-bold">{title}</h2>
                 <ul className="list-disc pl-5">
                   {about[key].map((item, n) => (
                     <li key={n} className="pt-2 whitespace-pre-wrap">
@@ -60,7 +58,7 @@ export default async function AboutMePage() {
       ) : null}
       {!about.intro && lists.length === 0 ? (
         <EmptyNote title="still writing this one">
-          The introduction is on its way. Come back soon.
+          the introduction is on its way. come back soon.
         </EmptyNote>
       ) : null}
     </PageFrame>

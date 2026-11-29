@@ -9,7 +9,7 @@ import { listGallery } from "@/lib/photos";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Game Photos" };
+export const metadata: Metadata = { title: "game photos" };
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +37,7 @@ export default async function GalleryPage() {
 
       {photos.length === 0 ? (
         <EmptyNote title="nothing here just yet">
-          New pictures will show up here soon. Come back and have a peek.
+          new pictures will show up here soon. come back and have a peek.
         </EmptyNote>
       ) : (
         <PhotoGallery photos={photos} />

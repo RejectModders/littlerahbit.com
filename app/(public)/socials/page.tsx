@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Socials" };
+export const metadata: Metadata = { title: "socials" };
 
 export const dynamic = "force-dynamic";
 
@@ -32,12 +32,12 @@ export default async function SocialsPage() {
   return (
     <PageFrame
       title={section?.title ?? "socials"}
-      subtitle={section?.subtitle ?? "Where else to find me."}
+      subtitle={section?.subtitle ?? "where else to find me."}
       description={section?.description}
     >
       {accounts.length === 0 ? (
         <EmptyNote title="no links just yet">
-          The accounts are still being added. Come back soon.
+          the accounts are still being added. come back soon.
         </EmptyNote>
       ) : (
         <ul className={cn(EVEN_GRID, "rise")}>

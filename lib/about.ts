@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { ABOUT_LISTS, type About } from "./about-types";
 import type { openDatabase } from "./db/open";
-import { list, words } from "./fields";
+import { list, messages, words } from "./fields";
 import { findPage, readConfig, writeConfig } from "./pages";
 
 type Db = ReturnType<typeof openDatabase>;
@@ -32,7 +32,7 @@ export async function getAbout(db: Db): Promise<About> {
 /** Returns messages when nothing was saved. */
 export async function saveAbout(db: Db, input: unknown): Promise<string[]> {
   const parsed = aboutInput.safeParse(input);
-  if (!parsed.success) return parsed.error.issues.map((i) => i.message);
+  if (!parsed.success) return messages(parsed.error);
   await writeConfig(db, "about", parsed.data);
   return [];
 }

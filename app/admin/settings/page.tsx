@@ -1,172 +1,133 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Lock, Moon, Sun } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
 
-import { Button } from "@/components/ui/button";
+import {
+  AdminForm,
+  Field,
+  FIELD,
+  useTask,
+} from "@/components/admin/form-parts";
+import { AdminPage, CARD } from "@/components/admin/page-parts";
+import { THEMES } from "@/components/site/theme-toggle";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-type ThemeChoice = "light" | "dark" | "system";
+const HEADING = "text-[34px] leading-tight font-bold";
+const subscribe = () => () => {};
+
+const PASSWORDS = [
+  {
+    id: "current",
+    label: "your password now",
+    autoComplete: "current-password",
+  },
+  { id: "next", label: "new password", autoComplete: "new-password" },
+  { id: "confirm", label: "new password again", autoComplete: "new-password" },
+] as const;
 
 export default function SettingsPage() {
   const router = useRouter();
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [theme, setTheme] = useState<ThemeChoice>(() => {
-    if (typeof document === "undefined") return "light";
-    return document.documentElement.classList.contains("dark")
-      ? "dark"
-      : "light";
-  });
+  const [values, setValues] = useState({ current: "", next: "", confirm: "" });
+  const { errors, setErrors, pending, run } = useTask();
+  const { theme, setTheme } = useTheme();
+  // The server cannot know which colours this device picked.
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
-  useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else if (theme === "light") {
-      document.documentElement.classList.remove("dark");
-    } else {
-      const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.classList.toggle("dark", isDark);
-    }
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    if (next !== confirm) {
-      setError("the new passwords don't match.");
+  function save() {
+    const { current, next, confirm } = values;
+    const problems = [
+      !current && "type your password now.",
+      next.length < 12 && "use at least 12 characters for the new password.",
+      next !== confirm && "the new passwords do not match.",
+    ].filter((problem) => typeof problem === "string");
+    if (problems.length > 0) {
+      setErrors(problems);
       return;
     }
-    if (next.length < 12) {
-      setError("use at least 12 characters.");
-      return;
-    }
-    setPending(true);
-    try {
+    run(async () => {
       const res = await fetch("/api/auth/change-password", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ currentPassword: current, newPassword: next }),
       });
-      const data = (await res.json().catch(() => null)) as
-        { ok: true } | { error?: string } | null;
+      const data = (await res.json().catch(() => null)) as {
+        ok?: true;
+        error?: string;
+      } | null;
       if (res.status === 401) {
-        setError("you have been signed out. sign in again, then try again.");
-        return;
+        return ["you have been signed out. sign in again, then try again."];
       }
-      if (!res.ok || !data || !("ok" in data)) {
-        setError(
-          (data && "error" in data && data.error) ||
-            "couldn't change it — try again.",
-        );
-        return;
+      if (!res.ok || !data?.ok) {
+        return [data?.error || "could not change it. please try again."];
       }
       router.replace("/admin/login?changed=1");
       // Drops the cached admin screens of the ended session.
       router.refresh();
-    } finally {
-      setPending(false);
-    }
+      return undefined;
+    });
   }
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-12 pt-2">
-      <div className="space-y-2">
-        <h1 className="font-heading text-4xl font-semibold tracking-tight">
-          settings
-        </h1>
-        <p className="text-foreground/65 text-sm">
-          small things you can tweak.
-        </p>
+    <AdminPage title="settings">
+      <div className="grid grid-cols-1 items-start gap-4 min-[1100px]:grid-cols-2">
+        <AdminForm
+          onSubmit={save}
+          pending={pending}
+          errors={errors}
+          saveLabel="change password"
+        >
+          <h2 className={HEADING}>password</h2>
+          {PASSWORDS.map(({ id, label, autoComplete }) => (
+            <Field key={id} id={id} label={label}>
+              <Input
+                id={id}
+                type="password"
+                autoComplete={autoComplete}
+                required
+                value={values[id]}
+                onChange={(e) =>
+                  setValues((old) => ({ ...old, [id]: e.target.value }))
+                }
+                className={`${FIELD} h-12`}
+              />
+            </Field>
+          ))}
+        </AdminForm>
+
+        <section className={cn(CARD, "flex flex-col gap-3")}>
+          <h2 className={HEADING}>colours</h2>
+          <p>just for this device.</p>
+          <div className="grid grid-cols-3 gap-2">
+            {THEMES.map(({ value, icon: Icon }) => {
+              const active = mounted && theme === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTheme(value)}
+                  className={cn(
+                    "flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border font-bold",
+                    active
+                      ? "border-primary bg-lilac text-heading border-2"
+                      : "border-border bg-card hover:bg-secondary",
+                  )}
+                >
+                  <Icon className="size-6" aria-hidden="true" />
+                  {value}
+                </button>
+              );
+            })}
+          </div>
+        </section>
       </div>
-
-      <section className="space-y-4">
-        <h2 className="text-foreground/85 text-sm font-medium tracking-wide uppercase">
-          password
-        </h2>
-        <form onSubmit={onSubmit} className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="current">current</Label>
-            <Input
-              id="current"
-              type="password"
-              value={current}
-              onChange={(e) => setCurrent(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="new">new</Label>
-            <Input
-              id="new"
-              type="password"
-              value={next}
-              onChange={(e) => setNext(e.target.value)}
-              minLength={12}
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="confirm">confirm new</Label>
-            <Input
-              id="confirm"
-              type="password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              minLength={12}
-              required
-            />
-          </div>
-
-          {error ? (
-            <p className="text-destructive text-sm" role="alert">
-              {error}
-            </p>
-          ) : null}
-
-          <div className="flex justify-end pt-1">
-            <Button type="submit" size="sm" disabled={pending}>
-              <Lock className="size-3.5" />
-              {pending ? "saving…" : "update password"}
-            </Button>
-          </div>
-        </form>
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-foreground/85 text-sm font-medium tracking-wide uppercase">
-          theme
-        </h2>
-        <p className="text-muted-foreground text-sm">just for this device.</p>
-        <div className="grid grid-cols-3 gap-2">
-          {(["light", "dark", "system"] satisfies ThemeChoice[]).map((t) => {
-            const Icon = t === "dark" ? Moon : Sun;
-            return (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTheme(t)}
-                className={cn(
-                  "border-border/40 rounded-md border px-3 py-2.5 text-sm transition-colors",
-                  theme === t
-                    ? "bg-accent/40 text-foreground border-primary/40"
-                    : "text-muted-foreground hover:text-foreground hover:border-primary/30",
-                )}
-              >
-                <Icon className="mx-auto mb-1 size-4" />
-                {t}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-    </div>
+    </AdminPage>
   );
 }

@@ -151,7 +151,7 @@ test("about me, social links, the wishlist and hidden pages", async () => {
       .where(eq(sections.slug, "about-me"));
     assert.equal(await publicPage(db, "about-me"), null);
 
-    const uses = { diary: 0, profiles: 0, wishlist: 1 };
+    const uses = { diary: 0, pages: 0, profiles: 0, wishlist: 1 };
     assert.deepEqual(await photoUses(db, picture), uses);
     const unwarned = { id: picture, uses: { ...uses, wishlist: 0 } };
     assert.equal((await deletePhoto(store, unwarned)).length, 1);

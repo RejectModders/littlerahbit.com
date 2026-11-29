@@ -1,135 +1,80 @@
-import Link from "next/link";
-import { Plus } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
+import {
+  AddLink,
+  AdminPage,
+  CardList,
+  CardRow,
+  PageStatus,
+  Pill,
+  ShownPill,
+} from "@/components/admin/page-parts";
+import { EmptyNote } from "@/components/site/empty-note";
+import { isCustomPage } from "@/lib/custom-pages";
 import { db } from "@/lib/db/client";
-import { entries, sections } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/session";
-import { desc, eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
-const KIND_LABEL: Record<string, string> = {
-  about: "about",
-  relationship: "us",
-  poems: "poems",
-  interests: "interests",
-  pets: "pets",
-  gallery: "gallery",
-  custom: "page",
-};
+type Props = { searchParams: Promise<{ deleted?: string }> };
 
-function timeAgo(d: Date | null) {
-  if (!d) return "";
-  const ms = Date.now() - new Date(d).getTime();
-  const min = Math.floor(ms / 60_000);
-  if (min < 1) return "just now";
-  if (min < 60) return `${min}m ago`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h ago`;
-  const d_ = Math.floor(hr / 24);
-  if (d_ < 7) return `${d_}d ago`;
-  return new Date(d).toLocaleDateString();
-}
+const HEADING = "pt-2 text-[34px] leading-tight font-bold";
 
-export default async function AdminSectionsPage() {
+export default async function AdminSectionsPage({ searchParams }: Props) {
   await requireAdmin();
-  const list = await db
-    .select({
-      id: sections.id,
-      title: sections.title,
-      slug: sections.slug,
-      kind: sections.kind,
-      subtitle: sections.subtitle,
-      description: sections.description,
-      published: sections.published,
-      updatedAt: sections.updatedAt,
-      entryCount: db.$count(entries, eq(entries.sectionId, sections.id)),
-    })
-    .from(sections)
-    .orderBy(sections.sortOrder, desc(sections.createdAt));
+  const { deleted } = await searchParams;
+  const all = await db.query.sections.findMany({
+    orderBy: (s, { asc }) => [asc(s.sortOrder), asc(s.createdAt)],
+    with: {
+      entries: {
+        columns: { id: true },
+        with: {
+          media: { with: { media: { columns: { variants: true } } } },
+        },
+      },
+    },
+  });
+  const rows = (pages: typeof all) => (
+    <CardList>
+      {pages.map((page) => (
+        <CardRow
+          key={page.id}
+          href={`/admin/sections/${page.id}`}
+          image={
+            page.entries.flatMap((entry) => entry.media)[0]?.media.variants
+              .thumb
+          }
+          title={page.title}
+        >
+          <span className="flex flex-wrap gap-2">
+            <ShownPill shown={page.published} />
+            {isCustomPage(page) && page.entries.length > 0 ? (
+              <Pill>
+                {page.entries.length}{" "}
+                {page.entries.length === 1 ? "part" : "parts"}
+              </Pill>
+            ) : null}
+          </span>
+        </CardRow>
+      ))}
+    </CardList>
+  );
+  const own = all.filter(isCustomPage);
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-10 pt-2">
-      {/* ─── Header ─── */}
-      <header className="flex items-end justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="font-heading text-4xl font-semibold tracking-tight">
-            your pages
-          </h1>
-          <p className="text-foreground/65 text-sm">
-            each one is a little corner of your site.
-          </p>
-        </div>
-        <Button
-          render={<Link href="/admin/sections/new" />}
-          className="bg-gradient-brand text-primary-foreground border-0"
-        >
-          <Plus className="size-4" />
-          new page
-        </Button>
-      </header>
+    <AdminPage title="your pages">
+      <PageStatus message={deleted ? "page deleted." : undefined} />
 
-      {/* ─── List ─── */}
-      {list.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          no pages yet. start with{" "}
-          <Link
-            href="/admin/sections/new"
-            className="text-primary hover:underline"
-          >
-            a new page
-          </Link>
-          .
-        </p>
+      <h2 className={HEADING}>pages you made</h2>
+      <AddLink href="/admin/sections/new">make a new page</AddLink>
+      {own.length === 0 ? (
+        <EmptyNote title="no pages of your own yet">
+          the ones you make are linked at the bottom of your site.
+        </EmptyNote>
       ) : (
-        <ul className="divide-border/40 divide-y">
-          {list.map((s) => (
-            <li key={s.id}>
-              <Link
-                href={`/admin/sections/${s.id}`}
-                className="group block py-4 transition-opacity hover:opacity-70"
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-heading text-xl font-medium">{s.title}</p>
-                  <span className="text-muted-foreground shrink-0 text-xs">
-                    {timeAgo(s.updatedAt)}
-                  </span>
-                </div>
-                {s.subtitle ? (
-                  <p className="text-foreground/75 mt-0.5 text-sm">
-                    {s.subtitle}
-                  </p>
-                ) : null}
-                <p className="text-muted-foreground mt-1 text-xs">
-                  <span className="lowercase">
-                    {KIND_LABEL[s.kind] ?? s.kind}
-                  </span>
-                  <span className="mx-1.5 opacity-50">·</span>
-                  <span>/{s.slug}</span>
-                  {s.entryCount > 0 ? (
-                    <>
-                      <span className="mx-1.5 opacity-50">·</span>
-                      <span>
-                        {s.entryCount}{" "}
-                        {s.entryCount === 1 ? "entry" : "entries"}
-                      </span>
-                    </>
-                  ) : null}
-                  {!s.published ? (
-                    <>
-                      <span className="mx-1.5 opacity-50">·</span>
-                      <span className="text-amber-600 dark:text-amber-400">
-                        draft
-                      </span>
-                    </>
-                  ) : null}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        rows(own)
       )}
-    </div>
+
+      <h2 className={HEADING}>pages on your menu</h2>
+      {rows(all.filter((page) => !isCustomPage(page)))}
+    </AdminPage>
   );
 }

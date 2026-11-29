@@ -91,9 +91,6 @@
   --rose: #f5b8d0;
   --orchid: #b39ddb;
 
-  /* Deep enough to carry text, or to be text */
-  --brand-gradient: linear-gradient(135deg, #6b4c9a 0%, #9c3d66 100%);
-
   --chart-1: #b39ddb;
   --chart-2: #f5b8d0;
   --chart-3: #d9cbf7;
@@ -141,8 +138,6 @@
   --rose: #87557a;
   --orchid: #8d76be;
 
-  --brand-gradient: linear-gradient(135deg, #cbb6f5 0%, #f5b8d0 100%);
-
   --chart-1: #cbb6f5;
   --chart-2: #f5b8d0;
   --chart-3: #8d76be;
@@ -184,17 +179,10 @@
     outline: 3px solid var(--ring);
     outline-offset: 2px;
   }
-}
-
-/* Brand gradient utility */
-.bg-gradient-brand {
-  background: var(--brand-gradient);
-}
-.text-gradient-brand {
-  background: var(--brand-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  /* Keeps a focused field clear of the save button and the phone menu. */
+  html:has([data-save-bar]) {
+    scroll-padding-bottom: 12rem;
+  }
 }
 
 /* Subtle paper-grain texture overlay — used on cards & section heroes */
@@ -212,44 +200,6 @@
 .bg-paper > * {
   position: relative;
   z-index: 1;
-}
-
-/* Scroll-reveal */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 35%;
-    }
-    .reveal-soft {
-      animation: reveal-soft linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
-    }
-  }
-}
-
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes reveal-soft {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* Sway for the decorations */

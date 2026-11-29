@@ -18,7 +18,7 @@ export function DiaryPhotos({ photos }: { photos: Photo[] }) {
             key={photo.src}
             type="button"
             onClick={() => setActiveIndex(i)}
-            aria-label={`Open larger: ${photo.alt}`}
+            aria-label={`open larger: ${photo.alt}`}
             // Caps the height at 32rem and holds the space while loading.
             style={{ maxWidth: `${(32 * photo.width) / photo.height}rem` }}
             className={cn(

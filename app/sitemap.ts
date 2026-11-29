@@ -1,8 +1,7 @@
-import { and, asc, eq, ne } from "drizzle-orm";
 import type { MetadataRoute } from "next";
 
+import { isCustomPage } from "@/lib/custom-pages";
 import { db } from "@/lib/db/client";
-import { sections } from "@/lib/db/schema";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
@@ -10,13 +9,21 @@ const siteUrl =
 
 export const dynamic = "force-dynamic";
 
+// Pages on the menu. Any of them can have a record that renames or hides it.
+const MENU_PAGES = [
+  "diary",
+  "gallery",
+  "people",
+  "pets",
+  "about-me",
+  "socials",
+  "wishlist",
+];
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const list = await db
-    .select({ slug: sections.slug, updatedAt: sections.updatedAt })
-    .from(sections)
-    // The diary page is listed below, whether or not its section exists yet.
-    .where(and(eq(sections.published, true), ne(sections.kind, "diary")))
-    .orderBy(asc(sections.sortOrder));
+  const records = await db.query.sections.findMany({
+    orderBy: (s, { asc }) => asc(s.sortOrder),
+  });
 
   const staticUrls: MetadataRoute.Sitemap = [
     {
@@ -27,25 +34,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const sectionUrls = list.map((s) => ({
-    url: `${siteUrl}/${s.slug}`,
-    lastModified: s.updatedAt,
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
+  // The diary page is listed below, whether or not its record exists yet.
+  const pageUrls = records
+    .filter(
+      (s) =>
+        s.published &&
+        s.kind !== "diary" &&
+        (isCustomPage(s) || MENU_PAGES.includes(s.slug)),
+    )
+    .map((s) => ({
+      url: `${siteUrl}/${s.slug}`,
+      lastModified: s.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    }));
 
   // A page with its own record is listed above, or left out while hidden.
-  const recorded = await db
-    .select({ slug: sections.slug })
-    .from(sections)
-    .where(ne(sections.kind, "diary"));
   const fixedUrls = ["diary", "people", "socials", "wishlist"]
-    .filter((slug) => !recorded.some((row) => row.slug === slug))
+    .filter(
+      (slug) => !records.some((s) => s.slug === slug && s.kind !== "diary"),
+    )
     .map((slug) => ({
       url: `${siteUrl}/${slug}`,
       changeFrequency: "monthly" as const,
       priority: 0.5,
     }));
 
-  return [...staticUrls, ...sectionUrls, ...fixedUrls];
+  return [...staticUrls, ...pageUrls, ...fixedUrls];
 }

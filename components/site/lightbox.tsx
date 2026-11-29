@@ -12,6 +12,7 @@ export type LightboxItem = {
   width: number;
   height: number;
   caption?: string;
+  description?: string;
 };
 
 type Props = {
@@ -52,13 +53,14 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
   }, [open, next, prev, onClose]);
 
   if (!open || !item) return null;
+  const hasText = Boolean(item.caption || item.description);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Image viewer"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur"
+      className="motion-safe:animate-in motion-safe:fade-in-0 fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur"
       onClick={onClose}
     >
       <Button
@@ -103,7 +105,8 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
         </>
       ) : null}
       <figure
-        className="max-h-[90vh] max-w-[90vw]"
+        // Scrolls when a long description does not fit under the picture.
+        className="flex max-h-[90dvh] max-w-[90vw] flex-col items-center overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -111,12 +114,18 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
           src={item.src}
           alt={item.alt}
           className={cn(
-            "max-h-[88vh] max-w-[90vw] rounded-lg object-contain shadow-2xl",
+            "max-w-full shrink-0 rounded-lg object-contain shadow-2xl",
+            hasText ? "max-h-[68dvh]" : "max-h-[88dvh]",
           )}
         />
-        {item.caption ? (
-          <figcaption className="mt-3 text-center text-sm text-white/90">
-            {item.caption}
+        {hasText ? (
+          <figcaption className="mt-3 max-w-prose text-center text-sm wrap-anywhere text-white">
+            {item.caption ? (
+              <p className="text-base font-bold">{item.caption}</p>
+            ) : null}
+            {item.description ? (
+              <p className="mt-1 whitespace-pre-wrap">{item.description}</p>
+            ) : null}
           </figcaption>
         ) : null}
       </figure>

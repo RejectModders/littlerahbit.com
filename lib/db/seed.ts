@@ -56,14 +56,20 @@ async function main() {
     title: string;
     subtitle: string;
     description: string;
-    kind: "about" | "relationship" | "poems" | "interests" | "pets" | "gallery";
+    kind:
+      | "about"
+      | "relationship"
+      | "poems"
+      | "interests"
+      | "pets"
+      | "gallery"
+      | "custom";
   }[] = [
     {
       slug: "about-me",
       title: "About me",
       subtitle: "a little introduction",
-      description:
-        "I'm Amanda — a soft, creative soul who loves poetry, pretty things, and the people I share my days with.",
+      description: "A little introduction. Tell visitors about yourself here.",
       kind: "about",
     },
     {
@@ -87,7 +93,7 @@ async function main() {
       title: "Interests",
       subtitle: "things I love to do",
       description:
-        "The hobbies and obsessions that fill my days — from drawing to collecting to whatever rabbit hole I fell down this week.",
+        "The hobbies and obsessions that fill my days, from drawing to collecting to whatever rabbit hole I fell down this week.",
       kind: "interests",
     },
     {
@@ -105,6 +111,21 @@ async function main() {
       description:
         "Snapshots from my camera roll. Click any photo to see it bigger.",
       kind: "gallery",
+    },
+    // Seeded so each of these pages has its own show or hide switch.
+    {
+      slug: "socials",
+      title: "Socials",
+      subtitle: "where else to find me",
+      description: "",
+      kind: "custom",
+    },
+    {
+      slug: "wishlist",
+      title: "Wishlist",
+      subtitle: "things I am dreaming about",
+      description: "",
+      kind: "custom",
     },
   ];
 

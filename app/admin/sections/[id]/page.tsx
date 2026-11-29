@@ -56,7 +56,10 @@ export default async function SectionEditorPage({
   });
   if (!section) notFound();
   const isDiary = section.kind === "diary";
-  const editor = OWN_EDITOR[isDiary ? "diary" : section.slug];
+  const editorKey = isDiary ? "diary" : section.slug;
+  const editor = Object.hasOwn(OWN_EDITOR, editorKey)
+    ? OWN_EDITOR[editorKey]
+    : undefined;
 
   const sectionEntries = await db
     .select()

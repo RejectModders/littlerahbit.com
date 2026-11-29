@@ -5,12 +5,16 @@ import { signOut } from "@/lib/auth";
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { changePassword } from "@/lib/password";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { getAdmin } from "@/lib/session";
 
 const schema = z.object({
   currentPassword: z.string().min(1),
-  newPassword: z.string().min(8),
+  newPassword: z.string().min(12),
 });
+
+// Bounds guessing the current password from a signed-in device.
+const allowAttempt = createRateLimiter(10, 15 * 60_000);
 
 export async function POST(req: Request) {
   const admin = await getAdmin();
@@ -25,6 +29,12 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return Response.json({ error: "Invalid input" }, { status: 400 });
+  }
+  if (!allowAttempt(clientIp(req.headers))) {
+    return Response.json(
+      { error: "Too many tries. Wait 15 minutes." },
+      { status: 429 },
+    );
   }
 
   const user = await db.query.users.findFirst({

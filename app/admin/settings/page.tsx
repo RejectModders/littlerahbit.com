@@ -44,8 +44,8 @@ export default function SettingsPage() {
       setError("the new passwords don't match.");
       return;
     }
-    if (next.length < 8) {
-      setError("use at least 8 characters.");
+    if (next.length < 12) {
+      setError("use at least 12 characters.");
       return;
     }
     setPending(true);
@@ -109,7 +109,7 @@ export default function SettingsPage() {
               type="password"
               value={next}
               onChange={(e) => setNext(e.target.value)}
-              minLength={8}
+              minLength={12}
               required
             />
           </div>
@@ -120,7 +120,7 @@ export default function SettingsPage() {
               type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
-              minLength={8}
+              minLength={12}
               required
             />
           </div>

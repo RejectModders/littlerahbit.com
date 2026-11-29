@@ -1,8 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Lock, Moon, Sun, Check } from "lucide-react";
+import { Lock, Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,13 +11,11 @@ import { cn } from "@/lib/utils";
 type ThemeChoice = "light" | "dark" | "system";
 
 export default function SettingsPage() {
-  const router = useRouter();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [ok, setOk] = useState(false);
   const [theme, setTheme] = useState<ThemeChoice>(() => {
     if (typeof document === "undefined") return "light";
     return document.documentElement.classList.contains("dark")
@@ -41,7 +38,6 @@ export default function SettingsPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setOk(false);
     if (next !== confirm) {
       setError("the new passwords don't match.");
       return;
@@ -59,6 +55,10 @@ export default function SettingsPage() {
       });
       const data = (await res.json().catch(() => null)) as
         { ok: true } | { error?: string } | null;
+      if (res.status === 401) {
+        setError("you have been signed out. sign in again, then try again.");
+        return;
+      }
       if (!res.ok || !data || !("ok" in data)) {
         setError(
           (data && "error" in data && data.error) ||
@@ -66,11 +66,8 @@ export default function SettingsPage() {
         );
         return;
       }
-      setCurrent("");
-      setNext("");
-      setConfirm("");
-      setOk(true);
-      router.refresh();
+      // A full page load, so nothing from the ended session stays on screen.
+      window.location.assign("/admin/login?changed=1");
     } finally {
       setPending(false);
     }
@@ -128,11 +125,6 @@ export default function SettingsPage() {
           {error ? (
             <p className="text-destructive text-sm" role="alert">
               {error}
-            </p>
-          ) : null}
-          {ok ? (
-            <p className="text-primary flex items-center gap-1.5 text-sm">
-              <Check className="size-4" /> password updated
             </p>
           ) : null}
 

@@ -43,6 +43,11 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      {params.has("changed") && !error ? (
+        <p className="bg-accent/40 rounded-lg px-3 py-2 text-sm" role="status">
+          Password changed. Sign in with your new password.
+        </p>
+      ) : null}
       <div className="flex flex-col gap-2">
         <Label htmlFor="email" className="text-sm font-medium">
           email

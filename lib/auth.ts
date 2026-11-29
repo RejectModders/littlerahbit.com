@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
+import { sessionIsCurrent } from "@/lib/password";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
 const SIGN_IN_WINDOW_MS = 15 * 60_000;
@@ -25,12 +26,14 @@ declare module "next-auth" {
 
   interface User {
     role?: "admin" | "editor";
+    passwordVersion?: number;
   }
 }
 
 declare module "@auth/core/jwt" {
   interface JWT {
     role?: "admin" | "editor";
+    passwordVersion?: number;
   }
 }
 
@@ -75,6 +78,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: found.email,
           name: found.name,
           role: found.role,
+          passwordVersion: found.passwordVersion,
         };
       },
     }),
@@ -84,8 +88,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id;
         token.role = (user as { role?: "admin" | "editor" }).role ?? "admin";
+        token.passwordVersion = user.passwordVersion;
+        return token;
       }
-      return token;
+      // Runs on every auth() call, so no caller can skip it. Null signs out.
+      const current = await sessionIsCurrent(
+        db,
+        token.id,
+        token.passwordVersion,
+      );
+      return current ? token : null;
     },
     session: async ({ session, token }) => {
       if (token?.id && session.user) {

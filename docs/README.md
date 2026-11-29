@@ -82,58 +82,153 @@ Visit:
 
 ## Deployment
 
-This is a standard Next.js app. It runs anywhere with Node 22+ and a disk that
-survives restarts and redeploys.
+For a Pterodactyl panel with a generic Node.js egg. It needs Node.js 22 or
+newer, a disk that survives restarts, and a reverse proxy with HTTPS in front.
+Run one instance of the app per database file, on a local disk, not a network
+share.
 
-### Recommended: a VPS or a Pterodactyl panel
+### Startup command
 
-1. Set the env vars from `.env.example` in your platform's secret manager
-2. Build: `pnpm install && pnpm build`
-3. Apply migrations, then start: `pnpm db:migrate && pnpm start` (binds to
-   `0.0.0.0:3000` by default; set `PORT=3000` to change). Run the migration
-   before every start, so an update never runs against an old schema.
-4. On the first deploy, run `pnpm db:seed` once, after the first migration
+```bash
+corepack pnpm start:panel
+```
 
-Run one instance of the app per database file, and keep the file on a local disk,
-not a network share.
+`corepack` ships with Node.js 22 and 24 and runs the pnpm version named in
+`package.json`. It downloads pnpm into the home folder, so it needs no root and
+no global install. Do not run `corepack enable`, which writes into the Node.js
+folder.
+
+Every start runs these steps in order:
+
+1. Install all packages from the lockfile (the build needs the dev packages).
+2. Build the site.
+3. Remove the dev packages.
+4. Apply database migrations.
+5. Create the admin sign-in and default pages, only while there is no account.
+6. Start on `0.0.0.0` and the port in `SERVER_PORT`.
+
+If a step fails, the later ones do not run: the site stays offline and the error
+is the last thing in the console. Fix it and start again. A failed migration
+leaves the database unchanged. The site is also offline while steps 1 to 5 run.
+
+### Variables
+
+Add these as startup variables in the panel. Do not put a `.env` file with
+secrets on the server.
+
+| Variable                          | When        | Value                                                                 |
+| --------------------------------- | ----------- | --------------------------------------------------------------------- |
+| `AUTH_SECRET`                     | always      | Secret. From `openssl rand -base64 32`. A new one signs everyone out. |
+| `NEXT_PUBLIC_SITE_URL`            | always      | The public address, such as `https://littlerahbit.com`                |
+| `COREPACK_ENABLE_DOWNLOAD_PROMPT` | always      | `0`, so pnpm downloads without asking                                 |
+| `ADMIN_EMAIL`                     | first start | The sign-in email                                                     |
+| `ADMIN_PASSWORD`                  | first start | Secret. 12 characters or more.                                        |
+| `NEXT_PUBLIC_SITE_NAME`           | optional    | Default `littlerahbit.com`                                            |
+| `DATABASE_PATH`                   | optional    | Default `data/littlerahbit.db`                                        |
+| `MAX_UPLOAD_BYTES`                | optional    | Default `15728640` (15 MB)                                            |
+
+The panel sets `SERVER_PORT`. A changed variable applies at the next start.
+
+### First run
+
+1. Put the code from the `main` branch of
+   `https://github.com/RejectModders/littlerahbit.com` in the server's folder.
+2. Add the variables and set the startup command.
+3. Point the reverse proxy at the server's port and close that port to everyone
+   else (see below).
+4. Start the server and wait for `Ready in` in the console. The first start
+   takes the longest.
+5. Sign in at `/admin/login` and change the password under Settings. This signs
+   out every device, including the one you are using.
+6. Delete the `ADMIN_PASSWORD` variable.
+
+### Updating
+
+1. Stop the server.
+2. Make a backup (see below).
+3. Get the new code: `git switch main && git pull --ff-only` if you have a shell
+   in the server's folder. Otherwise upload the new files over the old ones.
+   Keep `data/` and `public/uploads/` as they are.
+4. Start the server and watch the console until `Ready in`.
+
+### Rolling back
+
+1. Stop the server.
+2. Put the earlier version back: `git switch --detach <commit>`, or upload its
+   files.
+3. If the newer version added files in `drizzle/`, restore the backup made
+   before the update. This loses changes made on the site since then.
+4. Start the server.
 
 ### Backups
 
-Back up all of these regularly. None of them is in git.
+None of these is in git.
 
-- The database: the `data/` folder (or the file at `DATABASE_PATH`)
-- The original pictures: the `originals/` folder next to the database file
-  (`data/originals/` by default). If you set `DATABASE_PATH`, back it up too.
-- The resized pictures shown on the site: `public/uploads/`
+| Folder            | Holds                                                           |
+| ----------------- | --------------------------------------------------------------- |
+| `data/`           | The database, and the private original pictures in `originals/` |
+| `public/uploads/` | The resized pictures shown on the site                          |
+
+If you set `DATABASE_PATH`, back up the folder that holds that file, including
+the `originals/` folder next to it.
+
+1. Stop the server, also before using the panel's backup button. While it runs,
+   recent writes can still be in the `-wal` file next to the database.
+2. Copy both folders somewhere off the server.
+3. Start the server.
+
+To restore, stop the server, replace both folders, delete any `-wal` and `-shm`
+files that are not part of the backup, and start again.
 
 Originals are kept exactly as uploaded, including any location data in them, so
 never put that folder under `public/` or share it. Deleting a picture in the
 admin area deletes its original and its resized copies. Pictures uploaded before
 originals were kept have resized copies only.
 
-Stop the app before copying the database. While it runs, recent writes can still
-be in the `-wal` file next to the database, so copying only the `.db` file can
-lose them. If a `-wal` file is still there after stopping, copy it too. To
-restore, stop the app, replace those folders, remove any leftover `-wal` and
-`-shm` files that are not part of the backup, and start again.
+### Reverse proxy and HTTPS
 
-Pterodactyl's Backups button copies files while the server runs, so stop the
-server before using it.
+Only the reverse proxy may reach the app's port. Anyone who reaches it directly
+skips HTTPS and can fake their address to get around the sign-in limit. Use a
+private address for the allocation or a firewall rule, then check from another
+computer that `http://<server address>:<port>` does not answer. Ports published
+by Docker can get past `ufw` rules.
 
-### Reverse proxy + HTTPS
-
-Put a Caddy / nginx / Traefik in front. The proxy must send `X-Forwarded-Proto`
-and `X-Forwarded-For`. Caddy does by default; in nginx set both with
-`proxy_set_header`. Without them the sign-in cookie is not marked `Secure` and
-every visitor shares one rate limit. Only the proxy should be able to reach the
-app's port (bind it to localhost or firewall it), or visitors can fake their
-address.
+The proxy must pass `Host`, `X-Forwarded-Proto` and `X-Forwarded-For`. Without
+them forms can fail, the sign-in cookie is not marked `Secure` and every visitor
+shares one sign-in limit. Caddy passes them by default:
 
 ```caddy
 littlerahbit.com {
-  reverse_proxy localhost:3000
+  reverse_proxy <app address>:<port>
 }
 ```
+
+In nginx, set them and allow large uploads:
+
+```nginx
+location / {
+  proxy_pass http://<app address>:<port>;
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  client_max_body_size 20m;
+}
+```
+
+### Confirm on your panel
+
+These depend on the panel and have not been checked on a real one.
+
+1. The egg runs the startup command above as written, in the server's folder.
+2. Its image has Node.js 22 or newer with `corepack`, on x64 or arm64 Linux.
+3. Who can add startup variables, who can read them, and that their length
+   limits fit the secrets.
+4. The server has enough memory and disk to build the site.
+5. The egg treats `Ready in` as started, and the Stop button stops the server.
+6. How new code reaches the folder, and that updating or reinstalling the server
+   leaves `data/` and `public/uploads/` alone.
+7. The server can reach the npm registry while starting.
+8. The port is closed to everything except the reverse proxy.
 
 ## Architecture
 
@@ -171,6 +266,7 @@ littlerahbit.com/
 | `pnpm dev`           | Start the dev server with Turbopack                |
 | `pnpm build`         | Production build                                   |
 | `pnpm start`         | Start the production server                        |
+| `pnpm start:panel`   | Install, build, migrate and start on the panel     |
 | `pnpm lint`          | Run ESLint                                         |
 | `pnpm typecheck`     | Run `tsc --noEmit`                                 |
 | `pnpm test`          | Run the tests                                      |

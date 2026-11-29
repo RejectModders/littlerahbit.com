@@ -7,6 +7,12 @@ import { sections, siteConfig, users } from "./schema";
 import { ensureDiary } from "../diary";
 
 async function main() {
+  // The panel runs this on every start, so it must leave a live site alone.
+  if (process.argv.includes("--first-run") && (await db.$count(users)) > 0) {
+    console.log("Already set up, nothing to seed.");
+    process.exit(0);
+  }
+
   console.log("Seeding…");
 
   // ---- Admin user ----
@@ -16,22 +22,6 @@ async function main() {
     throw new Error(
       "Set ADMIN_EMAIL and ADMIN_PASSWORD (12 characters or more) first.",
     );
-  }
-
-  const existing = await db.query.users.findFirst({
-    where: eq(users.email, email),
-  });
-  if (!existing) {
-    const passwordHash = await hash(password, 12);
-    await db.insert(users).values({
-      email,
-      name: "Amanda",
-      passwordHash,
-      role: "admin",
-    });
-    console.log(`  ✔ admin user created: ${email}`);
-  } else {
-    console.log(`  • admin user already exists: ${email}`);
   }
 
   // ---- Site config ----
@@ -147,6 +137,23 @@ async function main() {
 
   await ensureDiary(db);
   console.log("  ✔ diary section ready");
+
+  // Last, so a seed that stops halfway runs again with --first-run.
+  const existing = await db.query.users.findFirst({
+    where: eq(users.email, email),
+  });
+  if (!existing) {
+    const passwordHash = await hash(password, 12);
+    await db.insert(users).values({
+      email,
+      name: "Amanda",
+      passwordHash,
+      role: "admin",
+    });
+    console.log(`  ✔ admin user created: ${email}`);
+  } else {
+    console.log(`  • admin user already exists: ${email}`);
+  }
 
   console.log("Done.");
   process.exit(0);

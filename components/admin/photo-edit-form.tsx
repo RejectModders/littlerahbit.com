@@ -4,9 +4,8 @@ import { useState } from "react";
 
 import { deletePhotoAction, savePhotoAction } from "@/app/_actions/photos";
 import {
-  BUTTON,
+  AdminForm,
   ConfirmDelete,
-  FormErrors,
   useTask,
 } from "@/components/admin/form-parts";
 import {
@@ -14,7 +13,6 @@ import {
   PhotoFields,
   type PhotoText,
 } from "@/components/admin/photo-fields";
-import { Button } from "@/components/ui/button";
 
 type Props = {
   photo: {
@@ -25,26 +23,29 @@ type Props = {
     noAlbum: boolean;
   };
   albums: string[];
-  /** How many diary entries, profiles and wishlist items show this picture. */
-  uses: { diary: number; profiles: number; wishlist: number };
+  /** How many places show this picture, by kind. */
+  uses: { diary: number; pages: number; profiles: number; wishlist: number };
+  /** The picture itself. */
+  children: React.ReactNode;
 };
 
-function warning({ diary, profiles, wishlist }: Props["uses"]) {
-  const total = diary + profiles + wishlist;
+function warning({ diary, pages, profiles, wishlist }: Props["uses"]) {
+  const total = diary + pages + profiles + wishlist;
   if (total === 0) {
-    return "Delete this picture for good? The original file is deleted too.";
+    return "delete this picture for good? the original file is deleted too.";
   }
   const users = [
     diary && `${diary} diary ${diary === 1 ? "entry" : "entries"}`,
+    pages && `${pages} ${pages === 1 ? "part" : "parts"} of your pages`,
     profiles && `${profiles} ${profiles === 1 ? "profile" : "profiles"}`,
     wishlist && `${wishlist} wishlist ${wishlist === 1 ? "item" : "items"}`,
   ].filter((part) => typeof part === "string");
   const named = new Intl.ListFormat("en-GB").format(users);
   const from = total === 1 ? "there" : "all of them";
-  return `${named} ${total === 1 ? "uses" : "use"} this picture. Deleting it takes it away from ${from} and removes the original file. This cannot be undone.`;
+  return `${named} ${total === 1 ? "uses" : "use"} this picture. deleting it takes it away from ${from} and removes the original file. this cannot be undone.`;
 }
 
-export function PhotoEditForm({ photo, albums, uses }: Props) {
+export function PhotoEditForm({ photo, albums, uses, children }: Props) {
   const [text, setText] = useState<PhotoText>({
     album: photo.album,
     newAlbum: null,
@@ -53,8 +54,7 @@ export function PhotoEditForm({ photo, albums, uses }: Props) {
   });
   const { errors, pending, run } = useTask();
 
-  function save(event: React.FormEvent) {
-    event.preventDefault();
+  function save() {
     run(() =>
       savePhotoAction({
         id: photo.id,
@@ -66,28 +66,30 @@ export function PhotoEditForm({ photo, albums, uses }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <form onSubmit={save}>
-        <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3.5">
+    <>
+      <AdminForm
+        onSubmit={save}
+        pending={pending}
+        errors={errors}
+        saveLabel="save changes"
+        side={
           <PhotoFields
             value={text}
             onChange={setText}
             albums={albums}
             noAlbum={photo.noAlbum}
           />
-          <FormErrors errors={errors} />
-          <Button type="submit" className={BUTTON}>
-            {pending ? "One moment..." : "Save changes"}
-          </Button>
-        </fieldset>
-      </form>
+        }
+      >
+        {children}
+      </AdminForm>
 
       <ConfirmDelete
-        label="Delete this picture"
+        label="delete this picture"
         question={warning(uses)}
         pending={pending}
         onConfirm={() => run(() => deletePhotoAction({ id: photo.id, uses }))}
       />
-    </div>
+    </>
   );
 }

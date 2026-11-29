@@ -15,7 +15,7 @@ async function main() {
     process.exit(0);
   }
 
-  console.log("Seeding…");
+  console.log("Seeding...");
 
   // ---- Admin user ----
   const password = process.env.ADMIN_PASSWORD;
@@ -30,8 +30,8 @@ async function main() {
       key: "site",
       value: {
         title: "littlerahbit.com",
-        tagline: "A small, soft place on the internet.",
-        author: "Amanda",
+        tagline: "a small, soft place on the internet.",
+        author: "amanda",
       },
     })
     .onConflictDoUpdate({
@@ -45,52 +45,21 @@ async function main() {
     title: string;
     subtitle: string;
     description: string;
-    kind:
-      | "about"
-      | "relationship"
-      | "poems"
-      | "interests"
-      | "pets"
-      | "gallery"
-      | "custom";
+    kind: "about" | "pets" | "gallery" | "custom";
   }[] = [
     {
       slug: "about-me",
-      title: "About me",
+      title: "about me",
       subtitle: "a little introduction",
-      description: "A little introduction. Tell visitors about yourself here.",
+      description: "a little introduction. tell visitors about yourself here.",
       kind: "about",
     },
     {
-      slug: "us",
-      title: "Us",
-      subtitle: "my favorite story so far",
-      description:
-        "The story of us, told in little pieces. The laughs, the late nights, the little things in between.",
-      kind: "relationship",
-    },
-    {
-      slug: "poems",
-      title: "Poems",
-      subtitle: "little pieces of my heart",
-      description:
-        "Short, sometimes silly, sometimes soft. Things I wrote down because I didn't want to forget the feeling.",
-      kind: "poems",
-    },
-    {
-      slug: "interests",
-      title: "Interests",
-      subtitle: "things I love to do",
-      description:
-        "The hobbies and obsessions that fill my days, from drawing to collecting to whatever rabbit hole I fell down this week.",
-      kind: "interests",
-    },
-    {
       slug: "pets",
-      title: "Pets",
+      title: "pets",
       subtitle: "my furry companions",
       description:
-        "The little creatures I share my home with. They are spoiled, they are loved, and they are very much in charge.",
+        "the little creatures i share my home with. they are spoiled, they are loved, and they are very much in charge.",
       kind: "pets",
     },
     {
@@ -98,21 +67,21 @@ async function main() {
       title: "game photos",
       subtitle: "photos & memories",
       description:
-        "Snapshots from my camera roll. Click any photo to see it bigger.",
+        "snapshots from my camera roll. click any photo to see it bigger.",
       kind: "gallery",
     },
     // Seeded so each of these pages has its own show or hide switch.
     {
       slug: "socials",
-      title: "Socials",
+      title: "socials",
       subtitle: "where else to find me",
       description: "",
       kind: "custom",
     },
     {
       slug: "wishlist",
-      title: "Wishlist",
-      subtitle: "things I am dreaming about",
+      title: "wishlist",
+      subtitle: "things i am dreaming about",
       description: "",
       kind: "custom",
     },
@@ -142,7 +111,7 @@ async function main() {
     await db.insert(users).values({
       // Never shown or used: the column only has to be filled.
       email: "admin@localhost",
-      name: "Amanda",
+      name: "amanda",
       passwordHash: await hash(password!, 12),
       role: "admin",
     });

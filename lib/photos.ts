@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { z } from "zod";
 
@@ -11,7 +11,7 @@ import {
   wishlistItems,
 } from "./db/schema";
 import { diaryId, galleryPhoto } from "./diary";
-import { sameName, tidyName } from "./fields";
+import { messages, sameName, tidyName } from "./fields";
 import { ownFolder, PHOTO_TYPES, REFUSED_PHOTO } from "./photo-types";
 import {
   deleteMedia,
@@ -30,28 +30,28 @@ const albumName = z
   .pipe(
     z
       .string()
-      .max(48, "Keep the album name to 48 characters.")
+      .max(48, "keep the album name to 48 characters.")
       .regex(
         /^(?!\.)[^/\\\p{Cc}]*$/u,
-        "An album name cannot contain slashes or start with a dot.",
+        "an album name cannot contain slashes or start with a dot.",
       )
       .refine(
         (name) => name.toLowerCase() !== "diary",
-        "The name diary is kept for your diary. Pick another album name.",
+        "the name diary is kept for your diary. pick another album name.",
       ),
   );
 
 const caption = z
   .string()
   .trim()
-  .max(200, "Keep the caption to 200 characters.");
+  .max(200, "keep the caption to 200 characters.");
 const description = z
   .string()
   // A multipart upload sends line breaks as two characters.
   .overwrite((text) => text.replace(/\r\n/g, "\n"))
   .trim()
-  .max(2000, "Keep the description to 2000 characters.");
-const NEEDS_CAPTION = "Add a caption.";
+  .max(2000, "keep the description to 2000 characters.");
+const NEEDS_CAPTION = "add a caption.";
 
 const newPhoto = z.object({
   id: diaryId.optional(),
@@ -72,12 +72,11 @@ const photoRemoval = z.object({
   // The numbers named in the warning she confirmed.
   uses: z.object({
     diary: z.number().int().min(0),
+    pages: z.number().int().min(0),
     profiles: z.number().int().min(0),
     wishlist: z.number().int().min(0),
   }),
 });
-
-const messages = (error: z.ZodError) => error.issues.map((i) => i.message);
 
 /** Gallery albums only, in alphabetical order. */
 export async function listAlbums(db: Db) {
@@ -131,14 +130,15 @@ export async function listGallery(db: Db) {
   return { section, photos };
 }
 
-/** How many diary entries, profiles and wishlist items show a picture. */
+/** How many places show a picture, by kind. */
 export async function photoUses(db: Db, mediaId: string) {
-  const [row] = await db
-    .select({ uses: count() })
+  const shownIn = await db
+    .select({ kind: sections.kind })
     .from(entryMedia)
     .innerJoin(entries, eq(entryMedia.entryId, entries.id))
     .innerJoin(sections, eq(entries.sectionId, sections.id))
-    .where(and(eq(entryMedia.mediaId, mediaId), eq(sections.kind, "diary")));
+    .where(eq(entryMedia.mediaId, mediaId));
+  const diary = shownIn.filter((row) => row.kind === "diary").length;
   const profiles = await db.$count(
     profileMedia,
     eq(profileMedia.mediaId, mediaId),
@@ -147,7 +147,7 @@ export async function photoUses(db: Db, mediaId: string) {
     wishlistItems,
     eq(wishlistItems.mediaId, mediaId),
   );
-  return { diary: row!.uses, profiles, wishlist };
+  return { diary, pages: shownIn.length - diary, profiles, wishlist };
 }
 
 /**
@@ -170,7 +170,7 @@ export async function addPhoto(
 
   if (ownFolder(fields.folder)) {
     const id = diaryId.optional().safeParse(fields.id);
-    if (!id.success) return { error: "That upload could not be read." };
+    if (!id.success) return { error: "that upload could not be read." };
     details = { ...file, id: id.data, folder: fields.folder };
   } else {
     const parsed = newPhoto.safeParse(fields);
@@ -194,7 +194,7 @@ export async function updatePhoto(db: Db, input: unknown): Promise<string[]> {
   const { id, album, caption, description } = parsed.data;
 
   const photo = await getPhoto(db, id);
-  if (!photo) return ["That picture is no longer in your library."];
+  if (!photo) return ["that picture is no longer in your library."];
   // These never move into an album, so they stay out of the gallery.
   const kept = ownFolder(photo.folder) ? photo.folder : null;
   if (!kept && !caption) return [NEEDS_CAPTION];
@@ -219,17 +219,18 @@ export async function deletePhoto(
   input: unknown,
 ): Promise<string[]> {
   const parsed = photoRemoval.safeParse(input);
-  if (!parsed.success) return ["That picture could not be found."];
+  if (!parsed.success) return ["that picture could not be found."];
   const { id, uses } = parsed.data;
 
   const now = await photoUses(store.db, id);
   if (
     now.diary !== uses.diary ||
+    now.pages !== uses.pages ||
     now.profiles !== uses.profiles ||
     now.wishlist !== uses.wishlist
   ) {
     return [
-      "Where this picture is used changed since this page was opened. Read the warning again before deleting.",
+      "where this picture is used changed since this page was opened. read the warning again before deleting.",
     ];
   }
   await deleteMedia(store, id);

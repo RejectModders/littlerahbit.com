@@ -10,8 +10,8 @@ import { listGallery } from "@/lib/photos";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "game photos",
-  description: "screenshots and pictures from amanda's little albums.",
+  title: "photos",
+  description: "pictures from amanda's little albums.",
   alternates: { canonical: "/gallery" },
 };
 

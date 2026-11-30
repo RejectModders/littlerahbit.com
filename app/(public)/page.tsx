@@ -61,8 +61,8 @@ const WANDER = [
   },
   {
     href: "/gallery",
-    title: "game photos",
-    text: "screenshots sorted into little albums.",
+    title: "photos",
+    text: "pictures sorted into little albums.",
     tone: PETAL,
   },
 ];

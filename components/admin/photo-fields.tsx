@@ -27,7 +27,7 @@ export function PhotoFields({
   value: PhotoText;
   onChange: (next: PhotoText) => void;
   albums: string[];
-  /** Pictures for one page have no album and need no caption. */
+  /** Pictures for one page have no album. */
   noAlbum?: boolean;
 }) {
   const set = (part: Partial<PhotoText>) => onChange({ ...value, ...part });
@@ -70,13 +70,9 @@ export function PhotoFields({
           />
         </Field>
       )}
-      <Field
-        id="caption"
-        label={noAlbum ? "caption (optional)" : "caption (needed)"}
-      >
+      <Field id="caption" label="caption (optional)">
         <Input
           id="caption"
-          required={!noAlbum}
           maxLength={200}
           placeholder="say something about it"
           value={value.caption}

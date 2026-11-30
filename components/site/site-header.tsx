@@ -18,7 +18,7 @@ const NAV = [
   },
   {
     href: "/gallery",
-    label: "game photos",
+    label: "photos",
     short: "photos",
     icon: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4",
   },

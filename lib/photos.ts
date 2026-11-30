@@ -51,12 +51,11 @@ const description = z
   .overwrite((text) => text.replace(/\r\n/g, "\n"))
   .trim()
   .max(2000, "keep the description to 2000 characters.");
-const NEEDS_CAPTION = "add a caption.";
 
 const newPhoto = z.object({
   id: diaryId.optional(),
   album: albumName.default(""),
-  caption: caption.default("").refine((text) => text !== "", NEEDS_CAPTION),
+  caption: caption.default(""),
   description: description.default(""),
 });
 
@@ -179,7 +178,7 @@ export async function addPhoto(
     details = {
       ...file,
       id,
-      caption,
+      caption: caption || null,
       description: description || null,
       folder: await matchAlbum(store.db, album),
     };
@@ -197,7 +196,6 @@ export async function updatePhoto(db: Db, input: unknown): Promise<string[]> {
   if (!photo) return ["that picture is no longer in your library."];
   // These never move into an album, so they stay out of the gallery.
   const kept = ownFolder(photo.folder) ? photo.folder : null;
-  if (!kept && !caption) return [NEEDS_CAPTION];
 
   await db
     .update(media)

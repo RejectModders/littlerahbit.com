@@ -75,7 +75,8 @@ test("photo files, albums, the public gallery, editing and deleting", async () =
     }
 
     // The same album, however it is typed.
-    await add({ id: "two", album: "stardew valley", caption: "Barn" });
+    await add({ id: "two", album: "stardew valley" });
+    assert.equal((await getPhoto(db, "two"))!.caption, null);
     assert.deepEqual(await listAlbums(db), ["Stardew Valley"]);
 
     for (const bad of [
@@ -84,7 +85,7 @@ test("photo files, albums, the public gallery, editing and deleting", async () =
       { album: "a\\b" },
       { album: ".." },
       { album: "x".repeat(49) },
-      { caption: "  " },
+      { caption: "x".repeat(201) },
       { id: "../one" },
     ]) {
       const result = await addPhoto(store, jpeg, { caption: "c", ...bad });
@@ -119,7 +120,8 @@ test("photo files, albums, the public gallery, editing and deleting", async () =
     };
     assert.deepEqual(await updatePhoto(db, edit), []);
     assert.equal((await getPhoto(db, "two"))!.folder, "Hades");
-    assert.equal((await updatePhoto(db, { ...edit, caption: "" })).length, 1);
+    assert.deepEqual(await updatePhoto(db, { ...edit, caption: "  " }), []);
+    assert.equal((await getPhoto(db, "two"))!.caption, null);
     assert.equal(
       (await updatePhoto(db, { ...edit, album: "diary" })).length,
       1,

@@ -106,7 +106,7 @@ test("photo files, albums, the public gallery, editing and deleting", async () =
     const diaryPhoto = await add({ folder: "diary" });
     const [gallery] = await db
       .insert(sections)
-      .values({ slug: "gallery", title: "game photos", kind: "gallery" })
+      .values({ slug: "gallery", title: "photos", kind: "gallery" })
       .returning();
     const visible = (await listGallery(db))!.photos;
     assert.deepEqual(visible.map((p) => p.id).sort(), ["one", "two"]);

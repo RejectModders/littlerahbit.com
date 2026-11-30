@@ -95,7 +95,7 @@ test("profiles, their pictures, validation, hiding and deletion", async () => {
     assert.equal(await getProfile(db, "person", "bun"), undefined);
 
     await db.insert(sections).values([
-      { slug: "gallery", title: "game photos", kind: "gallery" },
+      { slug: "gallery", title: "photos", kind: "gallery" },
       { slug: "pets", title: "Pets", kind: "pets" },
     ]);
     assert.deepEqual((await listGallery(db))!.photos, []);

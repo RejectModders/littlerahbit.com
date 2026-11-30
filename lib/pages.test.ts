@@ -42,7 +42,7 @@ test("about me, social links, the wishlist and hidden pages", async () => {
   try {
     migrate(db, { migrationsFolder: "./drizzle" });
     await db.insert(sections).values([
-      { slug: "gallery", title: "game photos", kind: "gallery" },
+      { slug: "gallery", title: "photos", kind: "gallery" },
       {
         slug: "about-me",
         title: "About me",

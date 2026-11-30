@@ -24,7 +24,7 @@ export const dynamic = "force-dynamic";
 const TILES = [
   ADMIN_SECTIONS.people,
   ADMIN_SECTIONS.pets,
-  { ...ADMIN_SECTIONS.photos, label: "game photos" },
+  { ...ADMIN_SECTIONS.photos, label: "photos" },
   ADMIN_SECTIONS.wishlist,
   ADMIN_SECTIONS.about,
   ADMIN_SECTIONS.socials,

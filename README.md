@@ -1,6 +1,6 @@
 # littlerahbit.com
 
-A soft, lavender personal scrapbook: game photos, a diary, friends, pets, a
+A soft, lavender personal scrapbook: photos, a diary, friends, pets, a
 wishlist and pages of your own, with a password-only admin made for a phone.
 
 ![The home page, filled with invented sample content](docs/screenshot.png)

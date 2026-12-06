@@ -23,6 +23,10 @@ async function main() {
   if (!admin && (!password || password.length < 12)) {
     throw new Error("Set ADMIN_PASSWORD (12 characters or more) first.");
   }
+  // bcrypt only reads the first 72 bytes of a password.
+  if (!admin && Buffer.byteLength(password!) > 72) {
+    throw new Error("ADMIN_PASSWORD is too long (72 bytes at most).");
+  }
 
   // ---- Site config ----
   await db

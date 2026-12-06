@@ -157,8 +157,10 @@ reverse_proxy <app address>:<port> {
 }
 ```
 
-In nginx, use `proxy_set_header X-Forwarded-For $http_cf_connecting_ip;`. Only do
-this when the port cannot be reached except through Cloudflare, or anyone could
+In nginx, replace the `X-Forwarded-For` line in the example above with
+`proxy_set_header X-Forwarded-For $http_cf_connecting_ip;`. Two lines would send
+two headers. Only do this when the proxy accepts connections from Cloudflare
+and nothing else (its address ranges, or a Cloudflare Tunnel), or anyone could
 set that header themselves.
 
 ### Confirm on your panel

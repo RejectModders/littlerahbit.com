@@ -65,13 +65,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const cookie = request.headers.get("cookie");
         const known =
           !!cookie?.includes(`${DEVICE_COOKIE}=`) &&
-          isKnownDevice(cookie, await findAdmin(db));
+          (await isKnownDevice(cookie, await findAdmin(db)));
         if (!known && !allowOverall("all")) return null;
 
         const admin = await checkAdminPassword(db, parsed.data.password);
         if (!admin) return null;
 
-        (await cookies()).set(...deviceCookie(admin));
+        (await cookies()).set(...(await deviceCookie(admin)));
 
         return {
           id: admin.id,

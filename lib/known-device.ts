@@ -1,32 +1,30 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { decode, encode } from "next-auth/jwt";
 
 export const DEVICE_COOKIE = "lr-device";
 export const DEVICE_MAX_AGE_S = 90 * 24 * 60 * 60;
 
 export type Account = { id: string; passwordVersion: number };
 
-// Signed with AUTH_SECRET and tied to the account and its password version, so
-// changing the password invalidates every device. It proves a past sign-in,
-// nothing more.
-const sign = (expires: number, account: Account, secret: string) =>
-  createHmac("sha256", secret)
-    .update(`device|${expires}|${account.id}|${account.passwordVersion}`)
-    .digest("base64url");
-
-export function makeDeviceToken(
+// An Auth.js token under its own salt, so a session token cannot stand in for
+// it. It names the account and its password version, so changing the password
+// invalidates every device. It proves a past sign-in, nothing more.
+export const makeDeviceToken = (
   account: Account,
   secret = process.env.AUTH_SECRET ?? "",
-  now = Date.now(),
-) {
-  const expires = Math.floor(now / 1000) + DEVICE_MAX_AGE_S;
-  return `${expires}.${sign(expires, account, secret)}`;
-}
+  maxAge = DEVICE_MAX_AGE_S,
+) =>
+  encode({
+    token: { id: account.id, v: account.passwordVersion },
+    secret,
+    salt: DEVICE_COOKIE,
+    maxAge,
+  });
 
 /** The arguments for cookies().set that remember this browser. */
-export const deviceCookie = (account: Account) =>
+export const deviceCookie = async (account: Account) =>
   [
     DEVICE_COOKIE,
-    makeDeviceToken(account),
+    await makeDeviceToken(account),
     {
       httpOnly: true,
       sameSite: "lax",
@@ -37,23 +35,22 @@ export const deviceCookie = (account: Account) =>
   ] as const;
 
 /** True when the Cookie header carries a valid, unexpired device token. */
-export function isKnownDevice(
+export async function isKnownDevice(
   cookieHeader: string | null,
   account: Account | undefined,
   secret = process.env.AUTH_SECRET ?? "",
-  now = Date.now(),
 ) {
   if (!cookieHeader || !account || !secret) return false;
   const found = cookieHeader
     .split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith(`${DEVICE_COOKIE}=`));
-  const [expiresText, mac] = (
-    found?.slice(DEVICE_COOKIE.length + 1) ?? ""
-  ).split(".");
-  const expires = Number(expiresText);
-  if (!mac || !Number.isInteger(expires) || expires * 1000 < now) return false;
-  const want = Buffer.from(sign(expires, account, secret));
-  const got = Buffer.from(mac);
-  return want.length === got.length && timingSafeEqual(want, got);
+  const token = found?.slice(DEVICE_COOKIE.length + 1);
+  if (!token) return false;
+  try {
+    const payload = await decode({ token, secret, salt: DEVICE_COOKIE });
+    return payload?.id === account.id && payload?.v === account.passwordVersion;
+  } catch {
+    return false;
+  }
 }

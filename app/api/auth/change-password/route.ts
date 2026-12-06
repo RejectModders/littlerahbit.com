@@ -67,7 +67,10 @@ export async function POST(req: Request) {
   // The change voided this browser's device cookie, and the owner is about to
   // sign in again, so give it a new one.
   (await cookies()).set(
-    ...deviceCookie({ id: user.id, passwordVersion: user.passwordVersion + 1 }),
+    ...(await deviceCookie({
+      id: user.id,
+      passwordVersion: user.passwordVersion + 1,
+    })),
   );
 
   return Response.json({ ok: true });

@@ -35,6 +35,13 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+  // bcrypt only reads the first 72 bytes, so a longer password would be a lie.
+  if (Buffer.byteLength(parsed.data.newPassword) > 72) {
+    return Response.json(
+      { error: "that password is too long. try a shorter one." },
+      { status: 400 },
+    );
+  }
   if (!allowAttempt(clientIp(req.headers))) {
     return Response.json(
       { error: "too many tries. wait 15 minutes." },

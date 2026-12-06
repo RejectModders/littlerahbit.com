@@ -19,3 +19,15 @@ test("ignores addresses the visitor typed into the header", () => {
   assert.equal(clientIp(headers), "2.2.2.2");
   assert.equal(clientIp(new Headers()), "local");
 });
+
+test("counts a whole IPv6 /64 as one address", () => {
+  const ip = (value: string) =>
+    clientIp(new Headers({ "x-forwarded-for": value }));
+
+  assert.equal(ip("2001:db8:1:2:aaaa:bbbb:cccc:dddd"), "2001:db8:1:2");
+  assert.equal(ip("2001:DB8:1:2::9"), "2001:db8:1:2");
+  assert.equal(ip("2001:db8::1"), "2001:db8:0:0");
+  assert.equal(ip("::1"), "0:0:0:0");
+  assert.equal(ip("::ffff:1.2.3.4"), "::ffff:1.2.3.4");
+  assert.equal(ip("9.9.9.9"), "9.9.9.9");
+});

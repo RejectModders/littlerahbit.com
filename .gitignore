@@ -12,9 +12,7 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # ---- Env ----
-.env
-.env.local
-.env.*.local
+.env*
 !.env.example
 
 # ---- Database (NEVER commit) ----

@@ -20,7 +20,24 @@ export function createRateLimiter(max: number, windowMs: number) {
   };
 }
 
+// One IPv6 customer owns a whole /64, so count that, not each address in it.
+function v6Prefix(ip: string) {
+  const [head = "", tail = ""] = ip.split("::");
+  const front = head ? head.split(":") : [];
+  const back = tail ? tail.split(":") : [];
+  const gap = ip.includes("::")
+    ? Math.max(0, 8 - front.length - back.length)
+    : 0;
+  const groups = [...front, ...Array<string>(gap).fill("0"), ...back];
+  return groups
+    .slice(0, 4)
+    .map((g) => g.toLowerCase().replace(/^0+(?=.)/, ""))
+    .join(":");
+}
+
 // The reverse proxy appends the real address, so only the last entry is trusted.
 export function clientIp(headers: Headers): string {
-  return headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local";
+  const ip = headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  if (!ip) return "local";
+  return ip.includes(":") && !ip.includes(".") ? v6Prefix(ip) : ip;
 }

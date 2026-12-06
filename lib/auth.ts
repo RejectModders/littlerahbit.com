@@ -4,12 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 
 import { db } from "@/lib/db/client";
-import {
-  DEVICE_COOKIE,
-  DEVICE_MAX_AGE_S,
-  isKnownDevice,
-  makeDeviceToken,
-} from "@/lib/known-device";
+import { DEVICE_COOKIE, deviceCookie, isKnownDevice } from "@/lib/known-device";
 import {
   checkAdminPassword,
   findAdmin,
@@ -67,26 +62,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         // A browser that signed in before skips the shared limit, so strangers
         // using it up cannot lock the owner out. It still has the address limit.
-        const known = isKnownDevice(
-          request.headers.get("cookie"),
-          (await findAdmin(db))?.passwordVersion,
-        );
+        const cookie = request.headers.get("cookie");
+        const known =
+          !!cookie?.includes(`${DEVICE_COOKIE}=`) &&
+          isKnownDevice(cookie, await findAdmin(db));
         if (!known && !allowOverall("all")) return null;
 
         const admin = await checkAdminPassword(db, parsed.data.password);
         if (!admin) return null;
 
-        (await cookies()).set(
-          DEVICE_COOKIE,
-          makeDeviceToken(admin.passwordVersion),
-          {
-            httpOnly: true,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
-            path: "/api/auth",
-            maxAge: DEVICE_MAX_AGE_S,
-          },
-        );
+        (await cookies()).set(...deviceCookie(admin));
 
         return {
           id: admin.id,

@@ -1,14 +1,21 @@
+import { cookies } from "next/headers";
 import NextAuth, { type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 
 import { db } from "@/lib/db/client";
-import { checkAdminPassword, sessionIsCurrent } from "@/lib/password";
+import { DEVICE_COOKIE, deviceCookie, isKnownDevice } from "@/lib/known-device";
+import {
+  checkAdminPassword,
+  findAdmin,
+  sessionIsCurrent,
+} from "@/lib/password";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
 const SIGN_IN_WINDOW_MS = 15 * 60_000;
 const allowAddress = createRateLimiter(10, SIGN_IN_WINDOW_MS);
-// Bounds guessing spread over many addresses, high enough to be hard to use up.
+// Bounds guessing spread over many addresses. A browser that has signed in
+// before skips it (see below), so using it up cannot lock the owner out.
 const allowOverall = createRateLimiter(100, SIGN_IN_WINDOW_MS);
 
 declare module "next-auth" {
@@ -53,10 +60,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = credentialsSchema.safeParse(raw);
         if (!parsed.success) return null;
 
-        if (!allowOverall("all")) return null;
+        // A browser that signed in before skips the shared limit, so strangers
+        // using it up cannot lock the owner out. It still has the address limit.
+        const cookie = request.headers.get("cookie");
+        const known =
+          !!cookie?.includes(`${DEVICE_COOKIE}=`) &&
+          (await isKnownDevice(cookie, await findAdmin(db)));
+        if (!known && !allowOverall("all")) return null;
 
         const admin = await checkAdminPassword(db, parsed.data.password);
         if (!admin) return null;
+
+        (await cookies()).set(...(await deviceCookie(admin)));
 
         return {
           id: admin.id,

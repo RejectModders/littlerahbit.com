@@ -1,0 +1,57 @@
+name: Release
+
+# Pushing a signed, annotated tag such as v1.0.4 publishes the release, and
+# only when no high or critical advisory is open. The tag message is the
+# release notes.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: No high or critical advisories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The pnpm version comes from packageManager in package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: pnpm audit --audit-level high
+
+  publish:
+    name: Publish
+    needs: audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Create the release from the tag message
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.type + " " + .object.sha')
+          type=${ref%% *}
+          sha=${ref##* }
+          if [ "$type" != "tag" ]; then
+            echo "$TAG is not an annotated tag, so it has no message for the notes."
+            exit 1
+          fi
+          # The signature block is appended to the message, so cut it off.
+          gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq .message |
+            sed '/^-----BEGIN .*SIGNATURE-----$/,$d' >notes.md
+          if [ -z "$(tr -d '[:space:]' <notes.md)" ]; then
+            echo "The tag message is empty."
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$TAG" --notes-file notes.md

@@ -1,27 +1,29 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
-export const THEMES = [
-  { value: "light", icon: Sun },
-  { value: "dark", icon: Moon },
-  { value: "system", icon: Monitor },
-];
+import type { ComponentType } from "react";
+
+export { THEMES } from "./themes";
 
 const subscribe = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
+type Menu = typeof import("./theme-menu").default;
+
+// One request, however many times it is asked for.
+let loading: Promise<Menu> | undefined;
+const loadMenu = () =>
+  (loading ??= import("./theme-menu").then((m) => m.default));
+
+// A plain button first, so the menu code is not part of the first load. The
+// menu is fetched when the page is quiet, or sooner when a hand or the keyboard
+// comes near, and it opens as soon as it arrives if the button was pressed.
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
@@ -29,37 +31,57 @@ export function ThemeToggle() {
     getClientSnapshot,
     getServerSnapshot,
   );
+  const dark = mounted && resolvedTheme === "dark";
+  const [Menu, setMenu] = useState<ComponentType<Parameters<Menu>[0]> | null>(
+    null,
+  );
+  const [pressed, setPressed] = useState(false);
+  const [refocus, setRefocus] = useState(false);
+
+  const fetchMenu = useCallback(
+    () =>
+      void loadMenu().then((component) => {
+        // The button is swapped for the real one: keep the keyboard on it.
+        setRefocus(
+          document.activeElement?.getAttribute("aria-label") ===
+            "change colours",
+        );
+        setMenu(() => component);
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    const timer = window.setTimeout(fetchMenu, 2500);
+    return () => window.clearTimeout(timer);
+  }, [fetchMenu]);
+
+  if (Menu) {
+    return (
+      <Menu
+        dark={dark}
+        open={pressed}
+        refocus={refocus}
+        onPick={(theme) => setTheme(theme)}
+      />
+    );
+  }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="change colours"
-            className="text-heading size-11 rounded-full"
-          />
-        }
-      >
-        {mounted && resolvedTheme === "dark" ? (
-          <Moon className="size-5" />
-        ) : (
-          <Sun className="size-5" />
-        )}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-36">
-        {THEMES.map(({ value, icon: Icon }) => (
-          <DropdownMenuItem
-            key={value}
-            onClick={() => setTheme(value)}
-            className="min-h-11 gap-2 px-3 text-base"
-          >
-            <Icon className="size-4" />
-            {value}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label="change colours"
+      aria-haspopup="menu"
+      className="text-heading size-11 rounded-full"
+      onPointerEnter={fetchMenu}
+      onFocus={fetchMenu}
+      onClick={() => {
+        setPressed(true);
+        fetchMenu();
+      }}
+    >
+      {dark ? <Moon className="size-5" /> : <Sun className="size-5" />}
+    </Button>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { Dialog } from "@base-ui/react/dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
@@ -28,6 +30,37 @@ export function Lightbox({ items, activeIndex, onClose, onChange }: Props) {
     if (activeIndex === null) return;
     onChange((activeIndex + by + items.length) % items.length);
   };
+
+  const open = item !== null;
+  const latest = useRef({ open, onClose });
+  const entry = useRef(false);
+  useEffect(() => {
+    latest.current = { open, onClose };
+  });
+  // Back closes the viewer instead of leaving the page. The viewer owns one
+  // history entry while it is open, and gives it back when closed any other
+  // way. The give-back waits a tick so React's double effect run in development
+  // does not undo the entry it just made.
+  useEffect(() => {
+    if (!open) return;
+    if (!entry.current) {
+      window.history.pushState({ viewer: true }, "");
+      entry.current = true;
+    }
+    const onPop = () => {
+      entry.current = false;
+      latest.current.onClose();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      setTimeout(() => {
+        if (latest.current.open || !entry.current) return;
+        entry.current = false;
+        if (window.history.state?.viewer) window.history.back();
+      }, 0);
+    };
+  }, [open]);
 
   if (!item) return null;
   const hasText = Boolean(item.caption || item.description);

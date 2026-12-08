@@ -7,12 +7,12 @@ import { db } from "@/lib/db/client";
 import { deleteDiaryEntry, diaryId, saveDiaryEntry } from "@/lib/diary";
 import { getAdmin, SIGNED_OUT } from "@/lib/session";
 
-export async function saveDiaryAction(input: unknown) {
+export async function saveDiaryAction(input: unknown, draft = false) {
   if (!(await getAdmin())) return SIGNED_OUT;
-  const errors = await saveDiaryEntry(db, input);
+  const errors = await saveDiaryEntry(db, input, { draft: draft === true });
   if (errors.length > 0) return errors;
   revalidatePath("/", "layout");
-  redirect("/admin/diary?saved=1");
+  redirect(draft === true ? "/admin/diary?draft=1" : "/admin/diary?saved=1");
 }
 
 export async function deleteDiaryAction(id: unknown) {

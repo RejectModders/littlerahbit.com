@@ -45,21 +45,26 @@ export function DiaryForm({ entry }: Props) {
   const { photos, setPhotos, upload } = usePhotos(entry?.photos);
   const { errors, pending, run } = useTask();
 
-  function save() {
+  function save(draft = false) {
     run(async () => {
       // The folder matches `galleryPhoto`, which keeps it out of the gallery.
       const mediaIds = await upload("diary");
-      return saveDiaryAction({ id, date, title, body, mediaIds });
+      return saveDiaryAction({ id, date, title, body, mediaIds }, draft);
     });
   }
 
   return (
     <>
       <AdminForm
-        onSubmit={save}
+        onSubmit={() => save()}
         pending={pending}
         errors={errors}
         saveLabel="save to my diary"
+        extra={{
+          // A saved entry that is already out takes itself down.
+          label: entry?.date ? "hide it as a draft" : "save as a draft",
+          onClick: () => save(true),
+        }}
         side={
           <PhotoPicker
             label="add pictures from camera roll (optional)"

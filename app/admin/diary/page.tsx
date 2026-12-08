@@ -15,12 +15,12 @@ import { requireAdmin } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 type Props = {
-  searchParams: Promise<{ saved?: string; deleted?: string }>;
+  searchParams: Promise<{ saved?: string; draft?: string; deleted?: string }>;
 };
 
 export default async function AdminDiaryPage({ searchParams }: Props) {
   await requireAdmin();
-  const { saved, deleted } = await searchParams;
+  const { saved, draft, deleted } = await searchParams;
   const diary = await ensureDiary(db);
   const list = await listDiary(db);
 
@@ -30,9 +30,11 @@ export default async function AdminDiaryPage({ searchParams }: Props) {
         message={
           saved
             ? "saved to your diary."
-            : deleted
-              ? "entry deleted."
-              : undefined
+            : draft
+              ? "saved as a draft. only you can see it."
+              : deleted
+                ? "entry deleted."
+                : undefined
         }
         section={diary}
       />
@@ -56,7 +58,7 @@ export default async function AdminDiaryPage({ searchParams }: Props) {
                   {formatDiaryDate(entry.publishedAt)}
                 </span>
               ) : (
-                <Pill tone="petal">hidden until you give it a date</Pill>
+                <Pill tone="petal">draft, only you can see it</Pill>
               )}
             </CardRow>
           ))}

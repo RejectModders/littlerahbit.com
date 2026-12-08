@@ -108,3 +108,66 @@ test("diary ordering, hidden entries, pictures and deletion", async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("drafts stay hidden until they are published, and can be taken down", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "littlerahbit-draft-"));
+  const db = openDatabase(path.join(dir, "test.db"));
+  try {
+    migrate(db, { migrationsFolder: "./drizzle" });
+    const entry = {
+      id: "wip",
+      date: "2026-05-06",
+      title: "",
+      body: "half a thought",
+      mediaIds: [],
+    };
+    const publicIds = async () =>
+      (await listDiary(db, { publicOnly: true })).map((e) => e.id);
+
+    // A draft needs no title, but not an empty page either.
+    assert.deepEqual(await saveDiaryEntry(db, entry, { draft: true }), []);
+    assert.equal(
+      (await saveDiaryEntry(db, { ...entry, body: " " }, { draft: true }))
+        .length,
+      1,
+    );
+    assert.equal(
+      (await saveDiaryEntry(db, { ...entry, body: "" }, { draft: true }))
+        .length,
+      1,
+    );
+    assert.deepEqual(
+      await saveDiaryEntry(
+        db,
+        { ...entry, id: "titled", title: "just a title", body: "" },
+        { draft: true },
+      ),
+      [],
+    );
+    // A cleared date box does not stop a draft.
+    assert.deepEqual(
+      await saveDiaryEntry(
+        db,
+        { ...entry, id: "nodate", date: "" },
+        { draft: true },
+      ),
+      [],
+    );
+    assert.deepEqual(await publicIds(), []);
+    assert.equal((await getDiaryEntry(db, "wip"))!.publishedAt, null);
+
+    // Publishing needs the full entry, and keeps the same id.
+    assert.equal((await saveDiaryEntry(db, entry)).length, 1);
+    assert.deepEqual(await saveDiaryEntry(db, { ...entry, title: "Done" }), []);
+    assert.deepEqual(await publicIds(), ["wip"]);
+    assert.equal(await db.$count(entries, eq(entries.id, "wip")), 1);
+
+    // Saving it as a draft again takes it down.
+    assert.deepEqual(await saveDiaryEntry(db, entry, { draft: true }), []);
+    assert.deepEqual(await publicIds(), []);
+    assert.equal((await listDiary(db)).length, 3);
+  } finally {
+    db.$client.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

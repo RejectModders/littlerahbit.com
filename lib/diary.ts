@@ -44,6 +44,20 @@ const diaryInput = z.object({
   mediaIds: z.array(diaryId).max(30, "use up to 30 pictures per entry."),
 });
 
+// A draft is a work in progress: either a title or some words will do, and it
+// is saved without its date. Nobody but the owner sees it until it is published.
+const draftInput = diaryInput
+  .extend({
+    title: z.string().trim().max(200, "keep the title under 200 characters."),
+    body: z
+      .string()
+      .max(50_000, "that is too long for one entry. split it in two."),
+  })
+  .refine((entry) => entry.title !== "" || entry.body.trim() !== "", {
+    message: "write a title or some words first.",
+    path: ["body"],
+  });
+
 export const formatDiaryDate = (date: Date) => formatDay(date, "long");
 
 export const findDiary = (db: Db) =>
@@ -98,13 +112,16 @@ export async function getDiaryEntry(db: Db, id: string) {
 
 /**
  * Creates the entry, or updates it when the id exists, so saving twice after a
- * lost connection does not make two. Returns messages when nothing was saved.
+ * lost connection does not make two. A draft has no date, so visitors do not
+ * see it, and saving a published entry as a draft takes it down. Returns
+ * messages when nothing was saved.
  */
 export async function saveDiaryEntry(
   db: Db,
   input: unknown,
+  { draft = false }: { draft?: boolean } = {},
 ): Promise<string[]> {
-  const parsed = diaryInput.safeParse(input);
+  const parsed = (draft ? draftInput : diaryInput).safeParse(input);
   if (!parsed.success) return messages(parsed.error);
   const { id, date, title, body } = parsed.data;
   const mediaIds = [...new Set(parsed.data.mediaIds)];
@@ -129,7 +146,7 @@ export async function saveDiaryEntry(
     const values = {
       title,
       body,
-      publishedAt: new Date(`${date}T00:00:00Z`),
+      publishedAt: draft ? null : new Date(`${date}T00:00:00Z`),
       updatedAt: new Date(),
     };
     tx.insert(entries)

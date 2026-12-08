@@ -104,6 +104,7 @@ export function AdminForm({
   pending,
   errors,
   saveLabel,
+  extra,
   side,
   children,
 }: {
@@ -111,6 +112,8 @@ export function AdminForm({
   pending: boolean;
   errors: string[];
   saveLabel: string;
+  /** A quieter second way to save, under the main button. */
+  extra?: { label: string; onClick: () => void };
   /** A second card, beside the first on wide screens. */
   side?: React.ReactNode;
   children: React.ReactNode;
@@ -147,6 +150,19 @@ export function AdminForm({
           >
             {pending ? "one moment..." : saveLabel}
           </Button>
+          {extra ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={extra.onClick}
+              className={cn(
+                BUTTON,
+                "h-12 text-base md:max-w-sm md:self-center",
+              )}
+            >
+              {extra.label}
+            </Button>
+          ) : null}
         </div>
       </fieldset>
     </form>

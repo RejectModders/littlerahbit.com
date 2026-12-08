@@ -16,10 +16,16 @@ const getServerSnapshot = () => false;
 
 type Menu = typeof import("./theme-menu").default;
 
-// One request, however many times it is asked for.
+// One request, however many times it is asked for. A failed one is forgotten,
+// so the next hover or press tries again.
 let loading: Promise<Menu> | undefined;
 const loadMenu = () =>
-  (loading ??= import("./theme-menu").then((m) => m.default));
+  (loading ??= import("./theme-menu")
+    .then((m) => m.default)
+    .catch((error: unknown) => {
+      loading = undefined;
+      throw error;
+    }));
 
 // A plain button first, so the menu code is not part of the first load. The
 // menu is fetched when the page is quiet, or sooner when a hand or the keyboard
@@ -40,14 +46,16 @@ export function ThemeToggle() {
 
   const fetchMenu = useCallback(
     () =>
-      void loadMenu().then((component) => {
-        // The button is swapped for the real one: keep the keyboard on it.
-        setRefocus(
-          document.activeElement?.getAttribute("aria-label") ===
-            "change colours",
-        );
-        setMenu(() => component);
-      }),
+      void loadMenu()
+        .then((component) => {
+          // The button is swapped for the real one: keep the keyboard on it.
+          setRefocus(
+            document.activeElement?.getAttribute("aria-label") ===
+              "change colours",
+          );
+          setMenu(() => component);
+        })
+        .catch(() => {}),
     [],
   );
 
@@ -73,6 +81,7 @@ export function ThemeToggle() {
       size="icon-sm"
       aria-label="change colours"
       aria-haspopup="menu"
+      aria-expanded="false"
       className="text-heading size-11 rounded-full"
       onPointerEnter={fetchMenu}
       onFocus={fetchMenu}

@@ -144,6 +144,15 @@ test("drafts stay hidden until they are published, and can be taken down", async
       ),
       [],
     );
+    // A cleared date box does not stop a draft.
+    assert.deepEqual(
+      await saveDiaryEntry(
+        db,
+        { ...entry, id: "nodate", date: "" },
+        { draft: true },
+      ),
+      [],
+    );
     assert.deepEqual(await publicIds(), []);
     assert.equal((await getDiaryEntry(db, "wip"))!.publishedAt, null);
 
@@ -156,7 +165,7 @@ test("drafts stay hidden until they are published, and can be taken down", async
     // Saving it as a draft again takes it down.
     assert.deepEqual(await saveDiaryEntry(db, entry, { draft: true }), []);
     assert.deepEqual(await publicIds(), []);
-    assert.equal((await listDiary(db)).length, 2);
+    assert.equal((await listDiary(db)).length, 3);
   } finally {
     db.$client.close();
     rmSync(dir, { recursive: true, force: true });

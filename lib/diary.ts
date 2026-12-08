@@ -48,6 +48,8 @@ const diaryInput = z.object({
 // is saved without its date. Nobody but the owner sees it until it is published.
 const draftInput = diaryInput
   .extend({
+    // Never used, so a cleared date box does not stop a draft.
+    date: z.string(),
     title: z.string().trim().max(200, "keep the title under 200 characters."),
     body: z
       .string()

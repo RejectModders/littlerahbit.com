@@ -1,7 +1,6 @@
 import { Caveat, Quicksand } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn, siteName, siteUrl } from "@/lib/utils";
 import "./globals.css";
 
@@ -62,7 +61,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider delay={150}>{children}</TooltipProvider>
+          {children}
         </ThemeProvider>
       </body>
     </html>

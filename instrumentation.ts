@@ -10,8 +10,11 @@ export async function register() {
       try {
         prepareDatabase();
       } catch {
-        // The script printed why above.
+        // The script printed why above. Wait before exiting: a panel that stops
+        // restarting after two crashes less than a minute apart would otherwise
+        // never reach the third start that lets the updater go back.
         console.error("Not starting: the database could not be prepared.");
+        await new Promise((resolve) => setTimeout(resolve, 70_000));
         process.exit(1);
       }
     }

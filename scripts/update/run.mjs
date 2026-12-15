@@ -16,7 +16,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { filesIn, gitHub } from "./github.mjs";
 import {
   backUp,
@@ -453,6 +453,16 @@ export async function run({
         throw new Error(
           `package.json of ${tag} says ${JSON.stringify(printable(version).slice(0, 40))}`,
         );
+      // pnpm looks for pnpm-workspace.yaml in every folder above the one it runs
+      // in and reads the lockfile it finds there, so the audit could check the
+      // running version's lockfile instead of the new release's.
+      for (let folder = incoming; ; folder = dirname(folder)) {
+        if (existsSync(join(folder, "pnpm-workspace.yaml")))
+          throw new Error(
+            `there is a pnpm-workspace.yaml in ${JSON.stringify(folder)}, so pnpm could audit another lockfile than the one of ${tag}`,
+          );
+        if (dirname(folder) === folder) break;
+      }
       touch();
       try {
         // pnpm audit reads only the lockfile, so nothing is installed for it; a registry that does not answer fails it.

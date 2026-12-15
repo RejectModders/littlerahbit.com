@@ -639,6 +639,23 @@ test("a lockfile with a high advisory, or no answer from the registry, is refuse
   assert.deepEqual(state().held, {});
 });
 
+test("a pnpm-workspace.yaml above the download refuses the release, so the audit cannot read another lockfile", async () => {
+  makeRoot({ withState: true });
+  writeFileSync(join(root, "pnpm-workspace.yaml"), "packages: []\n");
+  const fake = await github("v1.1.0");
+  const result = await start(fake.api);
+  await fake.close();
+  assert.match(
+    String(result.at(-1)),
+    /no update: there is a pnpm-workspace\.yaml in /,
+  );
+  assertMatch(state(), { phase: "idle", installed: { tag: "v1.0.0" } });
+  assert.match(
+    JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version,
+    /^1\.0\.0$/,
+  );
+});
+
 test("an older, equal or badly named release downloads nothing", async () => {
   makeRoot({ withState: true });
   const before = snapshot();

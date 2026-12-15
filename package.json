@@ -52,7 +52,7 @@
   },
   "devDependencies": {
     "@auth/core": "0.41.3",
-    "@commitlint/cli": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/better-sqlite3": "9.6.0",

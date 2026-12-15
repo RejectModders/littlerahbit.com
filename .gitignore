@@ -31,6 +31,9 @@ public/uploads/
 *.swp
 .DS_Store
 
+# ---- Self-updater: old files, download and state (scripts/update.mjs) ----
+.update/
+
 # ---- Logs / tmp ----
 *.log
 .tmp/

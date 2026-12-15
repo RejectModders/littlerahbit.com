@@ -1,0 +1,20 @@
+{
+  "about": "The real v1.0.4 tag of this repository as GitHub serves it: the ref, and the tag object with its signed text and signature, made from git cat-file tag v1.0.4.",
+  "ref": {
+    "ref": "refs/tags/v1.0.4",
+    "object": {
+      "type": "tag",
+      "sha": "6cabf00c11736abed6de1b8b66ba0e8b455baff5"
+    }
+  },
+  "tag": {
+    "sha": "6cabf00c11736abed6de1b8b66ba0e8b455baff5",
+    "tag": "v1.0.4",
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "payload": "object 9262c434db5a97179e639bbaba2f5580a4b852f0\ntype commit\ntag v1.0.4\ntagger RejectModders <liamkael2007@gmail.com> 1797369800 -0600\n\nv1.0.4\n\nsecurity update and a faster phone. nothing changes in how the site looks.\n\n- next.js is now 16.5.2, the december security release. update the server to get it.\n- the back button on a phone now closes the picture viewer instead of leaving the page.\n- diary drafts: save an entry as a draft and only you can see it until you save it to the diary. an entry that is already out can be hidden the same way. a draft is saved without its date.\n- the colour menu loads after the page, so the home page is quicker to use on a phone (lighthouse score 75 to 87 on a throttled phone test).\n- small cleanups: an unused tooltip provider is gone, and dependency updates (prettier, eslint, tailwind-merge, commitlint, setup-node).\n- the dependency audit now runs every day, and a release is only published when no high or critical advisory is open.\n",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\niQIzBAABCAAdFiEEiD1giTOHWSxbjsqiQkq8Fazt6uAFAmshr8gACgkQQkq8Fazt\n6uBDXg//VQliPHJ7uFdsr9nwI4HsZEx+t7nBlT9BmNdKe0AfaXTotoDyzQdTjAXb\nI7Bb2U+YCdMphpb07NGFbGuAlUciRv9mF1vOueAOXY11COZsKRTPbIPJLKCffsAS\n4nx2z46xM/FaH8EpVFSgcpzieSueRxF/WJMgVnufMPCjgETOpVp4qCzpsNSqt1Z+\nj81/WgOMcsAA0gx8EIERiCPYxEZbW4Lg5vdw+Pjmx5plqcQ6Wkz/fcxAzFpEy7G9\nda9NBBFsys8LccHlQWLx/L+i/rgELC4Yn2rzyjtkx5nh0Dt9dI5KiH89s22i/uyr\n1sv7hoaUtbvA8Ivpbkq6k7XGtdX4z0mR4yZS4sJS7mQYjBXsEPnXawcpIgpr2wWp\nAoW3EJ+GOGdQ39ODoX+oZ28m6MZTuWpBnDX7eGoyl0cRtF8LLYHxR5weyGbg4huf\nod6IFV0ijKjS38PMKbdJ9kDGXQVM1/y4xVauK+7VA33C4Hk05iDLdlG+OELwec0I\nw9LXY0wZcNqeQn5KDjLWh5BVhbX1X5LFW0r9xeaRAmwRib+M3Rk9+5IxBb4BcRa3\n24OkVm/XeeB+zsmKZEIiigtQ93aVbN9VWKCNuBdEyAfMR9enGRxsDEHpgsjpo47U\n8lpLz0jL/ZWFBx6/zSNjU9p/JIoAQcPQfbjjRsVy4KRFFUDPj+c=\n=qE9x\n-----END PGP SIGNATURE-----\n"
+    }
+  }
+}

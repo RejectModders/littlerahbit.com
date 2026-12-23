@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The self-updater's old files and downloads (scripts/update.mjs).
+    ".update/**",
   ]),
 ]);
 

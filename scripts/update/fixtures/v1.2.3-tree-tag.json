@@ -1,0 +1,24 @@
+{
+  "about": "A tag made with git tag -s v1.2.3 -m v1.2.3 -m \"tree $(git rev-parse 'HEAD^{tree}')\" by a throwaway GPG key (RSA 3072) in a scratch repository, its public key, and git archive of it. The private key was deleted.",
+  "key": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAzYm19MNTV4kbwOucVE3r\ngiKw3/wdMUTlo8Rcx+ZWuHK6O0Z9/5vgcVkMHsymhHTJj/C6Hhe6wgdA71Rxm9jW\njE+SNU1RAa41H7jUSqm1ztq1pMinuPU+qByqY/Res0kzhnJwS+f0JJXz8JgyBZFn\nAdW5Nh/2Nz935y418X2CwXsTEupXhy35SqwIkEkbrklYFbaqm31cBfTZ0fUuvhuJ\nP7BTuJ/PlHpNt3wWXrbB0W3BUSduW7iKHX6N0eHnKltYYEEj+H5C+aI/J3SakpNO\nact3PNv0jDYGz5eknQXwPAF/Yq4+9sVgkqaqIWrYGGMbZuNZHvdBJzV8rSwtHXMt\nbnf+l5fNeu2m0QUYPAPrzB0/Vxtsixak/AfqN2wvkWKZp0kAvysTaBm1nof5DD7W\nco87Aaaxp13bAW1QSlPJm91jCkqgNR7q7sBaCapJWEUITbz1bcTVmbQCz04fdY1N\nloOgx+Fca41mvYsUgSFvBM4p0/qIf1nV5P1m1z4iWKmvAgMBAAE=\n-----END PUBLIC KEY-----\n",
+  "commit": "448af07ae6a8963792512afaefe440b321f2e2ee",
+  "tree": "5821a5d8fe00b7eba4245cc0fbfd78f2e72682ad",
+  "ref": {
+    "ref": "refs/tags/v1.2.3",
+    "object": {
+      "type": "tag",
+      "sha": "239ed88a57362de545d8ff2c6e6264bf76014830"
+    }
+  },
+  "tag": {
+    "sha": "239ed88a57362de545d8ff2c6e6264bf76014830",
+    "tag": "v1.2.3",
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "payload": "object 448af07ae6a8963792512afaefe440b321f2e2ee\ntype commit\ntag v1.2.3\ntagger Throwaway Release <throwaway@example.invalid> 1796666723 -0600\n\nv1.2.3\n\ntree 5821a5d8fe00b7eba4245cc0fbfd78f2e72682ad\n",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\niQGzBAABCAAdFiEEiWhSILoGOxktdDApEVtFxV4ncbgFAmsW9WQACgkQEVtFxV4n\ncbjvjgv+NAK8i0EmuFxpM5SlPj9+PLC0kwzmyshRkPHu+JbCe67BqRlxAMpV3Jty\n4hMdB1jEzAiLDaYqQoAKGIrf30BvUT7wK896/s9U0DxO5f4K1eCPU3oeQts2Fctd\ne1nma24ElcsXZHXFsLZRbRkFdY40aTCUZf94d7fUgZ1EjFWN66kzaJYuNS8hXinU\nOmTMeyT5Y8cc+fUaYNLj51soB+IOvgaIR86SfRk2pSxePM1rInoOq3mtDvIaVRNF\naEQSgYbBuNl2QQ6gvUqsdM8KDG0WSF49pPJOJZu78s7OBfjfWEUtM0aWMsjJyVHP\naqEEKi6n6/2pMknWzNNBaw2Bz30n3XSaouka1cxQl4ZCdsjUJjMK32BPhfchBa2s\nMFteCamxj8zc4sL4Ja4Dxup8kDaCTRmxrSDmd+akLDsxASFXbrcEMIZ9hZ+8/BxP\nhkcvhWMtIZoGDuB9MnQI/bvy/WdDYrPyRpgrhXAOhxCrRwizqqOZfX3eUPWsI0vh\nURhVmvK9\n=5tBb\n-----END PGP SIGNATURE-----\n"
+    }
+  },
+  "archive": "H4sIAAAAAAAAA+2Y306DMBSHd72nmHjrGPTvZuKzLGU7DHSjhHaKMb67oF4xBnHpMMr5biBA0pIf3+kpuSrXu72O1H6dgNpCMXFPUCGE+DxWNI/VTTYJOQ04l4QzWl0PGSd0srvCXE44GquKashCa9v1XN/95sv9ETiZbfThAJl9YGyp4kAqEGq5ElSuCA+JihXEwFgQURLGBAjA9LfnjLhDv2RQzE1qYf6d/8L5GLUPUvLz/lfnTf9DLibc+UxaGLn/LfmrPJ9Hvi07X/cnfNV/1pE/aebPZVCtF64m0MXI83/Faj5q2v13af9l/jMh0f8BKNH/UdPuv9se8JL+T1Ls/4bgTP5bAHcfwQX5c8Ep5j8AXfkrR21A//rPm/kLQXD9H4I6aGwBxssZ/3O1A9+a0skYvf6T8MR/FlD0fwCgzHVhZ1uI1XFvZyHWgnHR4n+uNk+1/o9GZ07G6PWfnez/BWMB+j8Ab16mDuDde/Un4N15z1CYVGfVhdAnPvXesSD8a1r8N5siza1x9w/gov0f47j/G4CO/Itj5pvEwRi9+ZOT+i/rf8JY/6/P7c0iSrOFSaawSfQsSbHeIwiCjIIPmDHmrAAoAAA="
+}

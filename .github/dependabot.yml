@@ -17,3 +17,8 @@ updates:
       default-days: 3
     commit-message:
       prefix: ci
+    # codeql-action fails when its steps run different versions.
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"

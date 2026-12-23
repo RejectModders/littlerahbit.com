@@ -2,7 +2,8 @@ name: Release
 
 # Pushing a signed, annotated tag such as v1.0.4 publishes the release, and
 # only when no high or critical advisory is open. The tag message is the
-# release notes.
+# release notes, without its last line "tree <id>", which is for the updater
+# (scripts/update).
 on:
   push:
     tags: ["v*"]
@@ -46,9 +47,11 @@ jobs:
             echo "$TAG is not an annotated tag, so it has no message for the notes."
             exit 1
           fi
-          # The signature block is appended to the message, so cut it off.
+          # The signature block is appended to the message, so cut it off,
+          # and the tree line the updater checks.
           gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq .message |
-            sed '/^-----BEGIN .*SIGNATURE-----$/,$d' >notes.md
+            sed -e '/^-----BEGIN .*SIGNATURE-----$/,$d' \
+              -e '/^tree [0-9a-f]\{40\}$/d' >notes.md
           if [ -z "$(tr -d '[:space:]' <notes.md)" ]; then
             echo "The tag message is empty."
             exit 1

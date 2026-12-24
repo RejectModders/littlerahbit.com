@@ -194,6 +194,8 @@ export const treeOf = (files) =>
 
 /** @param {import("node:http").Server} server @returns {Promise<string>} */
 function listen(server) {
+  // A test that fails before it closes the server must not keep the run alive.
+  server.unref();
   return new Promise((done) =>
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();

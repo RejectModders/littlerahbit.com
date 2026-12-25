@@ -15,7 +15,10 @@ const nextConfig: NextConfig = {
         headers: [
           // Pages get their own from proxy.ts, which replaces this one.
           { key: "Content-Security-Policy", value: contentSecurityPolicy() },
-          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000; includeSubDomains",
+          },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

@@ -1,8 +1,10 @@
 /**
  * The browser's rules for what a page may load. Inline scripts run only with
- * the page's own nonce; without one, no inline script runs at all.
+ * the page's own nonce; without one, no inline script runs at all. Over https,
+ * http links to files are fetched over https too; over plain http (a computer
+ * at home, say) that would stop the page's own files from loading.
  */
-export function contentSecurityPolicy(nonce?: string) {
+export function contentSecurityPolicy(nonce?: string, https = false) {
   const scripts = ["'self'"];
   if (nonce) scripts.push(`'nonce-${nonce}'`);
   // Development needs eval, for error overlays.
@@ -19,5 +21,6 @@ export function contentSecurityPolicy(nonce?: string) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    ...(https ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }

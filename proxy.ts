@@ -3,10 +3,18 @@ import { getToken } from "next-auth/jwt";
 
 import { contentSecurityPolicy } from "./lib/csp";
 
+/** Detects HTTPS from the actual request headers, not NODE_ENV. */
+function isHttps(req: NextRequest) {
+  const proto =
+    req.headers.get("x-forwarded-proto") ??
+    req.nextUrl.protocol.replace(":", "");
+  return proto === "https";
+}
+
 /** Lets the request through, with a fresh nonce for the page's scripts. */
 function pageResponse(req: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
-  const policy = contentSecurityPolicy(nonce);
+  const policy = contentSecurityPolicy(nonce, isHttps(req));
 
   // Next.js reads the nonce from this request header for its own scripts.
   const headers = new Headers(req.headers);
@@ -35,15 +43,10 @@ export async function proxy(req: NextRequest) {
     return pageResponse(req);
   }
 
-  // Detect HTTPS from the actual request headers, not NODE_ENV.
-  const proto =
-    req.headers.get("x-forwarded-proto") ??
-    req.nextUrl.protocol.replace(":", "");
-
   const token = await getToken({
     req,
     secret: process.env.AUTH_SECRET,
-    secureCookie: proto === "https",
+    secureCookie: isHttps(req),
   });
 
   if (token) {

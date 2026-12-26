@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { NextRequest } from "next/server";
 
 import { proxy } from "../proxy";
+import { contentSecurityPolicy } from "./csp";
 
 const visit = (path: string) =>
   proxy(new NextRequest(`https://example.test${path}`));
@@ -21,6 +22,14 @@ test("each page gets its own nonce and no inline scripts without it", async () =
     const policy = page.headers.get("content-security-policy")!;
     assert.doesNotMatch(policy, /script-src[^;]*'unsafe-inline'/);
   }
+});
+
+test("no page takes inline styles without its own nonce", async () => {
+  const page = await visit("/");
+  const policy = page.headers.get("content-security-policy")!;
+  assert.ok(policy.includes(`; style-src 'self' 'nonce-${nonceOf(page)}';`));
+  assert.doesNotMatch(policy, /unsafe-inline/);
+  assert.match(contentSecurityPolicy(), /; style-src 'self';/);
 });
 
 test("only visits over https ask for every file over https", async () => {

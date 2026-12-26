@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { shownSize } from "@/lib/shown-size";
 import { cn } from "@/lib/utils";
 import { Lightbox, type LightboxItem } from "./lightbox";
 
@@ -19,10 +20,8 @@ export function DiaryPhotos({ photos }: { photos: Photo[] }) {
             type="button"
             onClick={() => setActiveIndex(i)}
             aria-label={`open larger: ${photo.alt}`}
-            // Caps the height at 32rem and holds the space while loading.
-            style={{ maxWidth: `${(32 * photo.width) / photo.height}rem` }}
             className={cn(
-              "border-card shadow-primary/20 w-full cursor-zoom-in rounded-md border-8 shadow-lg",
+              "border-card shadow-primary/20 max-w-full cursor-zoom-in rounded-md border-8 shadow-lg",
               i % 2 === 0 ? "-rotate-2" : "rotate-[1.5deg]",
             )}
           >
@@ -30,10 +29,9 @@ export function DiaryPhotos({ photos }: { photos: Photo[] }) {
             <img
               src={photo.preview}
               alt={photo.alt}
-              width={photo.width}
-              height={photo.height}
+              {...shownSize(photo, 512, 16)}
               loading="lazy"
-              className="block h-auto w-full"
+              className="block h-auto max-w-full"
             />
           </button>
         ))}

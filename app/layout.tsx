@@ -1,4 +1,5 @@
 import { Caveat, Quicksand } from "next/font/google";
+import { headers } from "next/headers";
 import { ThemeProvider } from "next-themes";
 
 import { cn, siteName, siteUrl } from "@/lib/utils";
@@ -45,9 +46,11 @@ export const metadata: Metadata = {
 // Discord colours its link preview with this; phones tint the browser bar.
 export const viewport: Viewport = { themeColor: "#b39ddb" };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html
       lang="en"
@@ -60,6 +63,7 @@ export default function RootLayout({
           defaultTheme="light"
           enableSystem
           disableTransitionOnChange
+          nonce={nonce}
         >
           {children}
         </ThemeProvider>

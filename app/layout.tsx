@@ -1,7 +1,7 @@
 import { Caveat, Quicksand } from "next/font/google";
 import { headers } from "next/headers";
-import { ThemeProvider } from "next-themes";
 
+import { ThemeProvider } from "@/components/theme-provider";
 import { cn, siteName, siteUrl } from "@/lib/utils";
 import "./globals.css";
 

@@ -7,6 +7,18 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // eslint-plugin-react cannot detect the version itself under ESLint 10.
   { settings: { react: { version: "19.3" } } },
+  // The live site refuses inline styles (lib/csp.ts), but development shows them.
+  {
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='style']",
+          message: "The live site ignores style attributes. Use a class.",
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -3,6 +3,8 @@
 A soft, lavender personal scrapbook: photos, a diary, friends, pets, a
 wishlist and pages of your own, with a password-only admin made for a phone.
 
+[![littlerahbit.com security badge](https://vulnradar.dev/api/badge/ba92895959234088dada033e44d591f8e1f74c47f69f19379a835d19e83f46ca)](https://vulnradar.dev/shared/ba92895959234088dada033e44d591f8e1f74c47f69f19379a835d19e83f46ca)
+
 ![The home page, filled with invented sample content](docs/screenshot.png)
 
 ## What it does

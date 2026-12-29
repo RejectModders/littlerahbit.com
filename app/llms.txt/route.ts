@@ -11,8 +11,8 @@ const PAGES: Record<string, string> = {
   "/people": "favourite people and shared memories",
   "/pets": "the pets and their personalities",
   "/about-me": "hobbies, favourite games, music and random facts",
-  "/socials": "where else to find her",
-  "/wishlist": "things she is dreaming about",
+  "/socials": "links to other places online",
+  "/wishlist": "a list of things to dream about",
 };
 
 export const dynamic = "force-dynamic";

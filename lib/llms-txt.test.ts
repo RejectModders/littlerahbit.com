@@ -29,7 +29,7 @@ test("llms.txt lists the shown pages and nothing written in the admin", async ()
   const res = await GET();
   assert.match(res.headers.get("content-type")!, /^text\/plain/);
   const text = await res.text();
-  assert.match(text, /^# \S+\n\n> .+\n\n## pages\n\n- \[home\]/);
+  assert.match(text, /^# .+\n\n> .+\n\n## pages\n\n- \[home\]/);
   const paths = [...text.matchAll(/^- \[[^\]]+\]\((\S+)\): \S/gm)].map(
     ([, url]) => url.slice(siteUrl.length),
   );

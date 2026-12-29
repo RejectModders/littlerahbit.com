@@ -375,6 +375,7 @@ littlerahbit.com/
 │   │   ├── auth/         # Auth.js + password change
 │   │   └── upload/       # image upload (magic-byte validated)
 │   ├── sitemap.ts, robots.ts
+│   ├── llms.txt/         # a short page list for AI apps
 │   └── globals.css       # design tokens (light + dark)
 ├── components/
 │   ├── ui/               # shadcn primitives

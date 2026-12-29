@@ -73,6 +73,9 @@ export async function SiteFooter() {
           >
             issues
           </Link>
+          <a href="/llms.txt" className={linkClass}>
+            llms.txt
+          </a>
         </div>
       </div>
     </footer>

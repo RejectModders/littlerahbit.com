@@ -1,0 +1,1 @@
+ALTER TABLE `entries` ADD `draft_date` text;

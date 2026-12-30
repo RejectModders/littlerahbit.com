@@ -44,12 +44,12 @@ const diaryInput = z.object({
   mediaIds: z.array(diaryId).max(30, "use up to 30 pictures per entry."),
 });
 
-// A draft is a work in progress: either a title or some words will do, and it
-// is saved without its date. Nobody but the owner sees it until it is published.
+// A draft is a work in progress: either a title or some words will do. Nobody
+// but the owner sees it until it is published.
 const draftInput = diaryInput
   .extend({
-    // Never used, so a cleared date box does not stop a draft.
-    date: z.string(),
+    // A cleared date box does not stop a draft.
+    date: z.iso.date().catch(""),
     title: z.string().trim().max(200, "keep the title under 200 characters."),
     body: z
       .string()
@@ -114,8 +114,8 @@ export async function getDiaryEntry(db: Db, id: string) {
 
 /**
  * Creates the entry, or updates it when the id exists, so saving twice after a
- * lost connection does not make two. A draft has no date, so visitors do not
- * see it, and saving a published entry as a draft takes it down. Returns
+ * lost connection does not make two. A draft is not published, so visitors do
+ * not see it, and saving a published entry as a draft takes it down. Returns
  * messages when nothing was saved.
  */
 export async function saveDiaryEntry(
@@ -149,6 +149,7 @@ export async function saveDiaryEntry(
       title,
       body,
       publishedAt: draft ? null : new Date(`${date}T00:00:00Z`),
+      draftDate: (draft && date) || null,
       updatedAt: new Date(),
     };
     tx.insert(entries)

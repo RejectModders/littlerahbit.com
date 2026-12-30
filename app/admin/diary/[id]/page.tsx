@@ -25,7 +25,11 @@ export default async function EditDiaryEntryPage({ params }: Props) {
         key={entry.id}
         entry={{
           id: entry.id,
-          date: entry.publishedAt?.toISOString().slice(0, 10) ?? "",
+          published: entry.publishedAt !== null,
+          date:
+            entry.publishedAt?.toISOString().slice(0, 10) ??
+            entry.draftDate ??
+            "",
           title: entry.title ?? "",
           body: entry.body,
           photos: entry.media.map(({ media }) => ({

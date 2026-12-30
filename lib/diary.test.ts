@@ -155,16 +155,26 @@ test("drafts stay hidden until they are published, and can be taken down", async
     );
     assert.deepEqual(await publicIds(), []);
     assert.equal((await getDiaryEntry(db, "wip"))!.publishedAt, null);
+    // It remembers the day she picked, if she picked one.
+    assert.equal((await getDiaryEntry(db, "wip"))!.draftDate, "2026-05-06");
+    assert.equal((await getDiaryEntry(db, "nodate"))!.draftDate, null);
+    for (const date of [null, "2026-02-30"]) {
+      const odd = { ...entry, id: "nodate", date };
+      assert.deepEqual(await saveDiaryEntry(db, odd, { draft: true }), []);
+      assert.equal((await getDiaryEntry(db, "nodate"))!.draftDate, null);
+    }
 
     // Publishing needs the full entry, and keeps the same id.
     assert.equal((await saveDiaryEntry(db, entry)).length, 1);
     assert.deepEqual(await saveDiaryEntry(db, { ...entry, title: "Done" }), []);
     assert.deepEqual(await publicIds(), ["wip"]);
+    assert.equal((await getDiaryEntry(db, "wip"))!.draftDate, null);
     assert.equal(await db.$count(entries, eq(entries.id, "wip")), 1);
 
     // Saving it as a draft again takes it down.
     assert.deepEqual(await saveDiaryEntry(db, entry, { draft: true }), []);
     assert.deepEqual(await publicIds(), []);
+    assert.equal((await getDiaryEntry(db, "wip"))!.draftDate, "2026-05-06");
     assert.equal((await listDiary(db)).length, 3);
   } finally {
     db.$client.close();

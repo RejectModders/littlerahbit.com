@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 type Props = {
   entry?: {
     id: string;
+    published: boolean;
     date: string;
     title: string;
     body: string;
@@ -49,7 +50,11 @@ export function DiaryForm({ entry }: Props) {
     run(async () => {
       // The folder matches `galleryPhoto`, which keeps it out of the gallery.
       const mediaIds = await upload("diary");
-      return saveDiaryAction({ id, date, title, body, mediaIds }, draft);
+      return saveDiaryAction(
+        // A date she never picked stays open, so the draft shows today again.
+        { id, date: draft ? pickedDate : date, title, body, mediaIds },
+        draft,
+      );
     });
   }
 
@@ -62,7 +67,7 @@ export function DiaryForm({ entry }: Props) {
         saveLabel="save to my diary"
         extra={{
           // A saved entry that is already out takes itself down.
-          label: entry?.date ? "hide it as a draft" : "save as a draft",
+          label: entry?.published ? "hide it as a draft" : "save as a draft",
           onClick: () => save(true),
         }}
         side={

@@ -97,6 +97,8 @@ export const entries = sqliteTable(
     body: text("body").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
     publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    /** The day picked for a diary draft, as yyyy-mm-dd. */
+    draftDate: text("draft_date"),
     createdAt: createdNow("created_at"),
     updatedAt: createdNow("updated_at"),
   },

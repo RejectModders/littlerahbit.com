@@ -1,6 +1,13 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "./shadcn-variants.css";
+
+/* Only our own folders: on the server the package caches lie beside them, and
+   their class names made this file four times as big. A new folder with classes
+   has to be added here. */
+@source "../app";
+@source "../components";
+@source "../lib";
 
 @custom-variant dark (&:is(.dark *));
 
